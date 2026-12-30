@@ -2270,10 +2270,8 @@ static func _around(state: GameState, u: Unit, goals: Array[Vector2i], held: Dic
 	return []
 
 
-## Una escuadra solo se para a pegar en una casilla que no sea de otra: la coge si está libre. Los civiles, siempre.
+## Una escuadra solo se para a pegar en una casilla que no sea de otra: la coge si está libre.
 static func _claim(state: GameState, held: Dictionary, u: Unit) -> bool:
-	if u.squad <= 0:
-		return true
 	if _full_for(state, u, held, u.pos):
 		return false
 	_occupy(held, u, u.pos)

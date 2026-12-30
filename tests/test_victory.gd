@@ -127,7 +127,7 @@ func test_estadisticas_recogido_producido() -> void:
 		s.end_turn()
 		if s.state.stats["player"]["produced"] > 0:
 			break
-	assert_eq(s.state.stats["player"]["produced"], 1, "una unidad producida")
+	assert_eq(s.state.stats["player"]["produced"], 4, "un grupo: cuatro aldeanos")
 	assert_eq(s.state.stats["rival"]["produced"], 0, "el rival no produce")
 
 

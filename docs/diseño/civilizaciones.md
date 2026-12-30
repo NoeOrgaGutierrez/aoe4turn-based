@@ -41,7 +41,7 @@ El arte propio de cada civilización va después de sus reglas.
 
 - Se ofrecen dos obras por edad, el **mismo monumento con una ventaja distinta**. Se paga el coste de la edad
   siguiente (`ages.json`) al colocarlo. Es un edificio de 3×3 con 800 de vida.
-- El tiempo es trabajo de aldeanos: `effort` aldeano-turnos, con un máximo de 5 constructores a la vez. El centro urbano
+- El tiempo es trabajo de aldeanos: `effort` aldeano-turnos, con un máximo de 2 grupos a la vez. El centro urbano
   sigue produciendo mientras tanto.
 - Solo puede haber un monumento propio en obras. Cancelarlo sin empezar devuelve todo; si lo destruyen a medias se
   pierde lo pagado y hay que empezar otro.

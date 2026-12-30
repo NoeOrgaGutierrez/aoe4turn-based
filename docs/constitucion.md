@@ -57,7 +57,7 @@ Razón: avanzar con un juego siempre jugable reduce el riesgo y mantiene la moti
 - Mapa: cuadrícula isométrica (rombos, estilo RTS clásico) basada en `TileMapLayer` con
   forma de tile isométrica; las casillas cuadradas lógicas se usan para colocar edificios, terreno,
   recursos y niebla; las unidades se mueven **por casillas en 8 direcciones** (siempre están en una
-  casilla; al acabar el turno cabe una escuadra de tropas y hasta 4 civiles, y las propias se atraviesan) con rutas A* deterministas sobre esa misma
+  casilla; al acabar el turno cabe una sola unidad, sea escuadra, grupo de aldeanos o unidad suelta, y las propias se atraviesan) con rutas A* deterministas sobre esa misma
   cuadrícula; solo el dibujo interpola entre casillas.
 - Plataformas: escritorio (Windows y Linux) y web (HTML5). Ninguna funcionalidad puede
   depender de algo que no funcione en la exportación web, salvo que se justifique en el plan.
@@ -86,7 +86,7 @@ Razón: avanzar con un juego siempre jugable reduce el riesgo y mantiene la moti
 - Cada plan y cada diseño comprueban el cumplimiento de la constitución; cualquier excepción
   DEBE documentarse allí (o en la descripción del PR) con su justificación.
 
-**Version**: 2.2.1 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-29
+**Version**: 2.2.2 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-30
 
 2.0.0: el flujo SDD con Spec Kit se sustituye por pedidos según su tamaño (directo, plan, grande)
 con diseño vivo por sistema en `docs/diseño/`; se redefine el flujo de desarrollo y lo que citaba
@@ -97,3 +97,6 @@ casilla y sin colisión entre unidades, en lugar de la posición continua con co
 
 2.2.1: Restricciones técnicas (Mapa): las tropas van en escuadras que se mueven y pelean como una sola unidad, una por casilla; los
 civiles siguen cabiendo 4 por casilla. Lo pidió Noe para que los combates sean más simples de llevar (`docs/diseño/unidades.md`).
+
+2.2.2: Restricciones técnicas (Mapa): los aldeanos van en grupos de cuatro y cabe una sola unidad por casilla, sea la que sea. Lo pidió Noe
+(«1 unidad 1 casilla»; `docs/diseño/economia.md`).

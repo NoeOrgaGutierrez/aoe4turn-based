@@ -118,7 +118,7 @@ Implementada en `TurnResolver._move_phase`. Lo que ya vale (el resto del diseño
    cambia** (lo comprueba `test_gathering_rhythm_does_not_change_with_steps` contra el turno de antes). Con la zona de
    control (parte 3), quien se pare antes solo hará lo que le dé tiempo con lo andado. Rendimiento: las rutas de planear se
    reutilizan al actuar (caché de la fase, `_route`).
-5. **Casilla llena**: al acabar el turno, el perseguidor que acaba en una casilla sin hueco (una escuadra, o 4 civiles) retrocede por su recorrido hasta la
+5. **Casilla llena**: al acabar el turno, el perseguidor que acaba en una casilla ocupada retrocede por su recorrido hasta la
    última con hueco. La prioridad **rota cada turno entre bandos** (`(turno) mod n` sobre los bandos ordenados por nombre;
    dentro del bando, id menor) y se usa también para el resto de unidades.
 6. El evento `moved` conserva su forma (una casilla por paso en `path`); el evento `attacked` lleva en `from` la casilla desde
@@ -157,7 +157,7 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
 - Al dar una orden a una tropa o a un explorador, la unidad se queda en su sitio y su **silueta semitransparente** hace lo
   mandado una y otra vez, como un holograma: anda hasta donde acabará este turno y, si llega a su objetivo, pega o dispara; espera un
   momento y vuelve a empezar (`IsoMapView._loops`). Vale para mover, atacar y explorar. Sigue ahí aunque se deje de seleccionar, y
-  también con las órdenes de varios turnos. Los aldeanos no la llevan: van solos.
+  también con las órdenes de varios turnos.
 - Sale de `TurnResolver.preview_side`: la misma resolución por pasos, con todas las órdenes del jugador juntas, sobre una copia de lo
   que él sabe. Da también el daño previsto a cada enemigo («−16», «Cae»).
 - Hasta terminar el turno se puede **cambiar de idea** sin coste. El mapa se descubre y los tesoros se cogen al resolver, por
@@ -171,17 +171,15 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
 
 ## Tropas sin órdenes
 
-- El turno no termina mientras quede alguien propio sin nada que hacer: tropas y exploradores inactivos, y aldeanos parados (ver abajo).
+- El turno no termina mientras quede alguien propio sin nada que hacer: tropas, exploradores y grupos de aldeanos inactivos.
   El botón de terminar turno se convierte en un aviso naranja («!») y cada pulsación (o `Intro`) selecciona y centra a
   la siguiente, **de una en una** (Noe, 27 dic 2026): la más cercana que no se haya visto, sin repetir hasta verlas todas. Un ejército
   formado cuenta como una y se selecciona entero, esté donde esté. Mientras quede algo, debajo del aviso sale otro
   botón con el icono de terminar turno que lo termina de todas formas, sin preguntar (Noe, 29 dic 2026); `Mayús+Intro` hace lo mismo. Lógica en `PendingOrders` (`src/ui/pending_orders.gd`).
-- **Aldeanos bien repartidos** (Noe, 27 dic 2026): tampoco termina, y se atiende después de las tropas, si
-  - **no se conoce ningún sitio de un recurso** para aldeanos que lo piden («Sin oro: explora», «Sin comida: haz granjas»;
-    `WorkSplit.without_place`). Se arregla en el mismo turno bajando su número;
-  - **hay aldeanos sin hacer nada** que se pondrían a trabajar al subir un número (`WorkSplit.idle`). La cámara va a uno.
-  Cada pulsación dice qué hacer y destaca los números. No lo impiden los que el jugador no puede arreglar: con un enemigo cerca, yendo
-  a ponerse a salvo o, con los números ya bajados, sin ningún sitio seguro. Tampoco que falten aldeanos por nacer.
+- **Aldeanos** (Noe, 30 dic 2026): un grupo parado es una unidad más de la lista y se atiende igual. No lo son los que huyen, los que esperan a
+  que pase un peligro para volver a lo suyo ni los que se ponen a salvo.
+- Un **centro urbano sin nada en cola** que podría entrenar algo se recuerda una vez por turno, después de las unidades: así no se olvida
+  encargar aldeanos. Con «Repetir» no hace falta.
 - Para dejar a una unidad quieta a propósito: **Montar guardia** (`Unit.guard` = `guard`, hasta que reciba otra orden) y
   **Descansar** (`rest`, solo este turno). No cambian lo que hace: un soldado de guardia ataca y contraataca según su
   postura. Se guardan con la partida y van en el registro de órdenes de la red (`set_guard`).
@@ -283,10 +281,10 @@ bandos dan órdenes a la vez; no hay turnos alternos ni bolsa de puntos de acci�
   - empezar el turno dentro de una zona **no impide moverse**: solo parar al **entrar** en una casilla de zona. Salir de la
     zona hacia fuera es posible, pero con el golpe del paso 0 si el enemigo te tiene como objetivo (**huir cuesta**); salir
     a otra casilla vecina al enemigo te para tras ese paso;
-  - las unidades propias se atraviesan (una escuadra o 4 civiles por casilla al acabar, sin bloquear); la zona **para**, no **bloquea**: no se
+  - las unidades propias se atraviesan (una unidad por casilla al acabar, sin bloquear); la zona **para**, no **bloquea**: no se
     amplía la constitución (sigue sin colisión entre unidades);
   - la unidad detenida conserva su orden y su ruta y sigue el turno siguiente.
-- **Casilla llena y empates** (una escuadra y 4 civiles por casilla): se comprueba al final del turno como hoy (retrocede por su ruta hasta
+- **Casilla llena y empates** (una unidad por casilla): se comprueba al final del turno como hoy (retrocede por su ruta hasta
   la última casilla con hueco). El orden de quien se queda con el hueco **rota cada turno entre todos los
   bandos** (jugador, rival y neutral): el bando que va primero es `(turno + k) mod n`, con los bandos ordenados por número
   y n = bandos con unidades; los demás siguen en ese orden circular; dentro de un bando, id menor. Mismo estado y semilla → mismo resultado

@@ -24,7 +24,7 @@ bisontes y ciervos; más tarde, ruinas, vetas de hierro y alijos. La partida es 
 | 6 | `modern` | Edad Moderna | Aeródromo; soldado, anticarro, tanque, lanzacohetes, caza |
 
 Para avanzar, los aldeanos levantan un **monumento** y se elige una de sus dos ventajas (reglas, nombres y ventajas en
-`civilizaciones.md`). El esfuerzo son aldeano-turnos: 12 son cuatro turnos con tres aldeanos.
+`civilizaciones.md`). El esfuerzo son aldeano-turnos: 12 son tres turnos con un grupo de cuatro.
 
 | A la edad | Coste | Esfuerzo |
 |---|---|---|
@@ -54,7 +54,7 @@ contra edificios (`building_bonus`); tanque ×1,5 `gun`, `archer` y `siege`; caz
 
 | Id | Nombre | Edad | Edificio | Clase | Vida | Atq | Arm | Alc | Mov | Coste | Turnos | Vis |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `villager` | Aldeano | 1 | centro urbano | infantry | 12 | 3 | 0 | 1 | 4 | 50 comida | 2 | 4 |
+| `villager` | Aldeano | 1 | centro urbano | infantry | 12 | 3 | 0 | 1 | 4 | 50 comida | 4 el grupo | 4 |
 | `scout` | Explorador | 1 | centro urbano | infantry | 16 | 0 | 0 | 1 | 8 | 80 comida | 3 | 8 |
 | `clubman` | Garrotero | 1 | cuartel | infantry | 20 | 7 | 0 | 1 | 4 | 40 comida + 15 madera | 2 | 4 |
 | `slinger` | Hondero | 1 | cuartel | archer | 12 | 4 | 0 | 3 | 4 | 25 comida + 25 madera | 2 | 5 |
