@@ -71,6 +71,7 @@ func _process(delta: float) -> void:
 	if over.max() < 0:
 		visible = false
 		_shown = []
+		view.helpers = [] as Array[int]
 		return
 	var key: Array = [over, selection.selected.duplicate(), _rested >= DELAY]
 	if _stale or key != _shown:
@@ -109,6 +110,7 @@ func _fill(unit_id: int, building_id: int, find_id: int, mate_id: int, rested: b
 	var spared: int = int((spare.get("targets", {}) as Dictionary).get(maxi(unit_id, building_id), 0))
 	if spared > 0: # el siguiente clic solo le manda los golpes que sobran
 		f = {}
+	view.helpers = f.get("helpers", [] as Array[int])
 	visible = rested or not f.is_empty() or spared > 0
 	if not visible:
 		return
