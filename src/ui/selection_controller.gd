@@ -244,7 +244,6 @@ func start_build(kind: String) -> void:
 	cancel_move()
 	_select_building(-1)
 	build_kind = kind
-	_ghost_posts = ""
 	set_crew(1)
 	message.emit(("Arrastra para trazar la muralla" if kind == "wall" else "Pulsa en el mapa para colocar")
 		+ " (clic derecho o Esc cancela). Con 1 a 9 eliges cuántos aldeanos van")
@@ -259,7 +258,7 @@ func set_crew(count: int) -> void:
 	var effort: int = session.data.build_effort(kind)
 	if session.data.is_monument(kind):
 		effort = session.state.mods_of(session.me, session.data).age_effort(Progress.next_age(session.state, session.data, session.me))
-	placing_changed.emit({"kind": build_kind, "crew": crew, "max": most, "posts": _ghost_posts,
+	placing_changed.emit({"kind": build_kind, "crew": crew, "max": most,
 		"turns": 0 if kind == WallBuilder.WALL_KIND else ceili(float(effort) / float(crew))})
 
 
@@ -394,10 +393,6 @@ func _place_wall_line(from: Vector2i, to: Vector2i) -> void:
 	message.emit("Muralla construida; se omitieron %d casillas" % skipped if skipped > 0 else "")
 
 
-## Puestos que daría el depósito que se coloca, donde está el ratón ("" si no es un depósito de los que tienen).
-var _ghost_posts: String = ""
-
-
 func _update_ghost() -> void:
 	var origin: Vector2i = view.world_to_cell(get_global_mouse_position())
 	if build_kind == "wall":
@@ -409,10 +404,6 @@ func _update_ghost() -> void:
 		for x in size.x:
 			cells.append(origin + Vector2i(x, y))
 	view.set_build_preview(cells, session.can_place(build_kind, origin) == "", build_kind)
-	var posts: String = SelectionSummary.new_posts_text(session.state, session.data, session.me, GameData.base_kind(build_kind), origin)
-	if posts != _ghost_posts:
-		_ghost_posts = posts
-		set_crew(crew)
 
 
 func _update_wall_ghost(to: Vector2i) -> void:

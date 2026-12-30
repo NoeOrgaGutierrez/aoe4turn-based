@@ -93,7 +93,7 @@ func test_va_a_las_vetas_del_mapa_cuando_se_le_acaban_las_suyas() -> void:
 		s.end_turn()
 	assert_true(s.state.buildings.values().any(func(b: Building) -> bool: return b.owner == "rival" and b.kind == "mining_camp" \
 		and veins.any(func(r: ResourceNode) -> bool: return RivalAI._dist_to(b, r.pos) <= 2)), "pone un campamento minero al lado")
-	assert_true(veins.any(func(r: ResourceNode) -> bool: return WorkSites.workers_at(s.state, "rival", r.id) > 0), "saca de una veta")
+	assert_true(veins.any(func(r: ResourceNode) -> bool: return r.remaining < s.data.resource_amount(r.type)), "saca de una veta")
 
 
 func test_mercado_con_ruta_y_comerciantes() -> void:

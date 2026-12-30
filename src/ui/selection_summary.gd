@@ -9,7 +9,6 @@ extends RefCounted
 ##   "detail": una línea de estado con iconos de `IconText` ("" si no hay),
 ##   "life": su vida y, en una tropa o un edificio que dispara, ataque, armadura y alcance (no está si no se sabe),
 ##   "hp": {"current", "max"} para la barra de vida, de una unidad, de todas las seleccionadas o del edificio; {} sin selección,
-##   "posts": en un depósito propio, los aldeanos y los puestos de los bosques y las minas que cubre (`WorkPosts`),
 ##   "portrait": clave del catálogo de arte ("" si no hay),
 ##   "count": cuántas unidades hay seleccionadas (0 con un edificio),
 ##   "groups": [{"kind", "name", "portrait", "count"}] por tipo de unidad, en orden alfabético,
@@ -103,39 +102,10 @@ static func _building(state: GameState, b: Building, data: GameData, viewer: Str
 		else:
 			total = mods.train_turns(String(job["unit_kind"]))
 		out["progress"] = {"current": total - int(job["remaining"]), "max": total}
-	if b.complete:
-		out["posts"] = posts_text(state, data, b)
 	if not b.inside.is_empty():
 		var safe: String = "{shelter} %d" % b.inside.size()
 		out["detail"] = safe if b.queue.is_empty() and out["detail"] == status_text(b, capacity) else "%s · %s" % [safe, out["detail"]]
 	return out
-
-
-## Aldeanos y puestos de un depósito propio en cada recurso que cubre: «{wood} 6/10». "" si no tiene ninguno a su alcance.
-static func posts_text(state: GameState, data: GameData, b: Building) -> String:
-	var posts := WorkPosts.new(state, data, b.owner)
-	var at: Dictionary = posts.workers(state, b.owner).get(b.id, {})
-	var types: Array[String] = WorkPosts.types_of(state, data, b.owner, b.kind)
-	if types.is_empty():
-		return ""
-	var parts: Array[String] = []
-	for type in types:
-		if posts.at(type, b.id) > 0:
-			parts.append("{%s} %d/%d" % [type, int(at.get(type, 0)), posts.at(type, b.id)])
-	return "{villager} " + ("0 puestos" if parts.is_empty() else "  ".join(parts))
-
-
-## Puestos que daría un depósito de `kind` en `origin`: «{wood} 8». "" si no es de los que tienen.
-static func new_posts_text(state: GameState, data: GameData, who: String, kind: String, origin: Vector2i) -> String:
-	var types: Array[String] = WorkPosts.types_of(state, data, who, kind)
-	if types.is_empty():
-		return ""
-	var posts := WorkPosts.new(state, data, who, {"kind": kind, "origin": origin})
-	var parts: Array[String] = []
-	for type in types:
-		if posts.at(type, WorkPosts.NONE) > 0:
-			parts.append("{%s} %d" % [type, posts.at(type, WorkPosts.NONE)])
-	return "0 puestos" if parts.is_empty() else "%s puestos" % "  ".join(parts)
 
 
 ## Cuántos comerciantes salen de este mercado, adónde van y lo que espera para los aliados.

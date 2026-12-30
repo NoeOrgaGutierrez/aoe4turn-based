@@ -30,7 +30,6 @@ func _foe(s: GameSession, kind: String, at: Vector2i) -> Unit:
 ## Partida en un llano de 40×40 con el centro urbano en (4, 18), `count` aldeanos en `at` y todo a la vista.
 func _field(count: int, at: Vector2i, goals: Dictionary) -> GameSession:
 	var s := _session()
-	finite(s.data)
 	s.state.map = GameMap.create(40, 40)
 	s.state.resources.clear()
 	s.state.vision = null

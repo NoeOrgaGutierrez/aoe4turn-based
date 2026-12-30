@@ -45,7 +45,7 @@ static func assign(state: GameState, data: GameData, who: String, hits: Dictiona
 		var type: String = work_of(u)
 		if type != "" and not u.order.auto:
 			kept[type] += 1 # orden dada a mano (partidas guardadas de antes): la termina
-		elif type != "" and int(kept[type]) < int(goals.get(type, 0)) and places.suits(u) and not places.squeeze_out(u):
+		elif type != "" and int(kept[type]) < int(goals.get(type, 0)) and places.suits(u):
 			kept[type] += 1
 		elif type != "" or u.is_idle():
 			free.append(u)
@@ -66,7 +66,7 @@ static func assign(state: GameState, data: GameData, who: String, hits: Dictiona
 	for type: String in full:
 		waiting += int(goals[type]) - int(kept[type])
 	for u: Unit in free.duplicate():
-		if waiting > 0 and work_of(u) != "" and places.suits(u) and not places.squeeze_out(u):
+		if waiting > 0 and work_of(u) != "" and places.suits(u):
 			free.erase(u)
 			waiting -= 1
 	while waiting > 0 and not free.is_empty():
@@ -153,17 +153,12 @@ static func shift(state: GameState, data: GameData, who: String, type: String, d
 	if not state.work_split.has(who):
 		start(state, data, who)
 	var goals: Dictionary = state.work_split[who]
-	if delta > 0 and (wanted(state, who) >= data.population_cap() or is_full(state, data, who, type)):
+	if delta > 0 and wanted(state, who) >= data.population_cap():
 		return none
 	goals[type] = maxi(int(goals.get(type, 0)) + delta, 0)
 	var changed: Array[int] = assign(state, data, who)
 	staff(state, data, who)
 	return changed
-
-
-## ¿Ya pide `who` tantos aldeanos en `type` como puestos hay (`WorkPosts`)?
-static func is_full(state: GameState, data: GameData, who: String, type: String) -> bool:
-	return data.has_posts(type) and int(state.work_split.get(who, {}).get(type, 0)) >= WorkPosts.new(state, data, who).total(type)
 
 
 ## Aldeanos que quiere tener `who` en total.
@@ -420,7 +415,7 @@ class Places:
 	var _who: String
 	var _rules: Dictionary
 	var _busy: Dictionary = {} # id de recurso o de granja -> cuántos trabajan
-	var _sites: Dictionary = {} # tipo -> sitios {goal, post, steps, cost, stand, near, room}, el mejor primero
+	var _sites: Dictionary = {} # tipo -> sitios {goal, steps, cost, stand, near, room}, el mejor primero
 	var _farms: Array[Dictionary] = []
 	var _costs: Dictionary = {} # id de recurso -> cost
 	var _frontier: Frontier
@@ -431,9 +426,6 @@ class Places:
 	var _fields: Dictionary = {} # tipo -> pasos desde cada casilla hasta un depósito
 	var _walks: Dictionary = {} # aldeano y destino -> ese camino pasa cerca de un enemigo
 	var _hostile: Dictionary = {} # plaza (`Frontier.cells`) -> es de un enemigo
-	var _posts: WorkPosts
-	var _load: Dictionary = {} # tipo -> {depósito: aldeanos en lo que cubre}
-	var _out: Dictionary = {} # aldeanos que no caben en su depósito (`squeeze_out`): ya no cuentan en su sitio
 	var _routes: Dictionary = {} # id de recurso o de granja -> el viaje al depósito pasa cerca de un enemigo
 
 	func _init(state: GameState, data: GameData, who: String) -> void:
@@ -443,14 +435,11 @@ class Places:
 		_rules = data.work_split_rules()
 		_frontier = Frontier.of(state, data, who)
 		_foes = Flee.foes(state, data, who)
-		_posts = WorkPosts.new(state, data, who)
 		recount()
 
 	## Vuelve a contar quién trabaja en cada sitio. Lo demás vale mientras no cambien el mapa, los edificios ni las posiciones.
 	func recount() -> void:
 		_busy.clear()
-		_load.clear()
-		_out.clear()
 		for u in WorkSplit.villagers(_state, _who):
 			_count(u, 1)
 
@@ -485,19 +474,6 @@ class Places:
 	func leave(u: Unit) -> void:
 		_count(u, -1)
 
-	## ¿Sobra `u` en el depósito donde trabaja, porque hay más gente que puestos? Si es así, deja su puesto y espera otro.
-	func squeeze_out(u: Unit) -> bool:
-		if _out.has(u.id):
-			return true
-		var id: int = u.order.target_resource_id
-		var type: String = WorkSplit.work_of(u)
-		if u.order.type != Order.TYPE_GATHER or not _posts.covers(id) \
-				or int(_load.get(type, {}).get(_posts.depot_of(id), 0)) <= _posts.at(type, _posts.depot_of(id)):
-			return false
-		_count(u, -1)
-		_out[u.id] = true
-		return true
-
 	func send(u: Unit, type: String, goal: Variant) -> void:
 		_count(u, -1)
 		WorkSplit._order(u, type, goal)
@@ -513,12 +489,7 @@ class Places:
 				if site["goal"].id == id and _risky_route(type, site):
 					return false
 		return not threatened(u.order.target_pos) \
-			and (u.order.type != Order.TYPE_GATHER or (_works_at(u.order.target_resource_id) and _open(WorkSplit.work_of(u), u.order.target_pos)))
-
-	## ¿Se puede trabajar en el recurso `id`? Si no se acaba, solo con un depósito que lo cubra.
-	func _works_at(id: int) -> bool:
-		var r: ResourceNode = _state.resources.get(id)
-		return r == null or not _data.is_endless(r.type, r.kind) or _posts.covers(id)
+			and (u.order.type != Order.TYPE_GATHER or _open(WorkSplit.work_of(u), u.order.target_pos))
 
 	## ¿Se recoge `type` en `cell`? En cualquier sitio, pero en la frontera de un enemigo solo con un depósito propio cerca: nadie se mete
 	## en su base por su cuenta.
@@ -582,16 +553,9 @@ class Places:
 		return Pathfinder.find_path(_state.map, u.pos, stand, {}, _who).any(threatened)
 
 	func _count(u: Unit, delta: int) -> void:
-		var type: String = WorkSplit.work_of(u)
-		if delta < 0 and _out.erase(u.id):
-			return # ya no contaba
-		if type != "":
+		if WorkSplit.work_of(u) != "":
 			var at: int = u.order.target_building_id if u.order.type == Order.TYPE_FARM else u.order.target_resource_id
 			_busy[at] = int(_busy.get(at, 0)) + delta
-			if u.order.type == Order.TYPE_GATHER and _posts.covers(at):
-				if not _load.has(type):
-					_load[type] = {}
-				_load[type][_posts.depot_of(at)] = int(_load[type].get(_posts.depot_of(at), 0)) + delta
 
 	func _pick(type: String, sites: Array[Dictionary], units: Array[Unit]) -> Dictionary:
 		var out: Dictionary = {}
@@ -600,8 +564,7 @@ class Places:
 				break # los que quedan no mejoran ni con el aldeano al lado
 			var goal: Variant = site["goal"]
 			var at: int = int(_busy.get(goal.id, 0))
-			if at >= int(site["room"]) or (site["post"] != WorkPosts.NONE \
-					and int(_load.get(type, {}).get(site["post"], 0)) >= _posts.at(type, site["post"])):
+			if at >= int(site["room"]):
 				continue
 			var cost_here: int = int(site["cost"]) + (0 if goal is Building else _crowd(at))
 			var cell: Vector2i = (goal as Building).origin if goal is Building else (goal as ResourceNode).pos
@@ -647,7 +610,7 @@ class Places:
 		for id: int in _state.resources:
 			var r: ResourceNode = _state.resources[id]
 			if r.type != type or r.remaining <= 0 or (vision != null and not vision.knows_resource(id)) \
-					or (_data.is_endless(type, r.kind) and not _posts.covers(id)) or not _open(type, r.pos):
+					or not _open(type, r.pos):
 				continue
 			var near: Array[int] = []
 			for i in zones.size():
@@ -686,9 +649,7 @@ class Places:
 		if steps >= 0:
 			# En un recurso caben los que tengan casilla al lado; en una granja, sus trabajadores.
 			var room: int = _data.workers((goal as Building).kind) if goal is Building else open * _data.tile_capacity()
-			if goal is ResourceNode and _data.has_posts((goal as ResourceNode).type) and not _posts.covers(goal.id):
-				room = mini(room, _data.find_posts())
-			to.append({"goal": goal, "post": _posts.depot_of(goal.id) if goal is ResourceNode else WorkPosts.NONE, "steps": steps, "cost": steps * int(_rules["distance_weight"]), "stand": stand, "near": near, "room": room})
+			to.append({"goal": goal, "steps": steps, "cost": steps * int(_rules["distance_weight"]), "stand": stand, "near": near, "room": room})
 
 	static func _cheaper(a: Dictionary, b: Dictionary) -> bool:
 		return a["cost"] < b["cost"] if a["cost"] != b["cost"] else a["goal"].id < b["goal"].id

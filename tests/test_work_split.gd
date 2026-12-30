@@ -189,7 +189,6 @@ func test_distance_is_walked_and_enclosed_trees_are_left_out() -> void:
 
 func test_when_it_runs_out_the_next_one_is_by_the_depot_and_with_room() -> void:
 	var s := _field(4, {"wood": 4})
-	finite(s.data)
 	_built(s, "lumber_camp", Vector2i(20, 10))
 	var gone: ResourceNode = _node(s, "wood", Vector2i(23, 10))
 	gone.remaining = 5
@@ -206,7 +205,6 @@ func test_when_it_runs_out_the_next_one_is_by_the_depot_and_with_room() -> void:
 func test_a_mine_by_the_town_center_beats_a_far_one_for_everybody() -> void:
 	for type: String in WorkSplit.TYPES:
 		var s := _field(8, {type: 8})
-		finite(s.data)
 		var near: ResourceNode = _node(s, type, Vector2i(6, 1))
 		_node(s, type, Vector2i(50, 30))
 		WorkSplit.assign(s.state, s.data, "player")
@@ -217,7 +215,6 @@ func test_a_mine_by_the_town_center_beats_a_far_one_for_everybody() -> void:
 
 func test_they_spread_when_the_next_one_is_as_close() -> void:
 	var s := _field(6, {"wood": 6})
-	finite(s.data)
 	var a: ResourceNode = _node(s, "wood", Vector2i(1, 6))
 	var b: ResourceNode = _node(s, "wood", Vector2i(4, 6))
 	WorkSplit.assign(s.state, s.data, "player")
@@ -226,7 +223,6 @@ func test_they_spread_when_the_next_one_is_as_close() -> void:
 
 func test_moves_to_a_new_camp_when_it_is_worth_it() -> void:
 	var s := _field(3, {"wood": 3})
-	finite(s.data)
 	var far: ResourceNode = _node(s, "wood", Vector2i(16, 3))
 	WorkSplit.assign(s.state, s.data, "player")
 	assert_eq(_goals(s), [far.id, far.id, far.id])
@@ -250,7 +246,6 @@ func test_all_farms_are_used_before_other_food() -> void:
 
 func test_builders_of_a_camp_stay_at_what_is_next_to_it() -> void:
 	var s := _field(4, {"wood": 4})
-	finite(s.data)
 	_node(s, "wood", Vector2i(6, 8))
 	var camp: Building = _built(s, "lumber_camp", Vector2i(20, 10))
 	var a: ResourceNode = _node(s, "wood", Vector2i(19, 10))
@@ -263,7 +258,6 @@ func test_builders_of_a_camp_stay_at_what_is_next_to_it() -> void:
 
 func test_without_food_they_help_elsewhere_and_the_player_is_told() -> void:
 	var s := _session()
-	finite(s.data)
 	s.state.vision = null
 	for u: Unit in s.state.units.values(): # sin enemigos por el camino
 		if u.owner != "player":
@@ -404,7 +398,6 @@ func test_idle_villagers_the_player_cannot_help_do_not_hold_the_turn() -> void:
 
 func test_a_resource_without_place_holds_the_turn_until_its_number_goes_down() -> void:
 	var s := _session()
-	finite(s.data)
 	s.state.vision = null
 	for u: Unit in s.state.units.values():
 		if u.owner != "player":

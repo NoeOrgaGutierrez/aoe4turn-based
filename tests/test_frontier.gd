@@ -77,7 +77,6 @@ func test_entre_dos_gana_el_que_llega_con_mas_fuerza() -> void:
 
 func test_se_recoge_en_cualquier_sitio() -> void:
 	var s := _session()
-	finite(s.data)
 	s.state.work_split["player"] = {"food": 0, "wood": 1, "gold": 0, "stone": 0}
 	var u := _unit(s, "villager", "player", Vector2i(9, 14))
 	var far := _resource(s, "wood", Vector2i(30, 14))
@@ -89,7 +88,6 @@ func test_se_recoge_en_cualquier_sitio() -> void:
 
 func test_en_la_frontera_enemiga_solo_recogen_junto_a_un_deposito_propio() -> void:
 	var s := _session()
-	finite(s.data)
 	s.state.work_split["player"] = {"food": 0, "wood": 1, "gold": 0, "stone": 0}
 	var u := _unit(s, "villager", "player", Vector2i(9, 14))
 	_building(s, "town_center", "rival", Vector2i(55, 13))
@@ -202,7 +200,6 @@ func test_la_maquina_pone_el_campamento_junto_al_recurso() -> void:
 	var camp: Building = s.state.buildings[id]
 	assert_true(camp.is_adjacent(far.pos) or RivalAI._dist_to(camp, far.pos) <= 2, "pegado a él")
 	camp.complete = true
-	ai._posts = null # se cuentan una vez por turno
 	assert_true(ai._at_hand("wood"))
 
 

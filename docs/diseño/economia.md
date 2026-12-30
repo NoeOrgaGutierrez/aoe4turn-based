@@ -13,28 +13,13 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
   (+20 %...) se notan siempre. Con la carga llena va solo al punto de depósito, deposita y vuelve al mismo recurso.
 - Si llega con movimiento sobrante al recurso o al depósito, actúa en ese mismo turno.
 - Si se le manda recolectar otro tipo con carga parcial, primero deposita lo que lleva.
-- Al agotarse un recurso (bayas, caza, hallazgos), los aldeanos que lo usaban y no son autónomos (los de la IA) buscan el siguiente del mismo tipo más cercano (en orden de id;
+- Al agotarse un recurso, los aldeanos que lo usaban y no son autónomos (los de la IA) buscan el siguiente del mismo tipo más cercano (en orden de id;
   empate por menor y, luego x).
 - Si se agotan todos los recursos de comida conocidos y el aldeano ya ha depositado su carga, busca una granja
   terminada, no arruinada, accesible y con un puesto libre de su propietario; elige la más cercana al origen
   (distancia Chebyshev, empate por id menor). Si no hay ninguna, completa la orden y queda inactivo.
 - Las reservas solo cambian al depositar.
 - No hay textos flotantes en el juego (ni "+N" al recolectar, ni "N Oro" al depositar, ni "-N" de daño, ni "¡Obra terminada!"); la reserva del HUD y las animaciones ya lo muestran. Solo quedan partículas (polvo, astillas, chispas).
-
-## Puestos: bosques y minas sin fin (`src/sim/work_posts.gd`)
-
-- **Los árboles y las minas no se acaban** (`endless` en `data/resources.json`; Noe, 29 dic 2026, como en Rise of Nations). Sí se acaban
-  las bayas, la caza y los hallazgos (ruinas con oro, alijos); las vetas de hierro, no.
-- **Cada depósito tiene puestos** según lo que cubre a su alrededor (`gather_reach`: 5 casillas, el centro urbano 8): 1 aldeano por cada 2
-  árboles y 4 por mina (`posts_pct`), con un tope de 10 por recurso (`posts_max`). Una obra o unas ruinas no dan puestos.
-- Un árbol o una mina cuenta solo para el depósito más cercano: dos campamentos juntos no suman el doble. Para crecer hay que ocupar más sitios.
-- Solo se trabaja donde hay puestos, así que un bosque sin depósito al lado no lo tala nadie. Se empieza con los del centro urbano.
-- En un hallazgo que se agota caben `per_resource` (3) y no hace falta depósito al lado. La comida no tiene tope.
-- **Sin puesto** (cae un campamento): pasan solos a los puestos libres del mismo recurso; si no hay, a otro recurso con sitio, y vuelven cuando
-  haya. Parados, con aviso, solo si no hay sitio en ninguna parte.
-- **Panel**: «madera 8/12» son los aldeanos que quieres y los puestos; en naranja si aún no trabajan todos. Al tope, el + se apaga y dice qué
-  construir. Al elegir un depósito se ve «6/10» y se marca lo que cubre; al colocarlo, los puestos que daría ahí.
-- La opción «Recursos» de la partida cambia los puestos (y su tope) en vez de lo que trae cada árbol.
 
 ## Aldeanos autónomos
 
@@ -55,7 +40,7 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
   pegado al campamento. Vale igual para comida, madera, oro y piedra, y al agotarse un recurso se elige el siguiente así.
 - **Cuántos en cada recurso**: hasta `per_resource` (3) sin más; cada uno de más cuenta como un paso más de distancia
   (`crowd_weight`, 20). Así se reparten por un bosque, pero en una mina suelta junto al centro urbano se quedan todos los que
-  quepan (hasta sus puestos) en vez de irse a otra lejana.
+  quepan (4 por casilla de alrededor) en vez de irse a otra lejana.
 - **Las granjas, antes que otra comida**: mientras haya una granja libre, los de comida van a ella (la que esté mejor), también
   los que ya recogían bayas o caza. Solo los que no caben en las granjas sacan comida de otro sitio.
 - Al acabar un depósito, quienes lo han construido se quedan en lo que tenga más cerca, si hacen falta en ese recurso.

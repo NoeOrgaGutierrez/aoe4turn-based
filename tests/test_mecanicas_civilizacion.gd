@@ -114,8 +114,8 @@ func test_mongoles_ovoo_y_produccion_doble() -> void:
 	TurnResolver.resolve(s.state, s.data)
 	assert_eq(s.state.stocks["stone"], 886)
 	TurnResolver.resolve(s.state, s.data)
-	assert_eq(s.state.stocks["stone"], 892)
-	assert_eq(s.state.resources[vein.id].remaining, 8, "la veta no se acaba")
+	assert_eq(s.state.stocks["stone"], 888, "la veta se agota")
+	assert_true(not s.state.resources.has(vein.id))
 	for i in s.data.train_turns("clubman") - 2:
 		TurnResolver.resolve(s.state, s.data)
 	assert_eq(s.state.units.values().filter(func(u: Unit) -> bool: return u.kind == "clubman").size(), 2)

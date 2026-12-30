@@ -78,9 +78,8 @@ fácil con su parámetro a 0 (`plan_ahead` en economía, `focus` en guerra).
    y vuelven. Quiere `villager_target` más `villager_per_age` por edad. Los números salen de lo que piensa gastar en los `plan_turns` (12)
    turnos siguientes (tropas, edad, mejoras y edificios que quiere), mezclado al `plan_pct` (60 %) con el reparto fijo por edad
    (`share`, `share_by_age`). Cambia de recurso a uno por turno como mucho, para no perder viajes. El oro y la piedra esperan a
-   `gold_after_villagers` (12) aldeanos y a tener una mina a `gather_max_distance` (14) de un depósito (oro y piedra: a tener algún puesto), y paran con `hoard_limit` (400) guardado, o lo que pida la edad siguiente.
-2. **Depósitos**: en bosques y minas, cuando los aldeanos que quiere no caben en sus puestos (`WorkPosts`; reparte los que no caben en lo
-   demás), junto a los árboles o minas sin cubrir. En la comida, cuando los aldeanos no tienen bastante a `patch_radius` (3) de un depósito (`patch_workers`, 2 por
+   `gold_after_villagers` (12) aldeanos y a tener una mina a `gather_max_distance` (14) de un depósito, y paran con `hoard_limit` (400) guardado, o lo que pida la edad siguiente.
+2. **Depósitos**: cuando los aldeanos de un recurso no tienen bastante a `patch_radius` (3) de un depósito (`patch_workers`, 2 por
    recurso), pone otro donde más haya junto y más cerca. El de madera se adelanta y se ahorra para él: sin madera no hay nada más.
 3. **Granjas**: desde `farm_after_turn` (25) o sin comida silvestre a mano; una por aldeano de comida, hasta `max_farms`, y
    `farm_sites` a la vez. Con hambre van antes que las tropas.
