@@ -1024,7 +1024,7 @@ func set_cinema(on: bool) -> void:
 		_cinema_tween.kill()
 	_cinema_tween = create_tween().set_parallel(true).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	for c in get_children():
-		if c is Control and not c in [scene_plate, fight_box, message_label, cinema_bars]:
+		if c is Control and not c in [scene_plate, fight_box, cinema_bars]:
 			_cinema_tween.tween_property(c, "modulate:a", 0.0 if on else 1.0, CINEMA_TIME)
 	_cinema_tween.tween_method(_set_bars, _bars, 1.0 if on else 0.0, CINEMA_TIME)
 	fight_box.offset_bottom = -BAR_HEIGHT - 8.0 if on else ($RightBar as Control).offset_top - 8.0

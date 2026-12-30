@@ -21,6 +21,8 @@ var _started: bool = false
 var _last_center: int = -1 # último centro urbano al que llevó la tecla Inicio
 var _situacion := Situacion.new()
 var _flee_text: String = ""
+## Turno en el que se quitó el último aviso (`_on_turn_resolved`).
+var _message_turn: int = 0
 ## Termina el turno de verdad (en red, manda las órdenes).
 var _end_turn: Callable
 var _pending_ui_state: Dictionary = {}
@@ -340,7 +342,9 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	_set_music()
 	hud.set_can_replay(false)
 	hud.set_has_fights(false)
-	if session.watching: # nadie pulsa nada que lo quite: cada aviso dura un turno
+	if _message_turn != session.state.turn: # cada aviso dura un turno, aunque nadie pulse nada que lo quite
+		_message_turn = session.state.turn
+		_flee_text = ""
 		hud.show_message("")
 	var news: String = Hud.ages_news(session.state, session.data, events, session.me)
 	if news != "": # antes que lo propio, que manda si coinciden

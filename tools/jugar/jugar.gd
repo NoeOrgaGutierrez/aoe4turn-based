@@ -50,6 +50,8 @@ extends SceneTree
 ##   iniciar_turno                como terminar_turno pero SIN esperar: con `esperar N` y `captura` se ve a mitad de la animación
 ##   esperar_turno                espera a que acabe el turno iniciado con `iniciar_turno`
 ##   saltar_turnos N              pasa N turnos sin animaciones (la IA del rival juega; para llegar a la parte que se quiere ver)
+##   mi_turno                     da mis órdenes de este turno como las daría la IA, una a una y por el camino del jugador (con sus animaciones)
+##   jugar_solo N                 pasa N turnos sin animaciones dando mis órdenes con `mi_turno`: para llegar a una partida avanzada de verdad
 ##   danar TIPO FRACCION         deja los edificios (0 = ruinas) o las unidades de ese tipo con esa parte de su vida
 ##   derrotar_rival               deja al rival sin centro urbano ni aldeanos (pierde al acabar el turno; prueba la pantalla final)
 ##   escribir TEXTO               escribe en el campo de texto visible de un menú (semilla, nombre de ranura)
@@ -475,6 +477,20 @@ func _orden(p: PackedStringArray) -> bool:
 		"saltar_turnos":
 			s.hold_resolution = false
 			for i in int(p[1]):
+				s.end_turn()
+			s.hold_resolution = true
+			s.state_changed.emit()
+			print("  turno %d" % s.state.turn)
+			return true
+		"mi_turno":
+			RivalAI.play(s, s.me)
+			return true
+		"jugar_solo":
+			s.hold_resolution = false
+			for i in int(p[1]):
+				if s.is_over():
+					break
+				RivalAI.play(s, s.me)
 				s.end_turn()
 			s.hold_resolution = true
 			s.state_changed.emit()
