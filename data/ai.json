@@ -65,8 +65,6 @@
   "age_reserve_pct": 70,
   "support_after_villagers": 10,
   "max_prelates": 2,
-  "support_min_men": 12,
-  "max_wagons": 1,
   "max_lodges": 2,
   "double_min_stock": 480,
   "relic_party": 4,
@@ -154,7 +152,6 @@
   "default_difficulty": "normal",
   "difficulties": {
     "easy": {
-      "support_min_men": 8,
       "plan_ahead": 0,
       "focus": 0,
       "attack_pct": 0,
@@ -208,8 +205,6 @@
       "max_barracks": 2
     },
     "hard": {
-      "support_min_men": 8,
-      "max_wagons": 2,
       "heal_pct": 80,
       "hurt_pct": 35,
       "villager_per_age": 7,

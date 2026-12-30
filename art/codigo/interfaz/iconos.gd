@@ -12,7 +12,7 @@ const CLAVES := ["ui/food", "ui/wood", "ui/gold", "ui/stone", "ui/population", "
 	"ui/army_form", "ui/army_split", "ui/repeat", "ui/relocate", "ui/shelter",
 	"ui/market", "ui/trading_post", "ui/trader", "ui/trade", "ui/send", "ui/repair", "ui/advance_age",
 	"ui/attack", "ui/armor", "ui/range", "ui/life", "ui/speed", "ui/turn", "ui/alert", "ui/death", "ui/age", "ui/techs", "ui/surrender",
-	"ui/skip", "ui/villager_stop", "ui/flank", "ui/ford", "ui/cover", "ui/general", "ui/supply"]
+	"ui/skip", "ui/villager_stop", "ui/flank", "ui/ford", "ui/cover"]
 
 const ROJO := [Color8(96, 14, 34), Color8(170, 28, 48), Color8(222, 58, 68), Color8(250, 134, 124)]
 const VERDE := [Color8(26, 58, 30), Color8(62, 112, 40), Color8(118, 170, 62)]
@@ -159,12 +159,6 @@ func fotograma(clave: String, _d: int, _i: int) -> Lienzo:
 		"ui/cover":
 			l.escala = 0.8
 			_cobertura(l)
-		"ui/general":
-			l.escala = 0.86
-			_general(l)
-		"ui/supply":
-			l.escala = 0.78
-			_suministros(l)
 		"ui/villager_stop":
 			l.escala = 0.8
 			_aldeano(l, Vector3(-1.6, 0, 0), 1.25)
@@ -552,34 +546,3 @@ func _cobertura(l: Lienzo) -> void:
 	_esfera(l, Vector3(-2.4, 1.0, 6.4), 5.4, "verde", "copa")
 	l.elipsoide(Vector3(5.6, 5.0, -5.0), Basis(Vector3(5.4, 0, 0), Vector3(0, 1.4, 0), Vector3(0, 0, 6.6)), _m["oro"], "borde")
 	l.elipsoide(Vector3(5.6, 6.4, -5.0), Basis(Vector3(3.9, 0, 0), Vector3(0, 1.4, 0), Vector3(0, 0, 5.1)), _m["azul"], "escudo")
-
-
-## General: una estrella dorada sobre una cinta azul.
-func _general(l: Lienzo) -> void:
-	for lado: float in [-1.0, 1.0]:
-		l.cara([Vector3(1.5 * lado, -3.0, 0), Vector3(8.0 * lado, -3.0, -1.0), Vector3(9.6 * lado, -3.0, -12.4), Vector3(6.2 * lado, -3.0, -9.8), Vector3(3.0 * lado, -3.0, -12.4)], _m["azul"], "cinta%d" % int(lado))
-	var c := Vector3(0, 3.0, 1.6)
-	for k in 5: # cada punta, dos caras con distinta luz
-		var a := PI / 2 + TAU * k / 5.0
-		var punta := Vector3(cos(a) * 11.6, 0, 1.6 + sin(a) * 11.6)
-		for lado: float in [-1.0, 1.0]:
-			var b := a + lado * PI / 5.0
-			l.cara([c, Vector3(cos(b) * 5.2, 0, 1.6 + sin(b) * 5.2), punta], _m["oro"], "estrella")
-
-
-## Suministros: una rueda de carro con un saco de grano delante.
-func _suministros(l: Lienzo) -> void:
-	var antes := Vector3.ZERO
-	for k in 17:
-		var a := TAU * k / 16.0
-		var p := Vector3(-1.6 + cos(a) * 9.6, 0, 1.6 + sin(a) * 9.6)
-		if k > 0:
-			l.capsula(antes, p, 1.7, 1.7, _m["piel"], "llanta")
-		antes = p
-	for k in 3:
-		var d := Vector3(sin(PI * k / 3.0), 0, cos(PI * k / 3.0)) * 8.6
-		l.capsula(Vector3(-1.6, -1.0, 1.6) - d, Vector3(-1.6, -1.0, 1.6) + d, 1.3, 1.3, _m["piel"], "radio%d" % k)
-	_esfera(l, Vector3(-1.6, 2.0, 1.6), 2.8, "oro", "buje")
-	l.elipsoide(Vector3(6.6, 6.0, -6.2), Basis(Vector3(5.2, 0, 0), Vector3(0, 3.0, 0), Vector3(0, 0, 5.0)), _m["blanco"], "saco")
-	l.elipsoide(Vector3(6.6, 6.0, 0.2), Basis(Vector3(2.6, 0, 0), Vector3(0, 2.0, 0), Vector3(0, 0, 1.6)), _m["blanco"], "boca")
-	l.capsula(Vector3(4.6, 8.0, -1.4), Vector3(8.6, 8.0, -1.4), 0.9, 0.9, _m["azul"], "cuerda")

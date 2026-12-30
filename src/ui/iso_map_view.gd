@@ -285,23 +285,6 @@ func building_reach() -> Rect2i:
 	return Rect2i()
 
 
-## Casillas a las que ayudan los generales y los carros de suministros propios seleccionados.
-func support_areas() -> Array[Rect2i]:
-	var out: Array[Rect2i] = []
-	if session == null or session.state == null or _animating:
-		return out
-	for id in selected_ids:
-		var u: Unit = session.state.units.get(id)
-		if u == null or u.dead or u.owner != session.me:
-			continue
-		var def: Dictionary = session.data.units[u.kind]
-		var rule: Dictionary = def.get("aura", def.get("supply", {}))
-		if not rule.is_empty():
-			var r: int = int(rule["radius"])
-			out.append(Rect2i(u.pos - Vector2i(r, r), Vector2i(r, r) * 2 + Vector2i.ONE).intersection(Rect2i(Vector2i.ZERO, Vector2i(session.state.map.width, session.state.map.height))))
-	return out
-
-
 ## Ruta prevista de la unidad `unit_id` (FR-007), con lo andado al acabar cada turno. `cells` vacío la oculta.
 func set_preview(unit_id: int, cells: Array[Vector2i], turns: int, stops: Array[int] = []) -> void:
 	preview_stops = stops
@@ -1393,8 +1376,6 @@ class _EntityDrawer extends Node2D:
 			return a[1] < c[1])
 		_draw_reach(s)
 		_draw_building_reach(s)
-		for area: Rect2i in view.support_areas():
-			_draw_area(area, Color(1.0, 0.82, 0.3))
 		_draw_covered()
 		for it in items:
 			_target = depth.row(it[3])
@@ -1471,9 +1452,6 @@ class _EntityDrawer extends Node2D:
 			return
 		var owner: String = (s.buildings[view.selected_building_id] as Building).owner
 		var col: Color = view.building_select_color(owner)
-		_draw_area(area, col)
-
-	func _draw_area(area: Rect2i, col: Color) -> void:
 		var ring: PackedVector2Array = view.footprint(area.position, area.size)
 		RenderingServer.canvas_item_add_polygon(_target, ring, PackedColorArray([Color(col, 0.07)]))
 		ring.append(ring[0])

@@ -9,7 +9,6 @@ const NAMES := {
 	"turn": "Turnos", "alert": "Sin órdenes", "death": "Baja", "age": "Edad", "repair": "Construyendo", "move": "En marcha",
 	"attack_move": "Atacando", "shelter": "A salvo", "army_form": "Ejército", "trader": "Comerciantes", "trade": "Ruta comercial",
 	"farm": "Granjas", "rally": "Equipo", "explore": "Explorando", "flank": "Rodeado: recibe más daño", "ford": "En el vado: recibe más daño", "cover": "Entre árboles: le hacen menos daño los disparos",
-	"general": "General: sus tropas cercanas pegan más", "supply": "Con suministros: no se desgasta en tierra enemiga",
 	"guard": "De guardia", "rest": "Descansando", "villager_stop": "Producción parada", "town_center": "Centro urbano", "lumber_camp": "Campamento maderero", "mining_camp": "Campamento minero", "house": "Casas",
 }
 const TYPE_ICONS := {"comida": "{food}", "madera": "{wood}", "oro": "{gold}", "piedra": "{stone}"}

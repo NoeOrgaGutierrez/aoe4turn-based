@@ -60,7 +60,7 @@ tirar un centro urbano; para eso están los cañones.
 - **Fórmula del daño**: `daño = max(min_damage, ataque − armadura)` (enteros, sin azar). Lancero contra garrotero:
   8 − 0 = 8; garrotero contra lancero: 7 − 1 = 6; aldeano contra aldeano: 3.
 - **Rasgos de las unidades propias** (`UnitTraits`, datos en `data/units.json`): `still` suma ataque o armadura el turno
-  que la unidad no se mueve. `aura` (general, kan, monje guerrero) suma a las tropas propias cercanas, sin contarse a sí misma; varias no se acumulan
+  que la unidad no se mueve. `aura` suma a las tropas propias cercanas, sin contarse a sí misma; varias no se acumulan
   (cuenta la mayor) y con `when_attacking` solo vale el turno en que golpea. `shots` son varios disparos que restan la
   armadura por separado. `splash` hiere también a los enemigos cercanos al objetivo, nunca a los propios. `charge` es una
   carga propia que multiplica la de la civilización. `shoots_moving` apunta al primer enemigo que entra a su alcance
@@ -357,7 +357,7 @@ real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los gol
 - **Perseguir sin hacer trampa** (✅ hecha, parte 4; ver arriba): la unidad con `attack` persigue lo que **ve su bando**. Si el objetivo entra en la niebla,
   va a la **última casilla donde se vio**; si al llegar no lo ve, **queda inactiva** (una orden `attack` sobre unidad
   se da por terminada). Los edificios no se mueven: sin cambios.
-- **Posturas** (✅ hecha, parte 5; `Unit.stance`, `GameSession.set_stance`) (solo unidades militares; en el panel de selección; se guardan; por defecto **agresiva**; el general y el kan, defensiva: `stance` en `data/units.json`). Solo gobiernan lo que
+- **Posturas** (✅ hecha, parte 5; `Unit.stance`, `GameSession.set_stance`) (solo unidades militares; en el panel de selección; se guardan; por defecto **agresiva**). Solo gobiernan lo que
   hace una unidad **inactiva** (sin orden); una orden explícita siempre manda:
   - **Agresiva**: ataque automático como hoy: persigue al enemigo más cercano que ve (por ruta; empate id menor).
   - **Defensiva**: persigue **poco**: solo a enemigos a `defensive_leash` (3, `data/game_config.json`) casillas o menos de su

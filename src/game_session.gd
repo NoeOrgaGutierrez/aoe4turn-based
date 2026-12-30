@@ -303,23 +303,21 @@ func cancel_orders(unit_ids: Array[int], who: String = "") -> bool:
 
 
 ## Avanzar atacando (#243, parte 6): las unidades militares van hacia `target` (repartidas como con Mover) atacando
-## por el camino a los enemigos que vean. Las que no atacan se ignoran, salvo los carros de suministros,
-## que van con ellas; si no queda ninguna, `cannot_attack`.
+## por el camino a los enemigos que vean. Las que no atacan se ignoran; si no queda ninguna, `cannot_attack`.
 func order_attack_move(unit_ids: Array[int], target: Vector2i, who: String = "") -> Dictionary:
 	who = _who(who)
 	_rec("order_attack_move", [unit_ids, target], who)
 	if state == null or data == null or is_resolving or not state.map.in_bounds(target):
 		return {"ok": false, "reason": "not_found"}
 	var ids: Array[int] = []
-	var baggage: Array[int] = [] # los carros de suministros van con los demás, pero solo andan
 	for id in _own_units(unit_ids, who):
 		var u: Unit = state.units.get(id)
-		if u != null and data.is_military(u.kind):
-			(ids if u.attack > 0 else baggage).append(id)
+		if u != null and u.attack > 0 and data.is_military(u.kind):
+			ids.append(id)
 	if ids.is_empty():
 		return {"ok": false, "reason": "cannot_attack"}
 	_log_muted += 1
-	order_move(ids + baggage, target, who)
+	order_move(ids, target, who)
 	_log_muted -= 1
 	for id in ids:
 		var o: Order = state.units[id].order

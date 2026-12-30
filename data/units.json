@@ -808,80 +808,14 @@
     "age": 4,
     "alongside": "cannon"
   },
-  "general": {
-    "name": "General",
-    "description": "Uno a la vez. Las tropas propias a 4 casillas tienen +1 de ataque. Pelea a caballo, pero vale más vivo.",
-    "plural": "generales",
-    "portrait": "ui/portrait_horseman",
-    "sprite": "horseman",
-    "max_owned": 1,
-    "stance": "defensive",
-    "move_per_turn": 7,
-    "carry_capacity": 0,
-    "gather_rate": {
-      "food": 0,
-      "wood": 0,
-      "gold": 0,
-      "stone": 0
-    },
-    "cost": {
-      "food": 100,
-      "gold": 80
-    },
-    "train_turns": 4,
-    "vision": 6,
-    "can_work": false,
-    "military": true,
-    "hp": 48,
-    "armor": 3,
-    "attack": 9,
-    "class": "cavalry",
-    "aura": {
-      "radius": 4,
-      "attack": 1
-    },
-    "age": 2
-  },
-  "supply_wagon": {
-    "name": "Carro de suministros",
-    "description": "Las tropas propias y aliadas a 4 casillas no se desgastan en la frontera de un enemigo. No lucha.",
-    "plural": "carros de suministros",
-    "portrait": "ui/portrait_trader",
-    "max_owned": 2,
-    "move_per_turn": 5,
-    "carry_capacity": 0,
-    "gather_rate": {
-      "food": 0,
-      "wood": 0,
-      "gold": 0,
-      "stone": 0
-    },
-    "cost": {
-      "food": 60,
-      "wood": 120
-    },
-    "train_turns": 3,
-    "vision": 4,
-    "can_work": false,
-    "military": true,
-    "hp": 40,
-    "armor": 0,
-    "attack": 0,
-    "supply": {
-      "radius": 4
-    },
-    "age": 2
-  },
   "khan": {
     "name": "Kan",
-    "description": "El general de los mongoles, uno a la vez. Dispara a caballo (alcance 3), y las tropas propias a 4 casillas tienen +1 de ataque.",
+    "description": "Solo los mongoles, uno a la vez. Dispara a caballo (alcance 3), y las tropas propias a 4 casillas tienen +1 de ataque.",
     "plural": "kanes",
     "portrait": "ui/portrait_horseman",
     "sprite": "horseman",
     "civ": "mongolia",
-    "replaces": "general",
     "max_owned": 1,
-    "stance": "defensive",
     "move_per_turn": 7,
     "carry_capacity": 0,
     "gather_rate": {

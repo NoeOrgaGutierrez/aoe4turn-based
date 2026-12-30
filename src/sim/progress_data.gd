@@ -174,7 +174,7 @@ static func _validate_buildings(d: GameData, errs: Array[String]) -> void:
 static func _validate_own_kinds(d: GameData, errs: Array[String]) -> void:
 	var rules: Dictionary = {"tax": ["radius", "gold", "max"], "tree_income": ["radius", "per_trees", "max"],
 		"extract": ["radius", "amount"], "charge": ["value", "min_steps"], "splash": ["radius", "value"], "aura": ["radius"], "pair": ["radius"],
-		"gather_aura": ["radius", "value"], "heal": ["radius", "hp"], "supply": ["radius"], "school": ["every"]}
+		"gather_aura": ["radius", "value"], "heal": ["radius", "hp"], "school": ["every"]}
 	for table: Dictionary in [d.units, d.buildings]:
 		for kind in table:
 			var entry: Dictionary = table[kind]

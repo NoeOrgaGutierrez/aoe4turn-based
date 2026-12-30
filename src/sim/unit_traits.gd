@@ -106,21 +106,16 @@ static func _bonus(state: GameState, data: GameData, u: Unit, stat: String) -> i
 		n += int(pair[stat])
 	if stat == "attack":
 		n += _alarm(state, data, u)
-	return n + aura(state, data, u, stat)
-
-
-## Lo que suma a `stat` de `u` la mejor aura propia que le llega (varias no se suman): la del general, la del kan o la del monje guerrero.
-static func aura(state: GameState, data: GameData, u: Unit, stat: String) -> int:
-	var best: int = 0
+	var best: int = 0 # varias auras no se suman: cuenta la mayor
 	for s: Unit in state.units.values():
-		var rule: Dictionary = data.units.get(s.kind, {}).get("aura", {})
-		if rule.is_empty() or s.id == u.id or s.dead or s.owner != u.owner \
-				or _distance(s.pos, u.pos) > int(rule["radius"]):
+		var aura: Dictionary = data.units.get(s.kind, {}).get("aura", {})
+		if aura.is_empty() or s.id == u.id or s.dead or s.owner != u.owner \
+				or _distance(s.pos, u.pos) > int(aura["radius"]):
 			continue
-		if bool(rule.get("when_attacking", false)) and s.attack_unit_id < 0 and s.attack_building_id < 0:
+		if bool(aura.get("when_attacking", false)) and s.attack_unit_id < 0 and s.attack_building_id < 0:
 			continue
-		best = maxi(best, int(rule.get(stat, 0)))
-	return best
+		best = maxi(best, int(aura.get(stat, 0)))
+	return n + best
 
 
 ## Ataque de más cerca de un edificio que da la alarma. No hace falta mirar si hay enemigos a la vista: solo cuenta al
