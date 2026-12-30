@@ -285,7 +285,7 @@ func building_reach() -> Rect2i:
 	return Rect2i()
 
 
-## Casillas a las que ayudan los generales y los carros de suministros propios seleccionados.
+## Casillas a las que ayudan los generales y los carros de suministros propios seleccionados, y a las que salta quien está emboscado.
 func support_areas() -> Array[Rect2i]:
 	var out: Array[Rect2i] = []
 	if session == null or session.state == null or _animating:
@@ -296,6 +296,8 @@ func support_areas() -> Array[Rect2i]:
 			continue
 		var def: Dictionary = session.data.units[u.kind]
 		var rule: Dictionary = def.get("aura", def.get("supply", {}))
+		if rule.is_empty() and u.stance == Unit.STANCE_AMBUSH and u.is_idle():
+			rule = {"radius": session.data.ambush_radius()}
 		if not rule.is_empty():
 			var r: int = int(rule["radius"])
 			out.append(Rect2i(u.pos - Vector2i(r, r), Vector2i(r, r) * 2 + Vector2i.ONE).intersection(Rect2i(Vector2i.ZERO, Vector2i(session.state.map.width, session.state.map.height))))

@@ -75462,6 +75462,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/rest.png"
   },
+  "ui/retreat": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/retreat.png"
+  },
   "ui/rifleman": {
     "anchor": [
       12,
@@ -75626,6 +75641,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/stance_aggressive.png"
+  },
+  "ui/stance_ambush": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/stance_ambush.png"
   },
   "ui/stance_defensive": {
     "anchor": [

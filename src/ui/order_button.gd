@@ -47,7 +47,7 @@ func set_entry(e: Dictionary, catalog: ArtCatalog) -> void:
 	var key: String = String(e["icon"])
 	icon = catalog.get_texture(key) if key != "" and catalog.has_entry(key) else null
 	disabled = not bool(e["enabled"])
-	_turns.text = str(e["turns"]) if e.has("turns") else ""
+	_turns.text = str(e["turns"]) if e.has("turns") else String(e.get("badge", ""))
 	_model.texture = null
 	if String(e.get("kind", "")) != "":
 		var model: String = VisualState.portrait_key(e["kind"], e["civ"], int(e["age"]), catalog, String(e.get("sprite", "")))

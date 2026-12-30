@@ -54,6 +54,7 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	_remove_dead(state)
 	for u: Unit in state.units.values():
 		u.steps_moved_this_turn = 0
+		u.sprung = false
 		if u.guard == Unit.REST or not u.is_idle():
 			u.guard = "" # el descanso dura un turno; la guardia, hasta que haya otra orden
 	var occupied: Dictionary = _loads(state.units)
@@ -94,6 +95,7 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 		WorkSplit.assign(state, data, who, hits, places)
 		WorkSplit.improve(state, data, who, places)
 		WorkSplit.staff(state, data, who)
+	events.append_array(Retreat.apply(state, data, events))
 	_count_stats(state, events)
 	FastMarch.update(state, data)
 	state.turn += 1
@@ -333,7 +335,7 @@ static func _firing_cells(state: GameState, center: Vector2i, size: Vector2i, r:
 ## (`_chase`) o `{}` si no hay objetivo (entonces vuelve a casa). No cambia sus órdenes.
 static func _auto_target(state: GameState, data: GameData, u: Unit) -> Dictionary:
 	var anchor: Vector2i = _anchor(u)
-	var leash: int = data.defensive_leash()
+	var leash: int = data.ambush_radius() if u.stance == Unit.STANCE_AMBUSH and u.is_idle() else data.defensive_leash()
 	var radius: int = state.mods_of(u.owner, data).vision_radius(u.kind, data.vision_radius(u.kind))
 	var r2: int = radius * radius
 	u.state = Unit.State.IDLE
@@ -374,8 +376,10 @@ static func _auto_target(state: GameState, data: GameData, u: Unit) -> Dictionar
 	return {} if best_unit == null else _chase(u, best_unit, null)
 
 
-## Punto del que no se aleja una unidad inactiva: el puesto de una defensiva (#243, parte 5). NO_POST = sin correa (agresiva).
+## Punto del que no se aleja una unidad inactiva: el puesto de una defensiva (#243, parte 5) o donde está emboscada. NO_POST = sin correa (agresiva).
 static func _anchor(u: Unit) -> Vector2i:
+	if u.stance == Unit.STANCE_AMBUSH and u.is_idle():
+		return u.pos
 	return u.post if u.stance == Unit.STANCE_DEFENSIVE else Unit.NO_POST
 
 
@@ -1742,6 +1746,31 @@ static func _hold_aim(state: GameState, data: GameData, c: Dictionary, step: int
 			return
 
 
+## Emboscada: si un enemigo a la vista ha llegado a `ambush.radius` casillas de `c` en este paso, salta sobre el más cercano (empate: id
+## menor). Le pega ya si lo tiene a alcance; si no, le quedan los pasos justos para llegar.
+static func _spring(state: GameState, data: GameData, c: Dictionary, step: int) -> void:
+	var u: Unit = c["u"]
+	var best: Unit = null
+	var ids: Array = state.units.keys()
+	ids.sort()
+	for id in ids:
+		var t: Unit = state.units[id]
+		if not t.dead and not state.allied(t.owner, u.owner) and data.can_target(u, t) and _cheb(u.pos, t.pos) <= data.ambush_radius() \
+				and (best == null or _cheb(u.pos, t.pos) < _cheb(u.pos, best.pos)) and _sees(state, data, u.owner, t.pos):
+			best = t
+	if best == null:
+		return
+	c["ambush"] = false
+	c["hold"] = false
+	c["tu"] = best
+	c["seen"] = best.pos
+	c["left"] = step + data.ambush_radius()
+	u.sprung = true
+	if _chase_in_reach(state, data, c):
+		_chase_aim(c)
+		_aim_step[u.id] = step
+
+
 static func _has_aim(u: Unit) -> bool:
 	return u.attack_unit_id >= 0 or u.attack_building_id >= 0
 
@@ -1835,7 +1864,12 @@ static func _chase_of(state: GameState, data: GameData, u: Unit) -> Dictionary:
 				return h
 			if u.stance == Unit.STANCE_DEFENSIVE and u.post == Unit.NO_POST:
 				u.post = u.pos
-			return _auto_target(state, data, u)
+			var found: Dictionary = _auto_target(state, data, u)
+			if found.is_empty() and u.stance == Unit.STANCE_AMBUSH: # espera; `_spring` la suelta si alguien se acerca en algún paso
+				found = _chase(u, null, null)
+				found["hold"] = true
+				found["ambush"] = true
+			return found
 		return {}
 	if u.stance == Unit.STANCE_DEFENSIVE:
 		u.post = Unit.NO_POST # con una orden, el puesto será donde vuelva a quedar inactiva
@@ -2030,7 +2064,8 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 		chasing[id] = true
 	for c in chasers:
 		if c.get("hold", false):
-			_hold_aim(state, data, c)
+			if not c.get("ambush", false):
+				_hold_aim(state, data, c)
 		elif _chase_in_reach(state, data, c):
 			_chase_aim(c)
 	_front_first(state, walkers)
@@ -2054,6 +2089,8 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 			max_steps = maxi(max_steps, int(c["left"]))
 	for id in traces:
 		max_steps = maxi(max_steps, (traces[id] as Array).size())
+	if max_steps > 0 and chasers.any(func(c: Dictionary) -> bool: return c.get("ambush", false)):
+		max_steps += data.ambush_radius() # quien salta en el último paso aún llega
 	for k in range(1, max_steps + 1):
 		# Todos deciden con las posiciones del final del paso anterior (también la visión para disparar).
 		_sight_pos.clear()
@@ -2157,7 +2194,9 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 				_zoc_stopped[id] = u.pos
 		# Las quietas golpean a quien entre a su alcance en este paso.
 		for c in chasers:
-			if c.get("hold", false) and not c["done"]:
+			if c.get("ambush", false):
+				_spring(state, data, c, k)
+			elif c.get("hold", false) and not c["done"]:
 				_hold_aim(state, data, c, k)
 		_moving_aim(state, data, runners, k)
 	_sight_pos.clear()

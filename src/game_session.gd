@@ -439,6 +439,23 @@ func set_stance(unit_ids: Array[int], stance: String, who: String = "") -> bool:
 	return changed
 
 
+## Tropas que se retiran solas al bajar del `pct` por ciento de su vida (0 = nunca; `Retreat`). Devuelve si cambió alguna.
+func set_retreat(unit_ids: Array[int], pct: int, who: String = "") -> bool:
+	who = _who(who)
+	_rec("set_retreat", [unit_ids, pct], who)
+	if state == null or data == null or is_resolving or (pct != 0 and not data.retreat_steps().has(pct)):
+		return false
+	var changed: bool = false
+	for id in _own_units(unit_ids, who):
+		var u: Unit = state.units.get(id)
+		if u != null and data.is_military(u.kind) and u.retreat != pct:
+			u.retreat = pct
+			changed = true
+	if changed:
+		state_changed.emit()
+	return changed
+
+
 ## Deja quietas a propósito a las unidades sin órdenes: `Unit.GUARD` hasta que reciban otra orden o `Unit.REST` solo este
 ## turno. Las que ya tienen algo que hacer no cambian. No toca la postura: siguen defendiéndose. Devuelve si cambió alguna.
 func set_guard(unit_ids: Array[int], mode: String, who: String = "") -> bool:
