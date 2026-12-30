@@ -40,6 +40,18 @@ static func work_order(u: Unit) -> Order:
 	return u.queue.back() if not u.queue.is_empty() and WORK.has((u.queue.back() as Order).type) else null
 
 
+## El recurso más cercano a la obra `site` de los que se dejan en ella, si `u` puede llegar (null = no hay, o no es un depósito).
+static func resource_beside(state: GameState, data: GameData, u: Unit, site: Building) -> ResourceNode:
+	return TurnResolver._nearest_accepted(state, data, site, u) if data.auto_work(site.kind) == "gather" else null
+
+
+## ¿Recoge ya `u` algo que se dejará en `site`, y a su alcance?
+static func works_beside(state: GameState, data: GameData, u: Unit, site: Building) -> bool:
+	return not u.is_idle() and u.order.type == Order.TYPE_GATHER and state.resources.has(u.order.target_resource_id) \
+		and data.auto_work(site.kind) == "gather" and data.accepts_type(site.kind, u.order.resource_type) \
+		and WorkSplit._gap(u.order.target_pos, site) <= data.auto_work_range(site.kind)
+
+
 ## Interrumpe lo que hace `u` para retomarlo después: pasa a ser lo primero de su cola. Con el reparto automático no hace falta.
 static func pause(state: GameState, u: Unit) -> void:
 	if by_hand(state, u.owner) and not u.is_idle() and not Refuge._going(u):
