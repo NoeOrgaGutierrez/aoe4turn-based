@@ -160,6 +160,7 @@ Dos por cada 2 jugadores, al azar, neutrales y visibles al descubrirlos. Son el 
   exploradas y memoria de edificios, con las mismas reglas) y solo decide con ella: no ve lo que no ve. Todas las
   nieblas se guardan con la partida. Las unidades y edificios del rival solo se dibujan en casillas visibles para el
   jugador (los edificios, también recordados como se vieron); nunca se dibuja la visión del rival.
+- Al acabar la partida se ve todo el mapa sin niebla (ver «Pantalla final» en `interfaz.md`).
 
 ## Criterios de aceptación
 
