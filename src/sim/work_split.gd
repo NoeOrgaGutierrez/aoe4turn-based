@@ -187,6 +187,33 @@ static func builders(state: GameState, who: String, site_id: int = -1) -> Array[
 		return not u.is_idle() and u.order.type == Order.TYPE_BUILD and (site_id < 0 or u.order.target_building_id == site_id))
 
 
+## Turnos que faltan para acabar la obra `site` con los grupos que van a ella, contando el camino. Sin ninguno, lo que tardaría un grupo.
+static func turns_left(state: GameState, data: GameData, site: Building) -> int:
+	var left: int = site.effort - site.progress
+	var arrive: Dictionary = {} # turno en que empiezan -> figuras
+	var last: int = 0
+	var field: PackedInt32Array = []
+	for u in builders(state, site.owner, site.id):
+		var steps: int = 0
+		if not site.is_adjacent(u.pos):
+			if field.is_empty():
+				field = Pathfinder.distance_field_from(state.map, site.adjacent_cells(), site.owner)
+			steps = field[u.pos.y * state.map.width + u.pos.x]
+		if steps >= 0:
+			var turn: int = maxi(ceili(float(steps) / maxi(u.pace(), 1)), 1)
+			arrive[turn] = int(arrive.get(turn, 0)) + u.figures()
+			last = maxi(last, turn)
+	if arrive.is_empty():
+		return data.group_turns(left)
+	var hands: int = 0
+	for turn in range(1, last + 1):
+		hands += int(arrive.get(turn, 0))
+		left -= hands
+		if left <= 0:
+			return turn
+	return last + ceili(float(left) / maxi(hands, 1))
+
+
 ## Cuántos aldeanos caben como mucho en una obra de `kind`: sus turnos de trabajo, sin pasar de los aldeanos que hay. En una
 ## muralla, todos: se reparten por la línea.
 static func max_crew(state: GameState, data: GameData, who: String, kind: String) -> int:

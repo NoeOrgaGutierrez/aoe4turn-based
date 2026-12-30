@@ -8,13 +8,13 @@ extends RefCounted
 ##   "icon": clave del catálogo de arte ("" si no tiene),
 ##   "name", "description": textos de `data/`,
 ##   "stats": vida, ataque, armadura... de la tropa que se entrena, con iconos (solo si lucha),
-##   "takes": turnos que tarda (solo al entrenar o investigar),
+##   "takes": turnos que tarda (al entrenar, investigar o construir: con un grupo de aldeanos),
 ##   "cost": {recurso: cantidad} ({} si no cuesta),
 ##   "missing": recursos que faltan para pagar el coste,
 ##   "enabled": false si el botón va desactivado (el "rally" es solo informativo y va siempre activo),
 ##   "active": true si la orden ya está dada (hoy solo "explore": algún explorador seleccionado explora; #205),
 ##   "reason": por qué está desactivado ("" si no lo está).
-## Sin selección o con aldeanos, `build_menu`: «Avanzar de era» y un botón por edificio construible. Explorador: Mover y Exploración automática. Centro urbano: entrenar, punto de
+## Sin selección, nada. Aldeanos, `build_menu`: «Avanzar de era» y un botón por edificio construible. Explorador: Mover y Exploración automática. Centro urbano: entrenar, punto de
 ## reunión y mejoras. Obra: cancelar. Ruinas: reparar y quitar. Terminado: eliminar.
 
 const REASONS := {
@@ -95,7 +95,7 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 	if not any_unit:
 		return out
 	if unit_ids.all(func(id: int) -> bool: return not state.units.has(id) or data.can_work(state.units[id].kind)):
-		out = _buildings(state, data, resolving) # primero, para que tengan las mismas teclas que sin nada seleccionado
+		out = build_menu(state, data, resolving, viewer)
 	out.append(_entry("move", "move", "", {}, state, resolving, "", data))
 	if any_scout:
 		var ex: Dictionary = _entry("explore", "explore", "", {}, state, resolving, "", data)
@@ -123,20 +123,16 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 	return with_hotkeys(out)
 
 
-## Lo que se puede construir, sin nada seleccionado o con aldeanos: «Avanzar de era» y un botón por edificio de las edades
+## Lo que pueden construir los aldeanos seleccionados: «Avanzar de era» y un botón por edificio de las edades
 ## a las que ya se ha llegado.
 static func build_menu(state: GameState, data: GameData, resolving: bool, viewer: String = Unit.OWNER_PLAYER) -> Array[Dictionary]:
 	_viewer = viewer
-	return with_hotkeys(_buildings(state, data, resolving))
-
-
-static func _buildings(state: GameState, data: GameData, resolving: bool) -> Array[Dictionary]:
 	var out: Array[Dictionary] = _advance_age(state, data, resolving)
 	for kind in data.buildable_kinds(state.civ_of(_viewer)):
 		if data.kind_age(kind) > state.age_of(_viewer):
 			continue # lo de edades más avanzadas no se enseña
 		out.append(_build(state, data, kind, resolving))
-	return out
+	return with_hotkeys(out)
 
 
 ## Asigna a cada acción la primera letra libre de su nombre en `data`.
@@ -169,7 +165,7 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 	if b.is_ruined():
 		var fix: Dictionary = _entry("repair", "repair", "", Ruins.repair_cost(state, data, b), state, resolving,
 				Ruins.can_repair(state, data, b, resolving), data)
-		fix["description"] += " Un grupo de aldeanos tarda {turn} %d." % ceili(float(Ruins.repair_effort(data, b.kind)) / data.squad("villager"))
+		fix["description"] += " Un grupo de aldeanos tarda {turn} %d." % data.group_turns(Ruins.repair_effort(data, b.kind))
 		if not data.is_monument(b.kind):
 			out.append(fix)
 		out.append(_entry("clear_ruins", "clear_ruins", "", {}, state, resolving, "", data))
@@ -461,6 +457,8 @@ static func _build(state: GameState, data: GameData, kind: String, resolving: bo
 	var e: Dictionary = _entry("build:" + kind, "build", kind, cost, state, resolving, reason, data)
 	e["name"] = data.display_name(kind, state.age_of(_viewer)) # la tecla sale del nombre fijo: no cambia de edad en edad
 	e["description"] = (data.description(kind) + " " + state.mods_of(_viewer, data).roles_note(kind)).strip_edges()
+	if kind != WallBuilder.WALL_KIND:
+		e["takes"] = data.group_turns(data.build_effort(kind))
 	return e
 
 

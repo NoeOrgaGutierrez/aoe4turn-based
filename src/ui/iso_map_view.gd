@@ -818,6 +818,7 @@ func _reproducir_sonidos_hasta(tiempo: float, solo_avisos: bool = false) -> void
 
 ## Mapa y semilla de lo que se está enseñando: si cambian, `refresh` vuelve a copiar los recursos.
 var _shown_key: Array = []
+var _site_turns: Dictionary = {} # obra propia -> turnos que le faltan (`WorkSplit.turns_left`)
 
 
 func refresh() -> void:
@@ -836,6 +837,10 @@ func refresh() -> void:
 		_sync_shown_resources()
 	elif not _animating:
 		_sync_shown_resources()
+	_site_turns.clear()
+	for b: Building in session.state.buildings.values():
+		if b.owner == session.me and not b.complete and not b.is_ruined():
+			_site_turns[b.id] = WorkSplit.turns_left(session.state, session.data, b)
 	_planned = {} if session.watching else TurnResolver.preview_side(session.state, session.data, session.me)
 	for id: int in _planned.get("ends", {}): # mira hacia donde va
 		_facing[id] = SpriteAnimator.direction_index(_planned["ends"][id] - (session.state.units[id] as Unit).pos)
@@ -2005,8 +2010,10 @@ class _EntityDrawer extends Node2D:
 			draw_rect(bar, Color(0, 0, 0, 0.7))
 			draw_rect(Rect2(bar.position + Vector2(1, 1), Vector2(46 * ratio, 6)), Color(1.0, 0.85, 0.2))
 			draw_rect(bar, Color(1, 1, 1), false, 1.0)
-			draw_string(ThemeDB.fallback_font, bar.position + Vector2(0, -4), "%d/%d" % [b.progress, b.effort],
-				HORIZONTAL_ALIGNMENT_CENTER, 48, 12, Color(1, 1, 1))
+			if view._site_turns.has(b.id) and not view._animating:
+				draw_string(ThemeDB.fallback_font, bar.position + Vector2(12, -4), str(view._site_turns[b.id]),
+					HORIZONTAL_ALIGNMENT_CENTER, 36, 12, Color(1, 1, 1))
+				draw_texture_rect(view.art.get_texture("ui/turn"), Rect2(bar.position + Vector2(6, -17), Vector2(16, 16)), false)
 
 	func _find_worked_farms(s: GameState) -> Dictionary:
 		var out: Dictionary = {}

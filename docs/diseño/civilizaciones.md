@@ -47,7 +47,7 @@ El arte propio de cada civilización va después de sus reglas.
   pierde lo pagado y hay que empezar otro.
 - Al terminarlo se avanza de edad y se gana la ventaja para toda la partida, aunque después lo destruyan.
 - No hay requisito previo de edificios: basta con pagar y construir.
-- El botón «Avanzar de era» del panel «Construir» abre la ventana con las dos obras.
+- El botón «Avanzar de era» del menú de construir (con aldeanos seleccionados) abre la ventana con las dos obras.
 - Ninguna civilización repite ventaja. El rival elige siempre la misma según la semilla y la edad.
 - El dibujo es uno por civilización y edad; la elección no lo cambia. **Provisional**: usa el centro urbano de la edad a
   la que da paso (claves `building/monument*` del catálogo).

@@ -76,7 +76,7 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
   a la izquierda el de recursos (272 de ancho), a su derecha se abre el de **órdenes** (solo con unidades
   seleccionadas), en el centro el de selección y abajo a la derecha "Terminar turno" y el minimapa. Entre medias se ve
   el mapa. Los clics en los paneles no llegan al mapa. El panel de edificio ocupa el sitio de las órdenes.
-- Órdenes (parte 3): un solo panel a la derecha de los recursos con la selección a la izquierda y las acciones a la derecha, **todas como iconos** de 44×44 en cuadrícula (los de tropas y edificios enseñan el modelo de tu civilización y edad) (el nombre y el coste salen al pasar el ratón): "Mover" (icono `ui/move`), con un explorador "Exploración automática" (icono `ui/explore`, una brújula; en un grupo mixto solo afecta a los exploradores); sin nada seleccionado, un icono por edificio; con un edificio, entrenar, punto de reunión, y cancelar obra; los encargos van aparte, en la franja «En cola». El estado ("Inactivo", obra) lo da la cabecera de selección. Así el panel mide siempre lo mismo. Con unidades
+- Órdenes (parte 3): un solo panel a la derecha de los recursos con la selección a la izquierda y las acciones a la derecha, **todas como iconos** de 44×44 en cuadrícula (los de tropas y edificios enseñan el modelo de tu civilización y edad) (el nombre y el coste salen al pasar el ratón): "Mover" (icono `ui/move`), con un explorador "Exploración automática" (icono `ui/explore`, una brújula; en un grupo mixto solo afecta a los exploradores); con aldeanos, un icono por edificio; sin nada seleccionado el panel no sale; con un edificio, entrenar, punto de reunión, y cancelar obra; los encargos van aparte, en la franja «En cola». El estado ("Inactivo", obra) lo da la cabecera de selección. Así el panel mide siempre lo mismo. Con unidades
   propias seleccionadas, al pasar el ratón por el mapa se ve la **ruta** hasta esa casilla: el tramo de este turno en verde, el
   resto en blanco a rayas, un punto con su número donde acaba cada turno y «Llega este turno» o «Llega en N turnos» (`GameSession.preview_group`; en
   un grupo, la de la unidad que más tarda; cuenta el paso del ejército y las paradas junto a soldados enemigos a la vista). Sobre
@@ -97,7 +97,7 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
   que les queda entre todas, las que están sin órdenes (icono de aviso) y las que se entrenan (+N); el nombre sale al pasar el ratón. Un clic en la fila las selecciona a todas
   y la cámara no se mueve. El título (estandarte y total) pliega y despliega el desglose. Sin tropas ni encargos no sale.
 - Panel de órdenes en cuadrícula (parte 4): una sola cuadrícula de botones de 44×44 con icono (`OrderGrid` / `OrderButton`), pintada
-  a partir de `OrderList.for_selection`, que lee el estado y `data/` (sin nodos, con tests). Sin selección, «Avanzar de era»
+  a partir de `OrderList.for_selection`, que lee el estado y `data/` (sin nodos, con tests). Con aldeanos, «Avanzar de era»
   (`epocas.md`) y un botón por edificio construible; explorador: Mover y Exploración automática; centro urbano: entrenar, punto de reunión (informativo: se fija con clic derecho en el mapa);
   obra: cancelar. Ya no existe `BuildingPanel`: todo vive
   en esta cuadrícula, y los botones se actualizan sin recrearse mientras la lista no cambie (el cuadro emergente no parpadea).
@@ -105,10 +105,14 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
 - **Información del mapa** (`CombatTip`): al dejar el ratón 0,35 s sobre una tropa enemiga, un edificio del rival, un animal o un
   recurso, o al hacer clic, un cuadro dice qué es: vida, ataque, armadura, alcance, contra qué es fuerte o débil, cuánto queda
   y cómo se aprovecha. Con tropas seleccionadas, sobre un enemigo sale antes el resultado de atacarlo (`combate.md`).
-- **Construir**: sin nada seleccionado, o con aldeanos, el panel de órdenes enseña lo que se puede construir (`OrderList.build_menu`). Al
+- **Construir**: solo con aldeanos seleccionados (Noe, 30 dic 2026), y van ellos. El panel de órdenes enseña lo que se puede construir
+  (`OrderList.build_menu`). Si se dejan de seleccionar mientras se coloca, se cancela. Al
   elegir un edificio, una fila informa de cuántos grupos irán, cuántos caben y en cuántos turnos lo acaban (sin botones). Con `Mayús` se
   colocan varios seguidos; al soltarla se deja de construir. Con una obra propia seleccionada, la misma fila dice quién hay. Quién va y a qué
   vuelve después, en `economia.md`.
+- **Turnos de una obra** (Noe, 30 dic 2026: que sean los de verdad): siempre los de grupos de 4, nunca los de un aldeano suelto. Antes de
+  mandarla (menú, ventana del monumento, reparar), los de un grupo; al colocarla, los de los grupos que irán; en marcha (mapa, obra
+  seleccionada y «En marcha»), los que faltan con los que van, contando el camino (`WorkSplit.turns_left`).
 - **Aldeanos** (Noe, 30 dic 2026: se mandan a mano): clic en un grupo, doble clic para todos los que se ven o un recuadro (si coge también
   tropas, se queda solo con ellas: `SelectionRules.troops_first`). Clic derecho en un recurso, una granja, una obra o una casilla. La orden
   dura hasta la siguiente. Con el ratón encima, el cuadro de información dice qué hacen.

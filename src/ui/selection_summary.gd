@@ -20,15 +20,9 @@ extends RefCounted
 const STATE_ICONS := {Unit.State.IDLE: "{alert}", Unit.State.MOVING_TO_TARGET: "{move}", Unit.State.RETURNING: "{move}"}
 
 
-## Estado del edificio: avance de la obra o cola de producción.
+## Estado del edificio terminado: su cola de producción.
 static func status_text(b: Building, queue_capacity: int) -> String:
-	if b.is_ruined():
-		return "" # ya lo dice la línea de la vida
-	if b.repairing:
-		return "{repair} %d/%d" % [b.progress, b.effort]
-	if not b.complete:
-		return "{repair} %d/%d" % [b.progress, b.effort]
-	if b.queue.is_empty():
+	if b.is_ruined() or not b.complete or b.queue.is_empty():
 		return ""
 	return "Cola %d/%d" % [b.queue.size(), queue_capacity]
 
@@ -82,6 +76,7 @@ static func _building(state: GameState, b: Building, data: GameData, viewer: Str
 	if b.is_ruined():
 		return out
 	if not b.complete:
+		out["detail"] = "{repair} {turn} %d" % WorkSplit.turns_left(state, data, b)
 		out["progress"] = {"current": b.progress, "max": b.effort}
 	elif b.monument_age > 0:
 		out["detail"] = IconText.iconize("%s: %s" % [data.advantage_name(b.advantage), data.advantage_description(b.advantage)])

@@ -266,3 +266,31 @@ func test_old_saves_join_loose_villagers_and_give_the_player_control() -> void:
 	assert_true(HandWork.by_hand(now, "player"))
 	for who: String in now.ai:
 		assert_true(not HandWork.by_hand(now, who) or not s.state.work_split.has(who), "la máquina sigue con el suyo")
+
+
+func test_the_turns_shown_are_the_real_ones() -> void:
+	for groups: Array in [[Vector2i(13, 10)], [Vector2i(13, 10), Vector2i(13, 11)], [Vector2i(30, 10)], [Vector2i(13, 10), Vector2i(26, 10)]]:
+		for kind: String in ["mill", "barracks", "stable"]:
+			var at: Array[Vector2i] = []
+			at.assign(groups)
+			var s := _session(at)
+			var done: Dictionary = s.order_build(_ids(s), kind, Vector2i(10, 10))
+			assert_true(done["ok"], done["reason"])
+			var site: Building = s.state.buildings[done["building_id"]]
+			var said: int = WorkSplit.turns_left(s.state, s.data, site)
+			var took: int = 0
+			while not site.complete and took < 30:
+				s.end_turn()
+				took += 1
+				site = s.state.buildings[site.id]
+			assert_eq(said, took, "%s con %s" % [kind, groups])
+
+
+func test_a_barracks_says_what_one_group_takes() -> void:
+	var s := _session([Vector2i(13, 10)])
+	var menu: Array[Dictionary] = OrderList.for_selection(s.state, s.data, _ids(s), -1, false)
+	for e in menu:
+		if e["id"] == "build:barracks":
+			assert_eq(e["takes"], 2, "8 de trabajo entre los cuatro")
+		elif e["id"] == "build:mill":
+			assert_eq(e["takes"], 1)

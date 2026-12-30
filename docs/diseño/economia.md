@@ -33,7 +33,8 @@ Pedido de Noe (30 dic 2026): «hacer que tengas que manejar a los aldeanos», si
   hasta que se les da otra, sin repetirla cada turno.
 - **Lo interrumpido se retoma** (`Unit.queue`): tras una obra, una huida o ponerse a salvo vuelven solos a su recurso o su granja.
 - **Construir** pide pocos clics: con grupos seleccionados van esos, el más cercano primero y como mucho los que caben; los demás siguen con lo
-  suyo. Sin ninguno seleccionado va el grupo parado más cercano y, si todos trabajan, el más cercano.
+  suyo. Sin aldeanos seleccionados no se puede elegir qué construir (Noe, 30 dic 2026). Al reparar unas ruinas va el grupo parado más
+  cercano y, si todos trabajan, el más cercano.
 - **Encolar** (`Mayús`): varias obras seguidas (`GameSession.build_next`) y, detrás, un recurso o una granja. Recoger y cultivar no acaban: lo que
   se encola detrás empieza ya, y si es una obra, después se vuelve.
 - Un grupo sin nada que hacer pide órdenes y no deja terminar el turno (`turnos.md`). El que espera a que se vaya un enemigo, no.

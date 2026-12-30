@@ -47,6 +47,17 @@ func test_empty_selection_has_no_orders() -> void:
 	assert_eq(_orders(s, [] as Array[int]).size(), 0)
 
 
+func test_only_villagers_get_the_build_menu() -> void:
+	var s := _session()
+	var worker := _unit(s, "villager")
+	var troop := _unit(s, "clubman")
+	assert_true(not _find(_orders(s, [worker] as Array[int]), "build:house").is_empty())
+	assert_true(not _find(_orders(s, [worker] as Array[int]), "advance_age").is_empty(), "el monumento lo hacen ellos")
+	for ids: Array[int] in [[troop] as Array[int], [worker, troop] as Array[int]]:
+		assert_true(_find(_orders(s, ids), "build:house").is_empty())
+		assert_true(_find(_orders(s, ids), "advance_age").is_empty())
+
+
 func test_build_menu_has_every_buildable() -> void:
 	var s := _session()
 	s.state.ages["player"] = s.data.age_count()
