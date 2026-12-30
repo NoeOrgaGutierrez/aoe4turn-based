@@ -68566,6 +68566,601 @@
     "mask": "res://assets/art/ui/portrait_gate_mask.png",
     "sheet": "res://assets/art/ui/portrait_gate.png"
   },
+  "ui/portrait_general_alemania": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_alemania.png"
+  },
+  "ui/portrait_general_alemania_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_alemania_age3.png"
+  },
+  "ui/portrait_general_alemania_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_alemania_age4.png"
+  },
+  "ui/portrait_general_alemania_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_alemania_age5.png"
+  },
+  "ui/portrait_general_alemania_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_alemania_age6.png"
+  },
+  "ui/portrait_general_china": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_china.png"
+  },
+  "ui/portrait_general_china_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_china_age3.png"
+  },
+  "ui/portrait_general_china_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_china_age4.png"
+  },
+  "ui/portrait_general_china_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_china_age5.png"
+  },
+  "ui/portrait_general_china_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_china_age6.png"
+  },
+  "ui/portrait_general_francia": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_francia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_francia.png"
+  },
+  "ui/portrait_general_francia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_francia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_francia_age3.png"
+  },
+  "ui/portrait_general_francia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_francia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_francia_age4.png"
+  },
+  "ui/portrait_general_francia_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_francia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_francia_age5.png"
+  },
+  "ui/portrait_general_francia_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_francia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_francia_age6.png"
+  },
+  "ui/portrait_general_inglaterra": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_inglaterra_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_inglaterra.png"
+  },
+  "ui/portrait_general_inglaterra_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_inglaterra_age3.png"
+  },
+  "ui/portrait_general_inglaterra_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_inglaterra_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_inglaterra_age4.png"
+  },
+  "ui/portrait_general_inglaterra_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_inglaterra_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_inglaterra_age5.png"
+  },
+  "ui/portrait_general_inglaterra_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_inglaterra_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_inglaterra_age6.png"
+  },
+  "ui/portrait_general_japon": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_japon.png"
+  },
+  "ui/portrait_general_japon_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_japon_age3.png"
+  },
+  "ui/portrait_general_japon_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_japon_age4.png"
+  },
+  "ui/portrait_general_japon_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_japon_age5.png"
+  },
+  "ui/portrait_general_japon_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_japon_age6.png"
+  },
+  "ui/portrait_general_otomanos": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_otomanos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_otomanos.png"
+  },
+  "ui/portrait_general_otomanos_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_otomanos_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_otomanos_age3.png"
+  },
+  "ui/portrait_general_otomanos_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_otomanos_age4.png"
+  },
+  "ui/portrait_general_otomanos_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_otomanos_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_otomanos_age5.png"
+  },
+  "ui/portrait_general_otomanos_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_otomanos_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_otomanos_age6.png"
+  },
+  "ui/portrait_general_rus": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_rus_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_rus.png"
+  },
+  "ui/portrait_general_rus_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_rus_age3.png"
+  },
+  "ui/portrait_general_rus_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_rus_age4.png"
+  },
+  "ui/portrait_general_rus_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_rus_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_rus_age5.png"
+  },
+  "ui/portrait_general_rus_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_general_rus_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_general_rus_age6.png"
+  },
   "ui/portrait_great_bombard_otomanos_age4": {
     "anchor": [
       42,
@@ -72306,6 +72901,567 @@
     "mask": "res://assets/art/ui/portrait_strelets_rus_age4_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/ui/portrait_strelets_rus_age4.png"
+  },
+  "ui/portrait_supply_wagon_alemania": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_alemania.png"
+  },
+  "ui/portrait_supply_wagon_alemania_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_alemania_age3.png"
+  },
+  "ui/portrait_supply_wagon_alemania_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_alemania_age4.png"
+  },
+  "ui/portrait_supply_wagon_alemania_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_alemania_age5.png"
+  },
+  "ui/portrait_supply_wagon_camion_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_camion_age6.png"
+  },
+  "ui/portrait_supply_wagon_china": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_china.png"
+  },
+  "ui/portrait_supply_wagon_china_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_china_age3.png"
+  },
+  "ui/portrait_supply_wagon_china_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_china_age4.png"
+  },
+  "ui/portrait_supply_wagon_china_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_china_age5.png"
+  },
+  "ui/portrait_supply_wagon_francia": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_francia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_francia.png"
+  },
+  "ui/portrait_supply_wagon_francia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_francia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_francia_age3.png"
+  },
+  "ui/portrait_supply_wagon_francia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_francia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_francia_age4.png"
+  },
+  "ui/portrait_supply_wagon_francia_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_francia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_francia_age5.png"
+  },
+  "ui/portrait_supply_wagon_inglaterra": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_inglaterra_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_inglaterra.png"
+  },
+  "ui/portrait_supply_wagon_inglaterra_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_inglaterra_age3.png"
+  },
+  "ui/portrait_supply_wagon_inglaterra_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_inglaterra_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_inglaterra_age4.png"
+  },
+  "ui/portrait_supply_wagon_inglaterra_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_inglaterra_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_inglaterra_age5.png"
+  },
+  "ui/portrait_supply_wagon_japon": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_japon.png"
+  },
+  "ui/portrait_supply_wagon_japon_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_japon_age3.png"
+  },
+  "ui/portrait_supply_wagon_japon_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_japon_age4.png"
+  },
+  "ui/portrait_supply_wagon_japon_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_japon_age5.png"
+  },
+  "ui/portrait_supply_wagon_mongolia": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_mongolia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_mongolia.png"
+  },
+  "ui/portrait_supply_wagon_mongolia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_mongolia_age3.png"
+  },
+  "ui/portrait_supply_wagon_mongolia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_mongolia_age4.png"
+  },
+  "ui/portrait_supply_wagon_mongolia_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_mongolia_age5.png"
+  },
+  "ui/portrait_supply_wagon_otomanos": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_otomanos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_otomanos.png"
+  },
+  "ui/portrait_supply_wagon_otomanos_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_otomanos_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_otomanos_age3.png"
+  },
+  "ui/portrait_supply_wagon_otomanos_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_otomanos_age4.png"
+  },
+  "ui/portrait_supply_wagon_otomanos_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_otomanos_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_otomanos_age5.png"
+  },
+  "ui/portrait_supply_wagon_rus": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_rus_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_rus.png"
+  },
+  "ui/portrait_supply_wagon_rus_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_rus_age3.png"
+  },
+  "ui/portrait_supply_wagon_rus_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_rus_age4.png"
+  },
+  "ui/portrait_supply_wagon_rus_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_supply_wagon_rus_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_supply_wagon_rus_age5.png"
   },
   "ui/portrait_swordsman": {
     "anchor": [
@@ -82961,6 +84117,57 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/general_attack_otomanos_age3.png"
   },
+  "unit/general_attack_otomanos_age4": {
+    "anchor": [
+      48,
+      94
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      128,
+      120
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/general_attack_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/general_attack_otomanos_age4.png"
+  },
+  "unit/general_attack_otomanos_age5": {
+    "anchor": [
+      48,
+      94
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      128,
+      120
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/general_attack_otomanos_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/general_attack_otomanos_age5.png"
+  },
+  "unit/general_attack_otomanos_age6": {
+    "anchor": [
+      96,
+      141
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/general_attack_otomanos_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/general_attack_otomanos_age6.png"
+  },
   "unit/general_attack_rus": {
     "anchor": [
       48,
@@ -82994,6 +84201,57 @@
     "mask": "res://assets/art/unit/general_attack_rus_age3_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/general_attack_rus_age3.png"
+  },
+  "unit/general_attack_rus_age4": {
+    "anchor": [
+      48,
+      94
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      128,
+      120
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/general_attack_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/general_attack_rus_age4.png"
+  },
+  "unit/general_attack_rus_age5": {
+    "anchor": [
+      48,
+      94
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      128,
+      120
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/general_attack_rus_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/general_attack_rus_age5.png"
+  },
+  "unit/general_attack_rus_age6": {
+    "anchor": [
+      96,
+      141
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/general_attack_rus_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/general_attack_rus_age6.png"
   },
   "unit/general_die_alemania": {
     "anchor": [
@@ -83454,6 +84712,57 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/general_die_otomanos_age3.png"
   },
+  "unit/general_die_otomanos_age4": {
+    "anchor": [
+      72,
+      88
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      168,
+      120
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/general_die_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/general_die_otomanos_age4.png"
+  },
+  "unit/general_die_otomanos_age5": {
+    "anchor": [
+      72,
+      88
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      168,
+      120
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/general_die_otomanos_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/general_die_otomanos_age5.png"
+  },
+  "unit/general_die_otomanos_age6": {
+    "anchor": [
+      128,
+      132
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      256,
+      184
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/general_die_otomanos_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/general_die_otomanos_age6.png"
+  },
   "unit/general_die_rus": {
     "anchor": [
       72,
@@ -83487,6 +84796,40 @@
     "mask": "res://assets/art/unit/general_die_rus_age3_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/general_die_rus_age3.png"
+  },
+  "unit/general_die_rus_age4": {
+    "anchor": [
+      72,
+      88
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      168,
+      120
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/general_die_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/general_die_rus_age4.png"
+  },
+  "unit/general_die_rus_age5": {
+    "anchor": [
+      72,
+      88
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      168,
+      120
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/general_die_rus_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/general_die_rus_age5.png"
   },
   "unit/general_die_rus_age6": {
     "anchor": [
@@ -83981,6 +85324,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/general_idle_otomanos_age4.png"
   },
+  "unit/general_idle_otomanos_age5": {
+    "anchor": [
+      48,
+      94
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      128,
+      120
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/general_idle_otomanos_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/general_idle_otomanos_age5.png"
+  },
+  "unit/general_idle_otomanos_age6": {
+    "anchor": [
+      96,
+      141
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/general_idle_otomanos_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/general_idle_otomanos_age6.png"
+  },
   "unit/general_idle_rus": {
     "anchor": [
       48,
@@ -84014,6 +85391,57 @@
     "mask": "res://assets/art/unit/general_idle_rus_age3_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/general_idle_rus_age3.png"
+  },
+  "unit/general_idle_rus_age4": {
+    "anchor": [
+      48,
+      94
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      128,
+      120
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/general_idle_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/general_idle_rus_age4.png"
+  },
+  "unit/general_idle_rus_age5": {
+    "anchor": [
+      48,
+      94
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      128,
+      120
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/general_idle_rus_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/general_idle_rus_age5.png"
+  },
+  "unit/general_idle_rus_age6": {
+    "anchor": [
+      96,
+      141
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/general_idle_rus_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/general_idle_rus_age6.png"
   },
   "unit/general_walk_alemania": {
     "anchor": [
@@ -84474,6 +85902,57 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/general_walk_otomanos_age3.png"
   },
+  "unit/general_walk_otomanos_age4": {
+    "anchor": [
+      48,
+      94
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      128,
+      120
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/general_walk_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/general_walk_otomanos_age4.png"
+  },
+  "unit/general_walk_otomanos_age5": {
+    "anchor": [
+      48,
+      94
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      128,
+      120
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/general_walk_otomanos_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/general_walk_otomanos_age5.png"
+  },
+  "unit/general_walk_otomanos_age6": {
+    "anchor": [
+      96,
+      141
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/general_walk_otomanos_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/general_walk_otomanos_age6.png"
+  },
   "unit/general_walk_rus": {
     "anchor": [
       48,
@@ -84507,6 +85986,57 @@
     "mask": "res://assets/art/unit/general_walk_rus_age3_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/general_walk_rus_age3.png"
+  },
+  "unit/general_walk_rus_age4": {
+    "anchor": [
+      48,
+      94
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      128,
+      120
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/general_walk_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/general_walk_rus_age4.png"
+  },
+  "unit/general_walk_rus_age5": {
+    "anchor": [
+      48,
+      94
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      128,
+      120
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/general_walk_rus_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/general_walk_rus_age5.png"
+  },
+  "unit/general_walk_rus_age6": {
+    "anchor": [
+      96,
+      141
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/general_walk_rus_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/general_walk_rus_age6.png"
   },
   "unit/great_bombard_attack_otomanos_age4": {
     "anchor": [
