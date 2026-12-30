@@ -42,6 +42,8 @@ const BUILD_REASONS := {
 const CLICK_RADIUS := 16.0
 const DRAG_THRESHOLD := 6.0
 const BODY_OFFSET := Vector2(0, -10)
+## Lo mismo para quien vuela.
+const AIR_OFFSET := Vector2(0, -56)
 const RESOURCE_NAMES := {"food": "Comida", "wood": "Madera", "gold": "Oro", "stone": "Piedra"}
 
 var session: GameSession = null
@@ -562,6 +564,8 @@ func _distance(u: Unit, world: Vector2) -> float:
 	var best: float = CLICK_RADIUS - 0.1 if u.squad > 0 and view.world_to_cell(world) == u.pos else INF
 	for spot in view.figure_spots(u):
 		best = minf(best, (spot + BODY_OFFSET).distance_to(world))
+		if u.flying: # o en el propio avión, que va muy por encima de su sombra
+			best = minf(best, (spot + AIR_OFFSET).distance_to(world))
 	return best
 
 

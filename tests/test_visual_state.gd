@@ -78,6 +78,7 @@ func test_thresholds_come_from_data() -> void:
 		"build_stages": {"default": [0.5]},
 		"farm_stages": {"thresholds": [0.1, 0.9]},
 		"damage_stages": [0.5],
+		"rest_sequence": [0, 1],
 		"turn_animation": {"normal": 2.0, "fast": 1.0, "skip": 0.0},
 	})
 	assert_true(ok, "reglas personalizadas válidas: %s" % v.error)

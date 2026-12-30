@@ -164,6 +164,9 @@ const LOOP_FADE := 0.25
 ## Fotogramas por segundo del fuego y el humo de los edificios dañados.
 const FIRE_FPS := 8.0
 var _unit_frame: int = 0
+## Movimiento de las unidades en reposo y si se ve alguna en vuelo (que se mueve sin parar).
+var _rest := UnitRest.new()
+var _airborne: bool = false
 
 
 func _ready() -> void:
@@ -359,7 +362,7 @@ func health_groups(hits: Dictionary = {}) -> Array[Dictionary]:
 		var hp: int = shown_unit_hp(u) # quien muere este turno la lleva hasta que se le ve caer
 		if hp <= 0:
 			continue
-		var at: Vector2 = unit_world_pos(u) + Vector2(0, FLYING_BAR if u.flying else -46.0 if u.squad > 1 else -42.0)
+		var at: Vector2 = unit_world_pos(u) + flight_offset(u) + Vector2(0, FLYING_BAR if u.flying else -46.0 if u.squad > 1 else -42.0)
 		var group: Dictionary = {}
 		var key: Array = [u.owner, u.pos]
 		for g: Dictionary in by_cell.get(key, []):
@@ -430,6 +433,7 @@ func show_final_state() -> void:
 	_sound_cues.clear()
 	_sound_cue_index = 0
 	_facing.clear()
+	_rest.clear()
 	_sync_shown_resources()
 
 
@@ -705,12 +709,33 @@ func standing(u: Unit) -> int:
 
 ## Dónde se dibuja cada figura en pie de `u`.
 func figure_spots(u: Unit) -> Array[Vector2]:
-	var at: Vector2 = unit_world_pos(u)
+	var at: Vector2 = unit_world_pos(u) + flight_offset(u)
 	var out: Array[Vector2] = []
 	var spots: Array = _ranks.get(u.id, UnitSlots.formation(u.men())).slice(0, standing(u))
 	for i in spots.size():
 		out.append(at + spots[i] + (animator.nudge_of(u.id, i) if animator != null and u.squad > 1 else Vector2.ZERO))
 	return out
+
+
+## La vuelta que está dando una unidad en vuelo (`UnitRest.advance`); {} si no vuela o su hoja no la tiene.
+func orbit_of(u: Unit) -> Dictionary:
+	if not u.flying:
+		return {}
+	var kind: String = shown_kind(u)
+	var civ: String = session.state.civ_of(u.owner)
+	var sheet: String = VisualState.unit_sheet(session.data.sprite_kind(kind, civ), "idle", art, civ, session.state.age_of(u.owner), kind)
+	if art.get_entry(sheet).get("rest", "") != "orbit":
+		return {}
+	var resting: bool = not u.dead and unit_anim(u) == "idle"
+	return _rest.advance(u.id, _clock, resting, 0 if resting else unit_facing(u))
+
+
+## Lo que se aparta del centro de su casilla una unidad que da vueltas en el aire, en píxeles.
+func flight_offset(u: Unit) -> Vector2:
+	if orbit_of(u).is_empty():
+		return Vector2.ZERO
+	var cells: Vector2 = _rest.offset(u.id)
+	return Vector2(cells.x - cells.y, cells.x + cells.y) * Vector2(TILE_SIZE) / 2.0
 
 
 ## Radios del aro de `u` en el suelo.
@@ -804,7 +829,7 @@ func _process(delta: float) -> void:
 		drawer.queue_redraw()
 	if not _animating:
 		var f: int = int(_clock * BUILDING_FPS)
-		var uf: int = int(_clock * (UNIT_REDRAW_FPS if _loops.is_empty() else LOOP_REDRAW_FPS))
+		var uf: int = int(_clock * (UNIT_REDRAW_FPS if _loops.is_empty() and not _airborne else LOOP_REDRAW_FPS))
 		if f != _idle_frame or uf != _unit_frame:
 			_idle_frame = f
 			_unit_frame = uf
@@ -871,6 +896,7 @@ func refresh() -> void:
 			steps += (events[i].get("path", []) as Array).size()
 		_loops[id] = TurnAnimator.build(events, cell_to_world, "normal", 2.0 + steps * TurnAnimator.STEP_TIME,
 			{id: {"squad": (session.state.units[id] as Unit).men()}}, true)
+	_airborne = session.state.units.values().any(func(u: Unit) -> bool: return u.flying and unit_shown(u))
 	_update_plans()
 	_update_work_sites()
 	drawer.queue_redraw()
@@ -1383,7 +1409,7 @@ class _EntityDrawer extends Node2D:
 				_draw_selected(pos, e as Unit)
 			elif it[1] == 4:
 				_draw_corpse(it[4])
-			else:
+			elif not (e as Unit).flying:
 				_draw_unit(pos, e as Unit, Color.WHITE, false, null, it[4])
 				if (e as Unit).squad <= 1 and view.selected_ids.has((e as Unit).id):
 					_draw_selected(pos, e as Unit)
@@ -1394,7 +1420,11 @@ class _EntityDrawer extends Node2D:
 			if it[1] == 0:
 				obstacles.append([it[3], _obstacle_rect(it)])
 		for it in items:
-			if it[1] == 1 and _is_occluded(it, obstacles):
+			if it[1] == 1 and (it[2] as Unit).flying: # va por encima de árboles y edificios; su aro no sale de la casilla
+				if view.selected_ids.has((it[2] as Unit).id):
+					_draw_selected(view.unit_world_pos(it[2]), it[2] as Unit)
+				_draw_unit(it[0], it[2] as Unit, Color.WHITE, false, null, it[4])
+			elif it[1] == 1 and _is_occluded(it, obstacles):
 				_draw_unit(it[0], it[2] as Unit, IsoMapView.OCCLUDED_TINT, true, null, it[4])
 		depth.finish()
 		_target = get_canvas_item() # lo demás, encima de todo
@@ -2167,6 +2197,11 @@ class _EntityDrawer extends Node2D:
 			sim: TurnAnimator = null, figure: int = 0) -> void:
 		var anim: String = view.unit_anim(u, sim)
 		var key: String = _unit_sheet(u, anim)
+		var orbit: Dictionary = view.orbit_of(u) if sim == null and anim != "die" else {}
+		if not orbit.is_empty() and anim.begins_with("walk") and orbit["steers"]:
+			key = _unit_sheet(u, "idle") # sale de su vuelta girando hacia donde va
+		elif sim != null and u.flying and anim == "idle":
+			key = _unit_sheet(u, "walk") # la silueta de su orden vuela recta
 		if view.art.has_entry(key):
 			var e: Dictionary = view.art.get_entry(key)
 			var fs: Array = e["frame_size"]
@@ -2174,7 +2209,9 @@ class _EntityDrawer extends Node2D:
 			var playing: TurnAnimator = sim if sim != null else view.animator
 			var t: float = playing.time if playing != null else view._clock
 			var frame: int = int((t + figure * 0.31) * float(e["fps"])) % int(e["frames"]) # no van todas al mismo paso
-			if playing != null and anim in ["attack", "die"]:
+			if e.has("rest"): # en reposo sigue el reloj del mapa: el turno no le corta el gesto
+				frame = UnitRest.frame(e, view.visual.rules["rest_sequence"], view._clock, u.id, figure)
+			elif playing != null and anim in ["attack", "die"]:
 				# Golpe y muerte no se repiten: avanzan con la fase de acción del turno.
 				var p: float = playing.action_progress(u.id)
 				if view.session.data.unit_range(u) <= 1: # cuerpo a cuerpo no levantan todos el arma a la vez
@@ -2183,6 +2220,10 @@ class _EntityDrawer extends Node2D:
 			if anim == "die" and not key.ends_with("_die"):
 				tint.a *= 1.0 - playing.action_progress(u.id) if playing != null else 1.0
 			var row: int = view.unit_facing(u, sim, figure)
+			if e.get("rest", "") == "orbit" and not orbit.is_empty():
+				var cell: Vector2i = UnitRest.orbit_cell(orbit["turn"], int(e["frames"]))
+				frame = cell.x
+				row = cell.y
 			var tex: Texture2D = view.art.team_texture(key, view.team_color(u.owner))
 			var dest := Rect2(pos - Vector2(int(anchor[0]), int(anchor[1])), Vector2(int(fs[0]), int(fs[1])))
 			var src := Rect2(frame * int(fs[0]), row * int(fs[1]), int(fs[0]), int(fs[1]))
