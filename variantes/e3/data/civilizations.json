@@ -15,7 +15,6 @@
       { "type": "hunt_bounty", "target": "bison", "value": 30 },
       { "type": "hunt_bounty", "target": "deer", "value": 10 },
       { "type": "hunt_levels", "target": "food", "value": 0.03, "thresholds": [30, 90, 180] },
-      { "type": "gather_mult", "target": "food", "value": 1.02 },
       { "type": "gather_mult", "target": "wood", "value": 1.05 },
       { "type": "cost_mult", "target": "lumber_camp", "resource": "wood", "value": 0.75 },
       { "type": "cost_mult", "target": "mill", "resource": "wood", "value": 0.75 },
@@ -80,7 +79,7 @@
       { "type": "queue_haste", "target": "town_center", "value": 1, "every": [6, 5, 4, 3, 3, 2] },
       { "type": "stat_mult", "target": "cavalry", "stat": "hp", "value": 1.1 },
       { "type": "cost_mult", "target": "cavalry", "value": 0.9 },
-      { "type": "gather_mult", "target": "food", "value": 1.19 }
+      { "type": "gather_mult", "target": "food", "value": 1.18 }
     ]
   },
   "china": {
@@ -122,7 +121,7 @@
             "effects": [{"type": "gather_mult", "target": "all", "value": 1.08}] }
         ]
       },
-      { "type": "gather_mult", "target": "food", "value": 1.19 },
+      { "type": "gather_mult", "target": "food", "value": 1.21 },
       { "type": "age_time_mult", "target": "all", "value": 0.85 }
     ]
   },
@@ -138,7 +137,7 @@
       "Japón moderno"
     ],
     "effects": [
-      { "type": "gather_mult", "target": "food", "value": 1.08 },
+      { "type": "gather_mult", "target": "food", "value": 1.11 },
       { "type": "farm_ring", "target": "town_center", "value": [0.1, 0.15, 0.2, 0.25, 0.3, 0.35], "radius": 3 },
       { "type": "works_as", "target": "house", "value": "mill", "note": "También recibe comida, como un molino." },
       { "type": "works_as", "target": "mining_camp", "value": "blacksmith", "note": "También investiga las mejoras de ataque y vida: hace de herrería." },
