@@ -14,6 +14,9 @@ class AlmacenFalso {
   async put(k, v) {
     this.m.set(k, structuredClone(v));
   }
+  async list({ prefix }) {
+    return new Map([...this.m].filter(([k]) => k.startsWith(prefix)).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => [k, structuredClone(v)]));
+  }
   async deleteAll() {
     this.m.clear();
   }
@@ -189,4 +192,29 @@ test("sala nueva: si el código está ocupado se prueba otro", async () => {
   }
   const lleno = envFalso(99);
   assert.equal((await worker.fetch(ws("/ws/nueva"), lleno)).status, 503);
+});
+
+test("por bandos: las jugadas se guardan de 20 en 20 y siguen ahí tras dormir", async () => {
+  const { obj, sockets, almacen } = objeto();
+  const a = new WsFalso();
+  const b = new WsFalso();
+  sockets.push(a, b);
+  await enviar(obj, a, { t: "crear", nombre: "Ana", version: "v1", semilla: 9, modo: "bandos" });
+  await enviar(obj, b, { t: "unirse", nombre: "Luis", version: "v1", modo: "bandos" });
+  let escrituras = 0;
+  const put = almacen.put.bind(almacen);
+  almacen.put = async (k, v) => (escrituras++, put(k, v));
+  for (let i = 1; i <= 45; i++) await enviar(obj, a, { t: "jugada", id: i, j: { f: "fin" } });
+  assert.equal(escrituras, 45, "una escritura por jugada");
+  assert.deepEqual([...almacen.m.keys()].filter((k) => k.startsWith("j:")), ["j:000000", "j:000001", "j:000002"]);
+  assert.ok(!("jugadas" in almacen.m.get("meta")));
+  assert.equal(b.recibidos.filter((m) => m.t === "jugadas").length, 45);
+
+  const despierto = objeto(almacen);
+  const b2 = new WsFalso();
+  despierto.sockets.push(b2);
+  await enviar(despierto.obj, b2, { t: "volver", ficha: b.recibidos[0].ficha, desde: 0 });
+  assert.equal(b2.recibidos.find((m) => m.t === "jugadas").lista.length, 45);
+  await enviar(despierto.obj, b2, { t: "jugada", id: 1, j: { f: "fin" } });
+  assert.equal(almacen.m.get("j:000002").length, 6);
 });

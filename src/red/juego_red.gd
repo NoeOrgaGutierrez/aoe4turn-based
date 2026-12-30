@@ -1,28 +1,49 @@
 class_name JuegoRed
 extends Node
-## Une una partida en red (`PartidaRed`) con la sesión de juego (#230, partes 5 a 7): empieza o reconstruye la partida
-## con lo que manda el servidor, envía las órdenes del turno al pulsar «Terminar turno» (y las que se den después, mientras
-## falte alguien), resuelve cuando llegan las de todos y avisa de lo que pasa (esperando, desconectado, desincronizada, rendición). No dibuja nada: dice qué
-## mostrar con `estado_texto` y `aviso`.
+## Une una partida en red (`PartidaRed`) con la sesión de juego (#230): empieza o reconstruye la partida con lo que manda el
+## servidor, manda cada orden en cuanto se da y aplica las de los demás en cuanto llegan. No dibuja nada: dice qué mostrar con
+## `estado_texto`, `mensaje` y `aviso`.
+##
+## Todos los navegadores aplican la misma lista de jugadas en el orden en que las numera el servidor. Las propias se hacen ya, sin
+## esperar a que vuelvan; si antes llega una de otro, se deshacen, se hace la suya y se repiten (`_deshacer`, `_rehacer`).
 
 ## Texto para la línea de estado de arriba ("" = nada).
 signal estado_texto(texto: String)
+## Algo que decir a quien juega en esta pantalla (otro ha llegado antes a la casilla).
+signal mensaje(texto: String)
 ## Avisos que piden una decisión: "desincronizada" o "fuera" (te has rendido y los demás siguen).
 signal aviso(tipo: String, turno: int)
+## Quien juega en esta pantalla termina o puede volver a terminar, o le toca a otro equipo.
+signal turno_cambiado
+
+## Jugadas que no son órdenes.
+const FIN := "fin"
+const RENDIRSE := "rendirse"
 
 var session: GameSession
 var partida: PartidaRed
-## Suma de control del inicio del turno actual (la que se envía con las órdenes).
-var suma: String = ""
-var esperando: bool = false
-## Órdenes apuntadas en el último envío de este turno.
-var _mandadas: int = 0
-var _reconstruyendo: bool = false
 ## Bando de cada plaza: las máquinas ocupan bandos, pero no plazas.
 var _bandos: Array[String] = []
-## Turnos cerrados que han llegado mientras se animaba el anterior: turno -> [órdenes, fuera].
-var _cola: Dictionary = {}
-var _animando: bool = false
+## Jugadas recibidas que aún no se han aplicado (se está animando algo).
+var _cola: Array = []
+## Cuántas jugadas en firme lleva la partida, y las de desde que empezó a mover el equipo de ahora.
+var _hechas: int = 0
+var _de_la_fase: Array = []
+## Propias, ya hechas en esta pantalla y que aún no han vuelto del servidor: `{id, j, antes}` (`antes`: `_casillas` antes de hacerla).
+var _adelantadas: Array[Dictionary] = []
+## Quién ha terminado, del equipo que mueve.
+var _listos: Dictionary = {}
+## Casilla -> [jugada, bando] de la última tropa que ha llegado a ella mientras mueve este equipo.
+var _llegadas: Dictionary = {}
+var _suma: String = ""
+var _reconstruyendo: bool = false
+var _aplicando: bool = false
+var _roto: bool = false
+var _terminando: bool = false
+## ¿Se está viendo aún la última jugada? La pone la pantalla: las de los demás esperan a que se vea la anterior, hasta `ESPERA_MAX` s.
+var ocupada: Callable = Callable()
+const ESPERA_MAX := 3.0
+var _espera: float = 0.0
 
 
 func _init(game_session: GameSession = null, red: PartidaRed = null) -> void:
@@ -31,20 +52,19 @@ func _init(game_session: GameSession = null, red: PartidaRed = null) -> void:
 
 
 func _ready() -> void:
-	partida.turno_cerrado.connect(on_turno)
-	partida.amigo_ha_terminado.connect(func(_t: int) -> void: _actualizar_estado())
+	partida.jugadas_recibidas.connect(func(lista: Array) -> void:
+		_cola.append_array(lista)
+		_vaciar())
+	partida.al_dia.connect(_al_dia)
 	partida.presencia_cambiada.connect(func(_c: Array) -> void: _actualizar_estado())
 	partida.conexion_cambiada.connect(func(_ok: bool) -> void: _actualizar_estado())
-	partida.sala_recibida.connect(_on_sala)
-	partida.desincronizada.connect(func(t: int) -> void:
-		RedGuardado.borrar_estado(partida.config.prefijo, partida.codigo)
-		aviso.emit("desincronizada", t))
-	partida.rendicion.connect(on_rendicion)
-	session.turn_started.connect(_on_turn_started)
-	session.state_changed.connect(_on_state_changed)
+	session.net = true
+	session.ordered.connect(_on_ordered)
+	session.phase_opened.connect(_on_phase_opened)
+	session.turn_started.connect(_guardar_copia)
 	session.game_over.connect(func(_w: String) -> void:
 		estado_texto.emit("")
-		RedGuardado.recordar(partida.config.prefijo, partida.codigo, {"terminada": true}))
+		_recordar({"terminada": true}))
 
 
 ## La lista para `GameSession.new_match` de una sala: cada persona, en su sitio de la mesa por orden de llegada, con lo que
@@ -86,8 +106,8 @@ func owner_de(plaza: int) -> String:
 	return _bandos[plaza] if plaza >= 0 and plaza < _bandos.size() else ""
 
 
-## Prepara la sesión para la sala recibida y la lleva al turno actual: desde la copia local del inicio de un turno si
-## la hay (parte 7) o desde el turno 1 con la semilla, aplicando las órdenes de cada turno cerrado sin animar.
+## Prepara la sesión para la sala recibida: desde la copia local del inicio de un turno, si la hay y vale, o desde el turno 1 con la
+## semilla. Las jugadas que falten llegan después (`PartidaRed.jugadas_recibidas`) y se hacen sin animar.
 func empezar(sala: Dictionary) -> void:
 	var datos := GameData.new()
 	datos.load_all()
@@ -97,211 +117,289 @@ func empezar(sala: Dictionary) -> void:
 	for i in lista.size():
 		if lista[i].has("plaza"):
 			_bandos.append(GameState.SEATS[i])
+	session.net = true
 	session.me = owner_de(int(sala.get("plaza", 0)))
 	session.rival_ai_enabled = con_mesa
-	session.log_owner = session.me
 	session.hold_resolution = false
-	_reconstruyendo = true
-	var turnos: Array = sala.get("turnos", [])
-	var desde: int = 1
-	var copia: Dictionary = RedGuardado.leer_estado(partida.config.prefijo, partida.codigo)
-	var cargada: bool = false
-	if not copia.is_empty() and int(copia["turno"]) >= 1 and int(copia["turno"]) <= turnos.size() + 1:
-		var st: GameState = GameState.from_dict(copia["estado"])
-		if st != null and st.turn == int(copia["turno"]) and st.seed == int(sala.get("semilla", 0)):
-			st.options.merge(TroopTurns.TOGETHER)
-			cargada = session.load_game(st)
-			desde = st.turn
-	if not cargada:
-		var semilla: int = int(sala.get("semilla", 0))
+	_reconstruyendo = partida.recibidas > 0 or partida.poniendose_al_dia()
+	session.set_block_signals(_reconstruyendo)
+	var semilla: int = int(sala.get("semilla", 0))
+	var copia: Dictionary = RedGuardado.leer_estado(partida.config.prefijo, partida.codigo) if partida.recibidas > 0 else {}
+	var st: GameState = GameState.from_dict(copia["estado"]) if not copia.is_empty() else null
+	if st != null and st.seed == semilla and st.turn == int(copia["turno"]) and session.load_game(st):
+		_hechas = int(copia["jugadas"])
+	else:
+		if partida.recibidas > 0:
+			partida.pedir_todas()
+		_hechas = 0
 		if con_mesa:
 			var mesa: Dictionary = sala["mesa"]
 			session.new_match(semilla, lista, String(mesa.get("mapa", "")), int(mesa.get("tam", 0)),
-				(mesa["opciones"] if mesa.get("opciones") is Dictionary else {}).merged(TroopTurns.TOGETHER, true))
-		else: # salas de antes de la lista de jugadores
+				mesa["opciones"] if mesa.get("opciones") is Dictionary else {})
+		else:
 			var civs: Array = sala.get("civs", ["", ""])
 			session.new_game(semilla, "normal", String(civs[0]), String(civs[1]))
-			session.state.options = TroopTurns.TOGETHER.duplicate()
-			session.turn_start = session.state.to_dict()
-	for t: Variant in turnos:
-		var td: Dictionary = t
-		if int(td.get("turno", 0)) >= desde:
-			_resolver(td.get("ordenes", []), td.get("fuera", []))
-	session.hold_resolution = true
+			session.state.ai = {}
+	session.open_round()
+	if _reconstruyendo: # sin señales no se ha enterado
+		_on_phase_opened()
+	session.hold_resolution = not _reconstruyendo
+	_actualizar_estado()
+
+
+## Ya están todas las jugadas que había: a partir de ahora se ve lo que pasa.
+func _al_dia() -> void:
+	if not _reconstruyendo:
+		return
 	_reconstruyendo = false
-	suma = session.checksum()
-	_guardar_copia()
-	var rendido: int = int(sala.get("rendido", -1))
-	if rendido >= 0:
-		session.concede(owner_de(rendido))
-		return
-	_acabar_si_no_queda_nadie()
-	_avisar_eliminados()
-	if bool(sala.get("enviadas", false)) and not _estoy_fuera(): # lo que ya había mandado, para verlo y seguir desde ahí
-		OrderLog.from_variant(sala.get("mias")).apply(session, session.me)
-		_esperar()
-	elif _estoy_fuera():
-		_esperar()
+	session.set_block_signals(false)
+	session.hold_resolution = true
+	session.state_changed.emit()
+	if session.is_over():
+		session.game_over.emit(session.state.winner)
+	else:
+		session.turn_started.emit(session.state.turn)
+		turno_cambiado.emit()
 	_actualizar_estado()
 
 
-## «Terminar turno» en red: envía las órdenes del turno y espera las de los demás. Hasta que lleguen se puede seguir jugando.
+## Le toca a otro equipo (o al mismo, en la ronda siguiente).
+func _on_phase_opened() -> void:
+	_de_la_fase = []
+	_adelantadas = []
+	_listos = {}
+	_llegadas = {}
+	_suma = ""
+	_terminando = false
+	if _reconstruyendo:
+		return
+	turno_cambiado.emit()
+	_actualizar_estado()
+	_vaciar.call_deferred()
+
+
+## Al empezar cada ronda, para no tener que rehacer la partida entera al volver.
+func _guardar_copia(turno: int) -> void:
+	if partida.codigo != "" and not session.is_over():
+		RedGuardado.guardar_estado(partida.config.prefijo, partida.codigo, turno, session.state.to_dict(), _hechas)
+		_recordar({"turno": turno})
+
+
+# --- Lo que hace quien juega en esta pantalla ---
+
+## «Terminar turno»: solo cuando le toca a su equipo. Hasta que terminen sus compañeros puede seguir dando órdenes.
 func terminar_turno() -> void:
-	if session.state == null or session.is_resolving or session.is_over() or esperando:
+	if session.state == null or session.is_over() or not session.my_turn() or terminado():
 		return
-	_enviar()
-	_esperar()
-
-
-func _enviar() -> void:
-	partida.enviar_ordenes(session.state.turn, _ordenes().duplicate(), suma)
-
-
-func _ordenes() -> Array:
-	return session.order_log.entries if session.order_log != null else []
-
-
-func _esperar() -> void:
-	if session.is_over():
-		return
-	esperando = true
-	_mandadas = _ordenes().size()
-	if _estoy_fuera():
-		session.is_resolving = true # solo mira: nada de órdenes
+	partida.enviar_jugada({"f": FIN, "turno": session.state.turn, "suma": suma()})
+	_terminando = true
+	turno_cambiado.emit()
 	_actualizar_estado()
 
 
-## Con el turno ya terminado, cada orden nueva se manda enseguida: el turno puede cerrarse en cualquier momento. Las que se dan
-## en el mismo gesto van juntas.
-func _on_state_changed() -> void:
-	if esperando and not session.is_resolving and _ordenes().size() != _mandadas:
-		_mandar_cambios.call_deferred()
+## ¿Ha terminado ya, y falta alguien de su equipo?
+func terminado() -> bool:
+	return _terminando or _listos.has(session.me)
 
 
-func _mandar_cambios() -> void:
-	if not esperando or session.is_resolving or session.is_over() or _ordenes().size() == _mandadas:
-		return
-	_mandadas = _ordenes().size()
-	_enviar()
-
-
-## Llegan las órdenes de todos para el turno `n`: se resuelve (y se anima) como siempre, en cuanto acabe el anterior.
-func on_turno(n: int, ordenes: Array, fuera: Array = []) -> void:
-	if session.state == null or n < session.state.turn or session.is_over():
-		return
-	_cola[n] = [ordenes, fuera]
-	_avanzar()
-
-
-func _avanzar() -> void:
-	if _animando or session.is_over() or not _cola.has(session.state.turn):
-		return
-	var t: Array = _cola[session.state.turn]
-	_cola.erase(session.state.turn)
-	esperando = false
-	_animando = true
-	session.is_resolving = false
-	estado_texto.emit("")
-	_resolver(t[0], t[1])
-	_avisar_eliminados()
-
-
-func _resolver(ordenes: Array, fuera: Array) -> void:
-	var por_bando: Dictionary = {}
-	for i in mini(ordenes.size(), _bandos.size()):
-		por_bando[_bandos[i]] = ordenes[i]
-	session.resolve_orders(por_bando, fuera.map(func(p: Variant) -> String: return owner_de(int(p))))
-
-
-## Al volver la conexión: los turnos que se cerraron mientras tanto.
-func _on_sala(sala: Dictionary) -> void:
-	if session.state == null or _bandos.is_empty() or _reconstruyendo:
-		return
-	for t: Variant in sala.get("turnos", []):
-		on_turno(int(t.get("turno", 0)), t.get("ordenes", []), t.get("fuera", []))
-
-
-## Quien ha perdido su última base no manda más órdenes: se lo dice al servidor cualquiera de los que siguen, por si ya no está.
-func _avisar_eliminados() -> void:
-	if session.is_over():
-		return
-	for i in _bandos.size():
-		if session.state.eliminated.has(_bandos[i]) and not partida.fuera.has(i):
-			partida.avisar_eliminado(i)
-
-
-func _estoy_fuera() -> bool:
-	return session.state.eliminated.has(session.me) or partida.fuera.has(partida.plaza)
-
-
-## Se rinde alguien. Si con eso la partida se decide, acaba ya; si no, los demás siguen y su baja entra al cerrarse el turno.
-func on_rendicion(plaza: int) -> void:
-	if session.state == null or session.is_over():
-		return
-	if not partida.fuera.has(plaza):
-		partida.fuera.append(plaza)
-	if _acabar_si_no_queda_nadie():
-		return
-	if plaza == partida.plaza:
-		_esperar()
-		aviso.emit("fuera", session.state.turn)
-	_actualizar_estado()
-
-
-func _acabar_si_no_queda_nadie() -> bool:
-	var fuera: Array = partida.fuera.map(func(p: int) -> String: return owner_de(p))
-	var siguen: Array = session.state.active_players().filter(func(who: String) -> bool: return not fuera.has(who))
-	if siguen.size() > 1 and siguen.any(func(who: String) -> bool: return not session.state.ai.has(who)):
-		return false
-	if session.is_over() or fuera.is_empty():
-		return false
-	esperando = false
-	for who: String in fuera:
-		session.concede(who)
-	return true
+## Suma de control de cuando empezó a mover el equipo de ahora: va con cada «he terminado», para saber si todos juegan lo mismo.
+func suma() -> String:
+	if _suma == "":
+		_suma = JSON.stringify(session.phase_start(), "", true).sha256_text()
+	return _suma
 
 
 func rendirse() -> void:
-	partida.rendirse()
+	if not session.state.eliminated.has(session.me):
+		partida.enviar_jugada({"f": RENDIRSE})
 
 
-func _on_turn_started(_turn: int) -> void:
+## Una orden recién dada: se manda y ya se está haciendo aquí. `v`: las jugadas que se habían visto al darla.
+func _on_ordered(f: String, args: Array) -> void:
 	if _reconstruyendo:
 		return
-	_animando = false
-	suma = session.checksum()
-	_guardar_copia()
-	if _estoy_fuera():
-		_esperar()
+	var log := OrderLog.new()
+	log.add(f, args)
+	if log.is_empty():
+		return
+	var j: Dictionary = log.entries[0]
+	j["v"] = _hechas
+	_adelantadas.append({"id": partida.enviar_jugada(j), "j": j, "antes": _casillas(j)})
+
+
+# --- Lo que llega del servidor ---
+
+func _process(delta: float) -> void:
+	if not _cola.is_empty():
+		_espera += delta
+		_vaciar()
+
+
+func _vaciar() -> void:
+	if _aplicando:
+		return
+	_aplicando = true
+	while not _cola.is_empty() and session.state != null and not session.is_resolving and not session.is_over():
+		var e: Array = _cola[0]
+		var mia: bool = int(e[0]) == partida.plaza and not _adelantadas.is_empty() and int(_adelantadas[0]["id"]) == int(e[1])
+		if not mia and not _reconstruyendo and _espera < ESPERA_MAX and ocupada.is_valid() and ocupada.call():
+			break
+		_cola.pop_front()
+		if mia: # ya está hecha
+			for cell: Vector2i in _nuevas_casillas(_adelantadas.pop_front()["antes"]):
+				_llegadas[cell] = [_hechas, session.me]
+			_de_la_fase.append([e[0], e[2]])
+			_hechas += 1
+		else:
+			_espera = 0.0
+			_hacer(int(e[0]), e[2])
+	_aplicando = false
 	_actualizar_estado()
-	_avanzar.call_deferred()
 
 
-func _guardar_copia() -> void:
-	if partida.codigo != "" and not session.turn_start.is_empty():
-		RedGuardado.guardar_estado(partida.config.prefijo, partida.codigo, session.state.turn, session.turn_start)
+## Hace la jugada de otro (o una propia que no se había adelantado).
+func _hacer(plaza: int, j: Dictionary) -> void:
+	if not _adelantadas.is_empty():
+		_deshacer()
+	_de_la_fase.append([plaza, j])
+	_aplicar(plaza, j, _hechas)
+	_hechas += 1
+	if not session.is_over() and _faltan().is_empty():
+		_adelantadas = [] # al volver del servidor se harán detrás de esto, como en las demás pantallas
+		session.close_phase()
+		if _reconstruyendo and not session.is_over():
+			_on_phase_opened()
+	elif not _adelantadas.is_empty():
+		_rehacer()
 
 
-## Texto de la línea de estado. `faltan`: nombres de los que no han terminado el turno; `ausentes`: los que además no están
-## conectados; `listos`: los que ya han terminado.
-static func texto_estado(conectado: bool, esperando_ordenes: bool, faltan: Array, ausentes: Array, listos: Array) -> String:
+## Vuelve a como estaba antes de lo adelantado: el inicio de la fase y lo que ya es firme.
+func _deshacer() -> void:
+	session.set_block_signals(true)
+	session.rewind()
+	_llegadas = {}
+	var n: int = _hechas - _de_la_fase.size()
+	for e: Array in _de_la_fase:
+		match String(e[1].get("f", "")):
+			FIN:
+				pass
+			RENDIRSE:
+				TurnResolver.give_up(session.state, owner_de(e[0]))
+			_:
+				_aplicar(e[0], e[1], n, false)
+		n += 1
+	session.set_block_signals(_reconstruyendo)
+
+
+func _rehacer() -> void:
+	session.set_block_signals(true)
+	var firmes: Dictionary = _llegadas.duplicate()
+	for mia in _adelantadas:
+		mia["antes"] = _casillas(mia["j"])
+		_aplicar(partida.plaza, mia["j"], _hechas)
+	_llegadas = firmes
+	session.set_block_signals(_reconstruyendo)
+	session.state_changed.emit()
+
+
+## Hace en la partida la jugada número `n`, de esa plaza. Igual en todos los navegadores.
+func _aplicar(plaza: int, j: Dictionary, n: int, avisar: bool = true) -> void:
+	var who: String = owner_de(plaza)
+	if who == "" or session.state.eliminated.has(who):
+		return
+	match String(j.get("f", "")):
+		FIN:
+			_terminando = _terminando and who != session.me
+			if int(j.get("turno", 0)) != session.state.turn or not session.moving.has(who):
+				return
+			_listos[who] = true
+			if String(j.get("suma", "")) != suma() and not _roto:
+				_roto = true
+				RedGuardado.borrar_estado(partida.config.prefijo, partida.codigo)
+				aviso.emit("desincronizada", session.state.turn)
+		RENDIRSE:
+			session.concede(who)
+			if session.is_over():
+				return
+			if who == session.me:
+				_recordar({"terminada": true})
+				if not _reconstruyendo:
+					aviso.emit("fuera", session.state.turn)
+		_:
+			var otro: String = _ha_llegado_antes(who, j)
+			if otro != "":
+				if avisar and who == session.me and not _reconstruyendo:
+					mensaje.emit("%s ha llegado antes a esa casilla: tu orden no se ha hecho." % session.state.name_of(otro, session.data))
+				return
+			var antes: Dictionary = _casillas(j)
+			session.replaying = true
+			OrderLog.from_variant([j]).apply(session, who)
+			session.replaying = false
+			for cell: Vector2i in _nuevas_casillas(antes):
+				_llegadas[cell] = [n, who]
+
+
+## Bando que ha ocupado la casilla a la que manda `j` después de lo que había visto quien la dio; "" si ninguno. Quien mueve antes se
+## la queda (Noe, 30 dic 2026).
+func _ha_llegado_antes(who: String, j: Dictionary) -> String:
+	var a: Variant = j.get("a")
+	if String(j["f"]) != "order_move" or not a is Array or (a as Array).size() != 2 or not a[1] is Array or (a[1] as Array).size() != 2:
+		return ""
+	var cell := Vector2i(int(a[1][0]), int(a[1][1]))
+	var llegada: Array = _llegadas.get(cell, [])
+	if llegada.is_empty() or llegada[1] == who or int(llegada[0]) < int(j.get("v", 0)):
+		return ""
+	for u: Unit in session.state.units.values():
+		if u.pos == cell and u.owner == llegada[1] and not u.dead:
+			return u.owner
+	return ""
+
+
+## Dónde está cada tropa a la que manda `j`.
+func _casillas(j: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	var a: Variant = j.get("a")
+	if a is Array and not (a as Array).is_empty() and a[0] is Array:
+		for id: Variant in a[0]:
+			var u: Unit = session.state.units.get(int(id)) if id is int or id is float else null
+			if u != null:
+				out[u.id] = u.pos
+	return out
+
+
+func _nuevas_casillas(antes: Dictionary) -> Array:
+	var out: Array = []
+	for id: int in antes:
+		var u: Unit = session.state.units.get(id)
+		if u != null and u.pos != antes[id]:
+			out.append(u.pos)
+	return out
+
+
+## Personas del equipo que mueve que no han terminado.
+func _faltan() -> Array:
+	return session.moving.filter(func(who: String) -> bool:
+		return not session.state.ai.has(who) and not session.state.eliminated.has(who) and not _listos.has(who))
+
+
+func _recordar(datos: Dictionary) -> void:
+	if partida.codigo != "" and partida.ficha != "":
+		RedGuardado.recordar(partida.config.prefijo, partida.codigo, datos)
+
+
+# --- Línea de estado ---
+
+## Texto de la línea de estado. `faltan`: nombres de los que tienen que terminar para que siga la partida; `ausentes`: los que además
+## no están conectados; `me_toca`: mueve su equipo; `he_terminado`: ya ha terminado, a la espera de sus compañeros.
+static func texto_estado(conectado: bool, me_toca: bool, he_terminado: bool, faltan: Array, ausentes: Array) -> String:
 	if not conectado:
 		return "Sin conexión, reintentando…"
-	if esperando_ordenes:
-		if faltan.is_empty():
-			return ""
-		var t: String = "Esperando a %s" % PartidaRed.enumerar(faltan)
-		if ausentes.is_empty():
-			return t + "…"
-		if faltan.size() == 1:
-			return t + " (no está conectado; puede jugar su turno más tarde)"
-		return t + " (%s sin conexión)" % PartidaRed.enumerar(ausentes)
-	if not listos.is_empty():
-		return PartidaRed.enumerar(listos) + (" ya ha terminado su turno" if listos.size() == 1 else " ya han terminado su turno")
+	if faltan.is_empty() or (me_toca and not he_terminado):
+		return ""
+	var t: String = "%s %s" % ["Esperando a" if me_toca else "Juega" if faltan.size() == 1 else "Juegan", PartidaRed.enumerar(faltan)]
 	if not ausentes.is_empty():
-		return "%s no %s; puedes terminar tu turno y seguir otro día" % [PartidaRed.enumerar(ausentes),
-			"está conectado" if ausentes.size() == 1 else "están conectados"]
-	return ""
+		t += " (no está conectado; puede jugar más tarde)" if faltan.size() == 1 else " (%s sin conexión)" % PartidaRed.enumerar(ausentes)
+	return t + ("\nPuedes seguir dando órdenes" if me_toca else "\nMientras tanto puedes mandar a tus aldeanos y edificios")
 
 
 ## Vuelve a mandar la línea de estado (al montar la HUD).
@@ -310,27 +408,22 @@ func refrescar_estado() -> void:
 
 
 func _actualizar_estado() -> void:
-	if session.state == null or session.is_over():
-		estado_texto.emit("")
+	if session.state == null or session.is_over() or _reconstruyendo:
+		estado_texto.emit("Poniéndose al día…" if _reconstruyendo else "")
 		return
-	if _animando:
+	if session.is_resolving:
+		estado_texto.emit("")
 		return
 	var faltan: Array = []
 	var ausentes: Array = []
-	var listos: Array = []
-	for i in _bandos.size():
-		if i == partida.plaza or partida.fuera.has(i) or session.state.eliminated.has(_bandos[i]):
+	for who: String in _faltan():
+		if who == session.me:
 			continue
-		var nombre: String = String(partida.nombres[i])
-		if bool(partida.listos[i]):
-			listos.append(nombre)
-			continue
-		faltan.append(nombre)
-		if not bool(partida.conectados[i]):
-			ausentes.append(nombre)
-	var texto: String = texto_estado(partida.cliente != null and partida.cliente.esta_abierta(), esperando, faltan, ausentes, listos)
-	if _estoy_fuera():
-		texto = "Ya no juegas; puedes mirar. " + texto
-	elif esperando and not faltan.is_empty():
-		texto += "\nMientras tanto puedes seguir dando órdenes"
+		var plaza: int = _bandos.find(who)
+		faltan.append(String(partida.nombres[plaza]))
+		if not bool(partida.conectados[plaza]):
+			ausentes.append(String(partida.nombres[plaza]))
+	var texto: String = texto_estado(partida.cliente != null and partida.cliente.esta_abierta(), session.my_turn(), terminado(), faltan, ausentes)
+	if session.state.eliminated.has(session.me):
+		texto = "Ya no juegas; puedes mirar. " + texto.get_slice("\n", 0)
 	estado_texto.emit(texto)

@@ -6,8 +6,7 @@ Con todo a la vez, dos tropas que se pelean pueden irse, cruzarse o perseguirse 
 2026). Por eso cada bando mueve y pega en su turno: el golpe y la respuesta se ven en cuanto se da la orden y nadie más se mueve
 mientras tanto. Lo de la base (aldeanos, obras, entrenamiento, comercio) sigue a la vez para todos, para no esperar.
 
-Es la única forma de jugar (Noe, 30 dic 2026: «que no sea una opción, es como se juega»). Solo las partidas en línea siguen con todo a la
-vez (`TroopTurns.TOGETHER`, `turnos.md`), hasta que tengan los turnos por bandos.
+Es la única forma de jugar (Noe, 30 dic 2026: «que no sea una opción, es como se juega»), también en línea (`multijugador.md`).
 
 ## Reglas
 
@@ -18,8 +17,8 @@ Una ronda (un turno del contador) va así:
 2. **Al terminar el turno**, tus tropas acaban lo pendiente: siguen los viajes de varios turnos. Las que no han hecho nada **se
    defienden**; ninguna ataca sin que se lo mandes. Luego disparan tus torres
    y centros urbanos.
-3. **Los demás bandos**, uno detrás de otro, hacen lo mismo. Los aliados juegan seguidos, en el mismo turno de bando, y cada uno ve ya lo
-   que ha movido el anterior.
+3. **Los demás bandos**, uno detrás de otro, hacen lo mismo. Los aliados juegan en el mismo turno de bando: si son personas, a la vez, y cada
+   una ve al momento lo que mueve la otra; las máquinas, detrás de las personas de su equipo.
 4. **La base de todos, a la vez**: aldeanos y comerciantes, obras, producción, recolección y visión, como en `turnos.md`.
 
 **Los aldeanos y los comerciantes también andan en cuanto se les manda algo** (también a recoger, cultivar o construir), hasta sus casillas de
@@ -84,6 +83,4 @@ hay ventaja que compensar. Golpe y respuesta a la vez es lo que lo iguala.
 
 ## Pendiente
 
-- En línea: el servidor cierra el turno cuando llegan las órdenes de todos y tendría que pasar las de cada bando al momento. Entre aliados
-  a la vez, la casilla es de la primera orden que llega; la otra tropa ni se mueve ni gasta movimiento, y su dueño recibe un aviso.
 - «Repetir» y el resumen de combates solo guardan lo último de la ronda.

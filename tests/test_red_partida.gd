@@ -48,10 +48,9 @@ func _partida() -> PartidaRed:
 	return p
 
 
-func _sala(plaza: int, turnos: Array = [], extra: Dictionary = {}) -> Dictionary:
+func _sala(plaza: int, extra: Dictionary = {}) -> Dictionary:
 	var d: Dictionary = {"t": "sala", "codigo": "KMTRQ", "prefijo": "pr-9", "plaza": plaza, "semilla": 77, "version": "v1",
-		"nombres": ["Ana", "Luis"], "conectados": [true, true], "turno": turnos.size() + 1, "turnos": turnos,
-		"enviadas": false, "mias": null, "rendido": -1}
+		"nombres": ["Ana", "Luis"], "conectados": [true, true], "bandos": true, "ultima": 0}
 	d.merge(extra, true)
 	return d
 
@@ -60,7 +59,7 @@ func test_crear_recuerda_la_ficha_y_la_sala() -> void:
 	_setup()
 	var p := _partida()
 	p.procesar({"t": "creada", "codigo": "KMTRQ", "ficha": "abc", "plaza": 0})
-	p.procesar(_sala(0, [], {"nombres": ["Ana", null]}))
+	p.procesar(_sala(0, {"nombres": ["Ana", null]}))
 	assert_eq(p.plaza, 0)
 	assert_eq(p.nombre_amigo(), "")
 	p.procesar({"t": "entra", "nombre": "Luis", "civ": "rus"})
@@ -75,30 +74,46 @@ func test_crear_recuerda_la_ficha_y_la_sala() -> void:
 	_end()
 
 
-func test_ordenes_sin_confirmar_se_repiten_al_volver() -> void:
+func test_jugadas_sin_confirmar_se_repiten_al_volver() -> void:
 	_setup()
 	var p := _partida()
 	p.procesar({"t": "unido", "ficha": "f", "plaza": 1})
 	p.codigo = "KMTRQ"
-	p.enviar_ordenes(1, [{"f": "order_explore", "a": [[3]]}], "suma")
+	p.procesar(_sala(1))
 	var c: ClienteFalso = p.cliente
-	assert_eq(c.enviados.size(), 1)
-	# Se corta antes de que llegue: al volver, el servidor dice que no las tiene.
+	assert_eq(p.enviar_jugada({"f": "fin"}), 1)
+	assert_eq(c.enviados[-1], {"t": "jugada", "id": 1, "j": {"f": "fin"}})
+	var llegan: Array = []
+	p.jugadas_recibidas.connect(func(l: Array) -> void: llegan.append_array(l))
+	p.procesar({"t": "jugadas", "desde": 0, "total": 2, "lista": [[0, 1, {"f": "a"}], [1, 1, {"f": "fin"}]]})
+	assert_eq(llegan.size(), 2)
+	# Se corta con dos sin volver: al reconectar pide desde la tercera y repite solo la que el servidor no tiene.
+	p.enviar_jugada({"f": "b"})
 	p._on_cerrada()
-	p.procesar(_sala(1, [], {"enviadas": false}))
-	assert_eq(c.enviados.size(), 2, "se vuelven a mandar")
-	assert_eq(c.enviados[1]["turno"], 1)
-	p.procesar({"t": "recibidas", "turno": 1})
-	p.procesar(_sala(1, [], {"enviadas": true}))
-	assert_eq(c.enviados.size(), 2, "ya confirmadas: no se repiten")
-	# Dos envíos seguidos y solo se confirma el primero: el último se repite aunque el servidor ya tenga órdenes.
-	p.enviar_ordenes(1, ["a"], "suma")
-	p.enviar_ordenes(1, ["a", "b"], "suma")
-	p.procesar({"t": "recibidas", "turno": 1})
-	p._on_cerrada()
-	p.procesar(_sala(1, [], {"enviadas": true}))
-	assert_eq(c.enviados.size(), 5)
-	assert_eq(c.enviados[-1]["ordenes"], ["a", "b"])
+	assert_eq(p._primero["desde"], 2)
+	p.enviar_jugada({"f": "c"})
+	assert_eq(c.enviados[-1]["id"], 2, "sin ponerse al día no se manda nada")
+	p.procesar(_sala(1, {"ultima": 2}))
+	p.procesar({"t": "jugadas", "desde": 2, "total": 3, "lista": [[1.0, 2.0, {"f": "b"}]]})
+	assert_eq(c.enviados[-1], {"t": "jugada", "id": 3, "j": {"f": "c"}})
+	assert_eq(c.enviados.size(), 3)
+	# Un hueco: se piden otra vez. Y lo repetido no entra dos veces.
+	p.procesar({"t": "jugadas", "desde": 5, "total": 6, "lista": [[0, 2, {"f": "d"}]]})
+	assert_eq(c.enviados[-1]["t"], "volver")
+	assert_eq(c.enviados[-1]["desde"], 3)
+	p.procesar({"t": "jugadas", "desde": 2, "total": 4, "lista": [[1, 2, {"f": "b"}], [1, 3, {"f": "c"}]]})
+	assert_eq(llegan.size(), 4)
+	_end()
+
+
+func test_una_sala_de_antes_no_se_puede_seguir() -> void:
+	_setup()
+	var p := _partida()
+	var motivos: Array[String] = []
+	p.fallo.connect(func(t: String) -> void: motivos.append(t))
+	p.procesar(_sala(0, {"bandos": false}))
+	assert_eq(motivos, [PartidaRed.MOTIVOS["otra_version"]] as Array[String])
+	assert_true(not p.completa())
 	_end()
 
 
@@ -114,195 +129,242 @@ func test_errores_de_entrada_dejan_de_reintentar() -> void:
 	_end()
 
 
-func _juego(plaza: int) -> Array:
+## Un servidor de mentira: numera las jugadas y las reparte cuando se le dice (`repartir`), como `sala.js`.
+class Servidor:
+	var juegos: Array = [] # [sesión, PartidaRed, JuegoRed, carpeta]
+	var jugadas: Array = []
+
+	## Recoge lo que han mandado, plaza a plaza en el orden de `orden`, y se lo da a todos pasado por JSON.
+	func repartir(orden: Array = []) -> void:
+		var desde: int = jugadas.size()
+		for i: int in (orden if not orden.is_empty() else range(juegos.size())):
+			var c: ClienteFalso = juegos[i][1].cliente
+			for m: Dictionary in c.enviados:
+				if m["t"] == "jugada":
+					jugadas.append([i, m["id"], m["j"]])
+			c.enviados.clear()
+		var msg: String = JSON.stringify({"t": "jugadas", "desde": desde, "lista": jugadas.slice(desde), "total": jugadas.size()})
+		for j: Array in juegos:
+			RedGuardado.carpeta = j[3]
+			j[1].procesar(JSON.parse_string(msg))
+		RedGuardado.carpeta = TMP_DIR
+
+	func iguales() -> bool:
+		return juegos.all(func(j: Array) -> bool: return j[0].checksum() == juegos[0][0].checksum())
+
+
+func _juego(plaza: int, sala: Dictionary, carpeta: String = TMP_DIR) -> Array:
+	RedGuardado.carpeta = carpeta
 	var s := GameSession.new()
 	var p := _partida()
-	p.procesar({"t": "unido" if plaza == 1 else "creada", "codigo": "KMTRQ", "ficha": "f%d" % plaza, "plaza": plaza})
+	p.procesar({"t": "unido" if plaza > 0 else "creada", "codigo": "KMTRQ", "ficha": "f%d" % plaza, "plaza": plaza})
 	p.codigo = "KMTRQ"
 	var j := JuegoRed.new(s, p)
 	j._ready()
-	return [s, p, j]
+	p.procesar(sala)
+	j.empezar(sala)
+	s.hold_resolution = false # sin vista que anime
+	RedGuardado.carpeta = TMP_DIR
+	return [s, p, j, carpeta]
 
 
-func test_dos_navegadores_juegan_turnos_por_la_red_falsa() -> void:
-	_setup()
-	var a: Array = _juego(0)
-	RedGuardado.carpeta = TMP_DIR + "_b" # cada navegador su copia
-	var b: Array = _juego(1)
+## Vuelve a la sala con otra página: con la copia que haya en `carpeta` y las jugadas que falten.
+func _volver(plaza: int, sala: Dictionary, jugadas: Array, carpeta: String) -> Array:
+	RedGuardado.carpeta = carpeta
+	var s := GameSession.new()
+	var p := _partida()
+	p.volver("KMTRQ", "f%d" % plaza)
+	p.cliente = ClienteFalso.new()
+	var j := JuegoRed.new(s, p)
+	j._ready()
+	var desde: int = p.recibidas
+	p.procesar(sala)
+	j.empezar(sala)
+	if (p.cliente as ClienteFalso).enviados.size() > 0: # la copia no valía
+		desde = 0
+	p.procesar(JSON.parse_string(JSON.stringify({"t": "jugadas", "desde": desde, "lista": jugadas.slice(desde), "total": jugadas.size()})))
+	s.hold_resolution = false
 	RedGuardado.carpeta = TMP_DIR
-	var sa: GameSession = a[0]
-	var sb: GameSession = b[0]
-	(a[2] as JuegoRed).empezar(_sala(0))
-	(a[0] as GameSession).hold_resolution = false # sin vista que anime
-	RedGuardado.carpeta = TMP_DIR + "_b"
-	(b[2] as JuegoRed).empezar(_sala(1))
-	(b[0] as GameSession).hold_resolution = false # sin vista que anime
-	RedGuardado.carpeta = TMP_DIR
-	assert_eq(sa.me, "player")
-	assert_eq(sb.me, "rival")
-	assert_true(not sa.rival_ai_enabled and not sb.rival_ai_enabled, "sin IA")
-	assert_eq(sa.checksum(), sb.checksum())
-	for turn in range(1, 4):
-		# Cada uno manda su explorador a explorar y termina el turno.
-		for pair in [[sa, "player"], [sb, "rival"]]:
-			var s: GameSession = pair[0]
-			for u: Unit in s.state.units.values():
-				if u.owner == pair[1] and u.kind == "scout":
-					s.order_explore([u.id] as Array[int])
-		(a[2] as JuegoRed).terminar_turno()
-		(b[2] as JuegoRed).terminar_turno()
-		assert_true(not sa.is_resolving and (a[2] as JuegoRed).esperando, "esperando al otro, sin bloquear")
-		var ea: Dictionary = (a[1].cliente as ClienteFalso).enviados[-1]
-		var eb: Dictionary = (b[1].cliente as ClienteFalso).enviados[-1]
-		assert_eq(ea["suma"], eb["suma"], "turno %d: misma suma al empezar" % turn)
-		assert_eq(int(ea["turno"]), turn)
-		# El servidor reparte las dos.
-		var msg: Dictionary = {"t": "turno", "turno": turn, "ordenes": [ea["ordenes"], eb["ordenes"]]}
-		a[1].procesar(msg)
-		RedGuardado.carpeta = TMP_DIR + "_b"
-		b[1].procesar(msg)
-		RedGuardado.carpeta = TMP_DIR
-		assert_eq(sa.state.turn, turn + 1)
-		assert_eq(sa.checksum(), sb.checksum(), "turno %d: mismo estado" % turn)
-		assert_true(not sa.is_resolving, "se puede volver a ordenar")
-	_end()
+	return [s, p, j, carpeta, desde]
+
+
+func _dos() -> Servidor:
+	var srv := Servidor.new()
+	for i in 2:
+		srv.juegos.append(_juego(i, _sala(i), TMP_DIR + ["", "_b"][i]))
+	return srv
+
+
+func _tropa(s: GameSession, who: String = "") -> Unit:
+	return s.state.units.values().filter(func(u: Unit) -> bool:
+		return u.owner == (who if who != "" else s.me) and s.data.is_military(u.kind))[0]
 
 
 func _explorador(s: GameSession) -> Unit:
-	for u: Unit in s.state.units.values():
-		if u.owner == s.me and u.kind == "scout":
-			return u
-	return null
+	return s.state.units.values().filter(func(u: Unit) -> bool: return u.owner == s.me and u.kind == "scout")[0]
 
 
-func test_seguir_dando_ordenes_tras_terminar_el_turno() -> void:
+func _aldeano(s: GameSession) -> Unit:
+	return s.state.units.values().filter(func(u: Unit) -> bool: return u.owner == s.me and u.kind == "villager")[0]
+
+
+## Una casilla libre a `d` casillas de `u`.
+func _libre(s: GameSession, u: Unit, d: int = 1) -> Vector2i:
+	for x in range(-d, d + 1):
+		for y in range(-d, d + 1):
+			var c: Vector2i = u.pos + Vector2i(x, y)
+			if maxi(absi(x), absi(y)) == d and s.state.map.is_walkable(c) \
+					and not s.state.units.values().any(func(o: Unit) -> bool: return o.pos == c):
+				return c
+	return u.pos
+
+
+func test_se_juega_por_bandos_y_cada_uno_ve_ya_lo_del_otro() -> void:
 	_setup()
-	var a: Array = _juego(0)
-	var s: GameSession = a[0]
-	var j: JuegoRed = a[2]
-	var c: ClienteFalso = a[1].cliente
-	j.empezar(_sala(0))
-	s.hold_resolution = false # sin vista que anime
-	j.terminar_turno()
-	assert_eq(c.enviados.size(), 1)
-	var scout: Unit = _explorador(s)
-	s.order_explore([scout.id] as Array[int])
-	j._mandar_cambios() # en el juego, al acabar el fotograma
-	assert_eq(c.enviados.size(), 2, "la orden de después también se manda")
-	assert_eq(c.enviados[1]["ordenes"], [{"f": "order_explore", "a": [[scout.id]]}])
-	assert_eq(c.enviados[0]["ordenes"], [], "el primer envío no se toca")
-	j._mandar_cambios()
-	j.terminar_turno()
-	assert_eq(c.enviados.size(), 2, "sin nada nuevo no se manda nada")
-	# Al recargar la página mientras espera, sigue desde lo que había mandado.
-	RedGuardado.carpeta = TMP_DIR + "_b"
-	var b: Array = _juego(0)
-	(b[2] as JuegoRed).empezar(_sala(0, [], {"enviadas": true, "mias": c.enviados[1]["ordenes"]}))
-	assert_true((b[2] as JuegoRed).esperando and not (b[0] as GameSession).is_resolving)
-	assert_eq(_explorador(b[0]).order.type, Order.TYPE_EXPLORE, "ve sus órdenes")
-	assert_eq((b[0] as GameSession).order_log.entries.size(), 1, "y no las pierde al añadir otra")
-	assert_eq((b[2] as JuegoRed).suma, j.suma, "la suma es la del inicio del turno")
-	RedGuardado.carpeta = TMP_DIR
-	# Una orden que no llega a tiempo no entra: vale lo que reparte el servidor.
-	s.cancel_orders([scout.id] as Array[int])
-	a[1].procesar({"t": "turno", "turno": 1, "ordenes": [c.enviados[1]["ordenes"], []]})
-	j._mandar_cambios()
-	assert_eq(c.enviados.size(), 2, "cerrado el turno ya no se manda")
-	assert_eq(s.state.turn, 2)
-	assert_true(not j.esperando)
-	assert_eq(_explorador(s).order.type, Order.TYPE_EXPLORE)
+	var srv := _dos()
+	var a: GameSession = srv.juegos[0][0]
+	var b: GameSession = srv.juegos[1][0]
+	var ja: JuegoRed = srv.juegos[0][2]
+	var jb: JuegoRed = srv.juegos[1][2]
+	assert_eq([a.me, b.me], ["player", "rival"])
+	assert_true(srv.iguales())
+	assert_true(a.my_turn() and not b.my_turn(), "empieza el equipo de quien crea la partida")
+	var u: Unit = _tropa(a)
+	var to: Vector2i = _libre(a, u)
+	a.order_move([u.id] as Array[int], to)
+	assert_eq(_tropa(a).pos, to, "en su pantalla anda al momento")
+	srv.repartir()
+	assert_eq((b.state.units[u.id] as Unit).pos, to, "y el otro lo ve ya, sin esperar al final del turno")
+	# Fuera de su turno, una tropa guarda la orden y un aldeano también la recibe, pero no andan todavía.
+	var t: Unit = _tropa(b)
+	var from: Vector2i = t.pos
+	b.order_move([t.id] as Array[int], _libre(b, t))
+	jb.terminar_turno()
+	assert_eq(t.pos, from, "no es su turno")
+	assert_true(not t.is_idle(), "se guarda para cuando le toque")
+	ja.terminar_turno()
+	assert_true(ja.terminado())
+	srv.repartir([1, 0])
+	assert_true(srv.iguales())
+	assert_true(b.my_turn() and not a.my_turn(), "le toca al otro")
+	assert_eq(a.state.turn, 1)
+	jb.terminar_turno()
+	srv.repartir()
+	assert_eq([a.state.turn, b.state.turn], [2, 2])
+	assert_true((b.state.units[t.id] as Unit).pos != from, "al terminar hace lo que tenía guardado")
+	assert_true(a.my_turn() and srv.iguales())
 	_end()
 
 
-func test_reconstruir_desde_el_servidor_y_desde_la_copia_local() -> void:
+func test_si_dos_ordenes_se_cruzan_vale_el_orden_del_servidor() -> void:
 	_setup()
-	# Partida de referencia: 4 turnos con órdenes de los dos.
-	var ref: Array = _juego(0)
-	var rs: GameSession = ref[0]
-	(ref[2] as JuegoRed).empezar(_sala(0))
-	(ref[0] as GameSession).hold_resolution = false # sin vista que anime
-	var turnos: Array = []
-	for turn in range(1, 5):
-		var op: Array = []
-		var orv: Array = []
-		for u: Unit in rs.state.units.values():
-			if u.kind == "scout":
-				var e: Dictionary = {"f": "order_explore", "a": [[u.id]]}
-				(op if u.owner == "player" else orv).append(e)
-		turnos.append({"turno": turn, "ordenes": [op, orv]})
-		ref[1].procesar({"t": "turno", "turno": turn, "ordenes": [op, orv]})
-	assert_eq(rs.state.turn, 5)
-	# Sin copia local: desde el turno 1.
-	RedGuardado.carpeta = TMP_DIR + "_x"
-	var x: Array = _juego(1)
-	(x[2] as JuegoRed).empezar(_sala(1, turnos))
-	(x[0] as GameSession).hold_resolution = false # sin vista que anime
-	assert_eq((x[0] as GameSession).state.turn, 5)
-	assert_eq((x[0] as GameSession).checksum(), rs.checksum(), "reconstruida desde la semilla y las órdenes")
-	# Con la copia del turno 3 (la de un navegador que se quedó ahí): solo resuelve los que faltan.
-	var y: Array = _juego(0)
-	var y_s: GameSession = y[0]
-	RedGuardado.carpeta = TMP_DIR + "_y"
-	(y[2] as JuegoRed).empezar(_sala(0, turnos.slice(0, 2)))
-	(y[0] as GameSession).hold_resolution = false # sin vista que anime
-	assert_eq(y_s.state.turn, 3)
-	var z: Array = _juego(0)
-	(z[2] as JuegoRed).empezar(_sala(0, turnos))
-	(z[0] as GameSession).hold_resolution = false # sin vista que anime
-	assert_eq((z[0] as GameSession).checksum(), rs.checksum(), "desde la copia del turno 3")
-	RedGuardado.carpeta = TMP_DIR
+	var srv := _dos()
+	var a: GameSession = srv.juegos[0][0]
+	var b: GameSession = srv.juegos[1][0]
+	for turn in 4:
+		# Los dos mandan cosas a la vez: ninguno ha visto lo del otro. Una vez le llega primero al servidor lo de cada uno.
+		for s: GameSession in [a, b]:
+			s.order_explore([_explorador(s).id] as Array[int])
+			var v: Unit = _aldeano(s)
+			s.order_move([v.id] as Array[int], _libre(s, v, 2))
+			var tc: Building = s.state.buildings.values().filter(func(x: Building) -> bool: return x.owner == s.me)[0]
+			s.queue_unit(tc.id, "villager")
+		srv.repartir([1, 0] if turn % 2 == 0 else [0, 1])
+		assert_true(srv.iguales(), "ronda %d" % turn)
+		assert_eq((srv.juegos[0][2] as JuegoRed)._adelantadas.size(), 0)
+		for i in 2:
+			var tarde: Unit = _tropa(srv.juegos[i][0])
+			srv.juegos[i][2].terminar_turno()
+			srv.juegos[1 - i][0].order_move([_aldeano(srv.juegos[1 - i][0]).id] as Array[int], tarde.pos)
+			srv.repartir([i, 1 - i])
+			assert_true(srv.iguales(), "ronda %d, tras terminar %d" % [turn, i])
+	assert_eq(a.state.turn, 5)
+	_end()
+
+
+func test_volver_desde_el_principio_y_desde_la_copia() -> void:
+	_setup()
+	var srv := _dos()
+	for turn in 4:
+		for i in 2:
+			var s: GameSession = srv.juegos[i][0]
+			s.order_explore([_explorador(s).id] as Array[int])
+			srv.juegos[i][2].terminar_turno()
+			srv.repartir()
+	var a: GameSession = srv.juegos[0][0]
+	a.order_move([_tropa(a).id] as Array[int], _libre(a, _tropa(a)))
+	srv.repartir()
+	assert_eq(a.state.turn, 5)
+	var nada: Array = _volver(1, _sala(1), srv.jugadas, TMP_DIR + "_x")
+	assert_eq(nada[4], 0)
+	assert_eq((nada[0] as GameSession).checksum(), a.checksum(), "sin copia: con la semilla y todas las jugadas")
+	var copia: Array = _volver(0, _sala(0), srv.jugadas, TMP_DIR)
+	assert_eq(copia[4], srv.jugadas.size() - 1, "con la copia solo pide las de esta ronda")
+	assert_eq((copia[0] as GameSession).checksum(), a.checksum())
+	assert_true((copia[0] as GameSession).my_turn())
+	var otra: Array = _volver(0, _sala(0, {"semilla": 78}), srv.jugadas, TMP_DIR)
+	assert_eq((otra[1] as PartidaRed).recibidas, srv.jugadas.size(), "la copia de otra partida no vale: las pide todas")
+	# Y los que vuelven siguen jugando con los demás.
+	srv.juegos = [copia, nada]
+	for i in 2:
+		srv.juegos[i][2].terminar_turno()
+		srv.repartir()
+	assert_eq((nada[0] as GameSession).state.turn, 6)
+	assert_true(srv.iguales())
 	_end()
 
 
 func test_rendirse_en_red_y_volver_a_una_partida_terminada() -> void:
 	_setup()
-	var a: Array = _juego(1)
-	(a[2] as JuegoRed).empezar(_sala(1))
-	(a[0] as GameSession).hold_resolution = false # sin vista que anime
-	(a[2] as JuegoRed).terminar_turno()
-	a[1].procesar({"t": "rendido", "plaza": 0})
-	assert_eq((a[0] as GameSession).state.winner, "rival", "se rindió el anfitrión: gana el invitado")
-	var b: Array = _juego(0)
-	(b[2] as JuegoRed).empezar(_sala(0, [], {"rendido": 0}))
-	(b[0] as GameSession).hold_resolution = false # sin vista que anime
+	var srv := _dos()
+	srv.juegos[0][2].rendirse()
+	srv.repartir()
+	for j: Array in srv.juegos:
+		assert_eq((j[0] as GameSession).state.winner, "rival", "se rindió el anfitrión: gana el invitado")
+	var b: Array = _volver(0, _sala(0), srv.jugadas, TMP_DIR + "_x")
 	assert_eq((b[0] as GameSession).state.winner, "rival", "al volver, la partida sigue terminada")
 	_end()
 
 
-func test_volver_con_ordenes_ya_enviadas_queda_esperando() -> void:
+func test_avisa_si_la_partida_se_desincroniza() -> void:
 	_setup()
-	var a: Array = _juego(0)
-	(a[2] as JuegoRed).empezar(_sala(0, [], {"enviadas": true, "mias": []}))
-	(a[0] as GameSession).hold_resolution = false # sin vista que anime
-	assert_true((a[2] as JuegoRed).esperando)
-	assert_true(not (a[0] as GameSession).is_resolving, "puede seguir dando órdenes")
+	var srv := _dos()
+	var avisos: Array = []
+	srv.juegos[1][2].aviso.connect(func(tipo: String, _t: int) -> void: avisos.append(tipo))
+	srv.juegos[0][2].terminar_turno()
+	srv.repartir()
+	assert_eq(avisos, [])
+	(srv.juegos[1][0] as GameSession).state.stocks_of("player")["wood"] += 1
+	srv.juegos[1][2].terminar_turno()
+	srv.repartir()
+	srv.juegos[0][2].terminar_turno()
+	srv.repartir()
+	assert_eq(avisos, ["desincronizada"])
 	_end()
 
 
 func test_textos_de_estado() -> void:
-	assert_eq(JuegoRed.texto_estado(false, true, ["Luis"], [], []), "Sin conexión, reintentando…")
-	assert_eq(JuegoRed.texto_estado(true, true, ["Luis"], [], []), "Esperando a Luis…")
-	assert_eq(JuegoRed.texto_estado(true, true, ["Luis", "Eva"], [], ["Ana"]), "Esperando a Luis y Eva…")
-	assert_true(JuegoRed.texto_estado(true, true, ["Luis"], ["Luis"], []).contains("no está conectado"))
-	assert_eq(JuegoRed.texto_estado(true, false, [], [], ["Luis"]), "Luis ya ha terminado su turno")
-	assert_eq(JuegoRed.texto_estado(true, false, [], [], ["Ana", "Luis", "Eva"]), "Ana, Luis y Eva ya han terminado su turno")
-	assert_true(JuegoRed.texto_estado(true, false, ["Luis"], ["Luis"], []).contains("seguir otro día"))
-	assert_eq(JuegoRed.texto_estado(true, false, ["Luis"], [], []), "")
+	assert_eq(JuegoRed.texto_estado(false, true, true, ["Luis"], []), "Sin conexión, reintentando…")
+	assert_eq(JuegoRed.texto_estado(true, true, false, ["Luis"], []), "", "me toca: nada que esperar")
+	assert_true(JuegoRed.texto_estado(true, true, true, ["Luis", "Eva"], []).begins_with("Esperando a Luis y Eva"))
+	assert_true(JuegoRed.texto_estado(true, false, false, ["Luis"], []).begins_with("Juega Luis"))
+	assert_true(JuegoRed.texto_estado(true, false, false, ["Luis"], ["Luis"]).contains("no está conectado"))
+	assert_true(JuegoRed.texto_estado(true, false, false, ["Luis", "Eva"], ["Eva"]).contains("Juegan Luis y Eva (Eva sin conexión)"))
 
 
 const MESA := {"jugadores": [{"ai": "", "civ": "rus", "color": "#3359cc"}, {"ai": "easy", "civ": "", "color": ""},
 	{"ai": "", "civ": "", "color": ""}, {"ai": "", "civ": "", "color": ""}], "mapa": "llanura", "tam": 48}
 
 
-func _sala_tres(plaza: int, turnos: Array = [], extra: Dictionary = {}) -> Dictionary:
+func _sala_tres(plaza: int, extra: Dictionary = {}) -> Dictionary:
 	var palette: Array[String] = _palette()
 	var mesa: Dictionary = MESA.duplicate(true)
 	for i in 4:
 		mesa["jugadores"][i]["color"] = palette[i]
 	var d: Dictionary = {"mesa": mesa, "nombres": ["Ana", "Luis", "Eva"], "civs": ["rus", "japon", ""],
-		"colores": [palette[0], palette[1], palette[5]], "conectados": [true, true, true], "fuera": [], "listos": [false, false, false]}
+		"colores": [palette[0], palette[1], palette[5]], "conectados": [true, true, true]}
 	d.merge(extra, true)
-	return _sala(plaza, turnos, d)
+	return _sala(plaza, d)
 
 
 func _palette() -> Array[String]:
@@ -317,7 +379,7 @@ func test_la_mesa_junta_personas_y_maquinas() -> void:
 	assert_eq(lista.map(func(p: Dictionary) -> Array: return [p.get("name", ""), p["ai"], p["color"]]),
 		[["Ana", "", palette[0]], ["", "easy", palette[1]], ["Luis", "", palette[2]], ["Eva", "", palette[5]]],
 		"el color de Luis lo tiene la máquina: le toca el de su sitio")
-	var sin_eva: Array = JuegoRed.jugadores(_sala_tres(0, [], {"nombres": ["Ana", "Luis"]}), palette)
+	var sin_eva: Array = JuegoRed.jugadores(_sala_tres(0, {"nombres": ["Ana", "Luis"]}), palette)
 	assert_eq(sin_eva.size(), 3, "un sitio que sobra no juega")
 
 
@@ -325,7 +387,7 @@ func test_equipos_en_la_sala_de_espera() -> void:
 	_setup()
 	var p := _partida()
 	p.procesar({"t": "unido", "codigo": "KMTRQ", "ficha": "f", "plaza": 1})
-	var sala: Dictionary = _sala_tres(1, [], {"espera": true, "nombres": ["Ana", "Luis", null]})
+	var sala: Dictionary = _sala_tres(1, {"espera": true, "nombres": ["Ana", "Luis", null]})
 	for i in 4:
 		sala["mesa"]["jugadores"][i]["team"] = i + 1
 	p.procesar(sala)
@@ -353,54 +415,111 @@ func test_equipos_en_la_sala_de_espera() -> void:
 	_end()
 
 
+## Ana y Luis juegan juntos contra la máquina y Eva.
+func _tres(equipos: Array = [1, 2, 1, 2]) -> Servidor:
+	var srv := Servidor.new()
+	for plaza in 3:
+		var sala: Dictionary = _sala_tres(plaza)
+		for i in 4:
+			sala["mesa"]["jugadores"][i]["team"] = equipos[i]
+		srv.juegos.append(_juego(plaza, sala, TMP_DIR + ["", "_x", "_y"][plaza]))
+	return srv
+
+
+func test_dos_aliados_mueven_en_el_mismo_turno() -> void:
+	_setup()
+	var srv := _tres()
+	var ana: GameSession = srv.juegos[0][0]
+	var luis: GameSession = srv.juegos[1][0]
+	var eva: GameSession = srv.juegos[2][0]
+	assert_eq([ana.me, luis.me, eva.me], ["player", "p3", "p4"])
+	assert_true(ana.my_turn() and luis.my_turn() and not eva.my_turn())
+	srv.juegos[0][2].terminar_turno()
+	srv.repartir()
+	assert_true(ana.my_turn(), "falta Luis: Ana puede seguir")
+	var u: Unit = _tropa(ana)
+	var to: Vector2i = _libre(ana, u)
+	ana.order_move([u.id] as Array[int], to)
+	srv.repartir()
+	assert_eq((luis.state.units[u.id] as Unit).pos, to, "Luis lo ve ya")
+	srv.juegos[1][2].terminar_turno()
+	srv.repartir()
+	assert_true(eva.my_turn() and not ana.my_turn(), "después, el equipo de Eva y la máquina")
+	srv.juegos[2][2].terminar_turno()
+	srv.repartir()
+	assert_eq(ana.state.turn, 2)
+	assert_true(srv.iguales())
+	_end()
+
+
+func test_quien_mueve_antes_se_queda_la_casilla() -> void:
+	_setup()
+	var srv := _tres()
+	var ana: GameSession = srv.juegos[0][0]
+	var luis: GameSession = srv.juegos[1][0]
+	# Las dos tropas, juntas: una pareja de casillas alrededor de la misma.
+	var ua: Unit = _tropa(ana)
+	var ul: int = _tropa(luis).id
+	var to: Vector2i = _libre(ana, ua)
+	for j: Array in srv.juegos:
+		var s: GameSession = j[0]
+		(s.state.units[ul] as Unit).pos = _libre(s, s.state.units[ua.id], 2)
+		s._point = s.state.to_dict() # como si hubieran empezado así la fase
+		j[2]._suma = ""
+	var desde: Vector2i = (luis.state.units[ul] as Unit).pos
+	var textos: Array = []
+	srv.juegos[1][2].mensaje.connect(func(t: String) -> void: textos.append(t))
+	srv.juegos[0][2].mensaje.connect(func(_t: String) -> void: textos.append("a Ana no"))
+	ana.order_move([ua.id] as Array[int], to)
+	luis.order_move([ul] as Array[int], to)
+	srv.repartir([0, 1]) # la de Ana llega antes
+	assert_true(srv.iguales())
+	for j: Array in srv.juegos:
+		var s: GameSession = j[0]
+		assert_eq((s.state.units[ua.id] as Unit).pos, to, "la casilla es de quien llega antes")
+		assert_eq((s.state.units[ul] as Unit).pos, desde, "la otra ni se mueve")
+		assert_eq((s.state.units[ul] as Unit).spent, 0, "ni gasta movimiento")
+	assert_eq(textos.size(), 1)
+	assert_true(String(textos[0]).begins_with("Ana ha llegado antes"))
+	# Sabiendo ya que está ocupada, ir allí es ir al lado, como siempre.
+	luis.order_move([ul] as Array[int], to)
+	srv.repartir()
+	assert_true((ana.state.units[ul] as Unit).pos != desde)
+	assert_true(srv.iguales())
+	_end()
+
+
 func test_tres_personas_y_una_maquina_llegan_a_lo_mismo() -> void:
 	_setup()
-	var juegos: Array = []
-	for plaza in 3:
-		RedGuardado.carpeta = TMP_DIR + ["", "_x", "_y"][plaza]
-		var j: Array = _juego(plaza)
-		j[1].procesar(_sala_tres(plaza))
-		(j[2] as JuegoRed).empezar(_sala_tres(plaza))
-		(j[0] as GameSession).hold_resolution = false
-		juegos.append(j)
-	assert_eq(juegos.map(func(j: Array) -> String: return j[0].me), ["player", "p3", "p4"], "la máquina ocupa el segundo bando")
-	var turnos: Array = []
+	var srv := _tres([1, 2, 3, 4])
 	for turn in range(1, 5):
-		var ordenes: Array = []
 		for i in 3:
 			if turn == 4 and i == 2:
-				ordenes.append([]) # Eva se rinde en el turno 4
+				srv.juegos[2][2].rendirse() # Eva se rinde en su turno
+				srv.repartir()
 				continue
-			var s: GameSession = juegos[i][0]
-			for u: Unit in s.state.units.values():
-				if u.owner == s.me and u.kind == "scout":
-					s.order_explore([u.id] as Array[int])
-			(juegos[i][2] as JuegoRed).terminar_turno()
-			ordenes.append((juegos[i][1].cliente as ClienteFalso).enviados[-1]["ordenes"])
-		var msg: Dictionary = {"t": "turno", "turno": turn, "ordenes": ordenes, "fuera": [2] if turn == 4 else []}
-		turnos.append(msg)
-		for i in 3:
-			RedGuardado.carpeta = TMP_DIR + ["", "_x", "_y"][i]
-			if turn == 4:
-				juegos[i][1].procesar({"t": "rendido", "plaza": 2})
-			juegos[i][1].procesar(msg)
-			assert_eq((juegos[i][0] as GameSession).checksum(), (juegos[0][0] as GameSession).checksum(), "turno %d, plaza %d" % [turn, i])
-	var st: GameState = (juegos[0][0] as GameSession).state
+			var s: GameSession = srv.juegos[i][0]
+			assert_true(s.my_turn(), "turno %d, plaza %d" % [turn, i])
+			s.order_explore([_explorador(s).id] as Array[int])
+			srv.juegos[i][2].terminar_turno()
+			srv.repartir()
+		assert_true(srv.iguales(), "turno %d" % turn)
+	var st: GameState = (srv.juegos[0][0] as GameSession).state
 	assert_eq(st.turn, 5)
 	assert_eq(st.eliminated, ["p4"] as Array[String], "Eva ya no juega y los demás siguen")
 	assert_eq(st.winner, "")
-	assert_true((juegos[2][2] as JuegoRed).esperando, "Eva solo mira")
-	RedGuardado.carpeta = TMP_DIR + "_b"
-	var otra: Array = _juego(1)
-	otra[1].procesar(_sala_tres(1, turnos, {"fuera": [2]}))
-	(otra[2] as JuegoRed).empezar(_sala_tres(1, turnos, {"fuera": [2]}))
-	assert_eq((otra[0] as GameSession).checksum(), (juegos[0][0] as GameSession).checksum(), "reconstruida desde el servidor")
+	var sala: Dictionary = _sala_tres(1)
+	for i in 4:
+		sala["mesa"]["jugadores"][i]["team"] = i + 1
+	var otra: Array = _volver(1, sala, srv.jugadas, TMP_DIR + "_b")
+	assert_eq((otra[0] as GameSession).checksum(), (srv.juegos[0][0] as GameSession).checksum(), "rehecha con las jugadas del servidor")
 	# Luis también se va: solo queda Ana con la máquina, así que sigue.
-	juegos[0][1].procesar({"t": "rendido", "plaza": 1})
-	assert_eq(st.winner, "")
-	juegos[0][1].procesar({"t": "rendido", "plaza": 0})
-	assert_true((juegos[0][0] as GameSession).state.winner != "", "sin personas se acaba")
-	RedGuardado.carpeta = TMP_DIR
+	srv.juegos[1][2].rendirse()
+	srv.repartir()
+	assert_eq((srv.juegos[0][0] as GameSession).state.winner, "")
+	srv.juegos[0][2].rendirse()
+	srv.repartir()
+	assert_true((srv.juegos[0][0] as GameSession).state.winner != "", "sin personas se acaba")
 	_end()
 
 

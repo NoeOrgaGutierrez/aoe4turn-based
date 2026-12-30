@@ -50,6 +50,8 @@ extends SceneTree
 ##   iniciar_turno                como terminar_turno pero SIN esperar: con `esperar N` y `captura` se ve a mitad de la animación
 ##   esperar_turno                espera a que acabe el turno iniciado con `iniciar_turno`
 ##   saltar_turnos N              pasa N turnos sin animaciones (la IA del rival juega; para llegar a la parte que se quiere ver)
+##   mi_turno                     da mis órdenes de este turno como las daría la IA, una a una y por el camino del jugador (con sus animaciones)
+##   jugar_solo N                 pasa N turnos sin animaciones dando mis órdenes con `mi_turno`: para llegar a una partida avanzada de verdad
 ##   danar TIPO FRACCION         deja los edificios (0 = ruinas) o las unidades de ese tipo con esa parte de su vida
 ##   derrotar_rival               deja al rival sin centro urbano ni aldeanos (pierde al acabar el turno; prueba la pantalla final)
 ##   escribir TEXTO               escribe en el campo de texto visible de un menú (semilla, nombre de ranura)
@@ -127,9 +129,9 @@ func _terminar(s: GameSession) -> void:
 		s.end_turn()
 
 
-## En red, turno terminado a la espera de los demás (se puede seguir dando órdenes).
+## En red, ya he terminado o mueve otro equipo.
 func _esperando_a_otros() -> bool:
-	return _main._juego_red != null and _main._juego_red.esperando
+	return _main._juego_red != null and (_main._juego_red.terminado() or not _main.session.my_turn())
 
 
 func _orden(p: PackedStringArray) -> bool:
@@ -480,11 +482,31 @@ func _orden(p: PackedStringArray) -> bool:
 			s.state_changed.emit()
 			print("  turno %d" % s.state.turn)
 			return true
+		"mi_turno":
+			if s.net: # la IA apunta cosas en el estado que los demás no verían
+				for o: Array in preload("res://tools/red/amigo_bot.gd").ordenes_de_la_ia(s):
+					var log := OrderLog.new()
+					log.add(o[0], o[1])
+					log.apply(s, s.me)
+			else:
+				RivalAI.play(s, s.me)
+			return true
+		"jugar_solo":
+			s.hold_resolution = false
+			for i in int(p[1]):
+				if s.is_over():
+					break
+				RivalAI.play(s, s.me)
+				s.end_turn()
+			s.hold_resolution = true
+			s.state_changed.emit()
+			print("  turno %d" % s.state.turn)
+			return true
 		"terminar_turno":
 			var turno: int = s.state.turn
 			await _terminar(s)
 			var esperado: int = 0
-			while (s.is_resolving or s.state.turn == turno) and esperado < MAX_ESPERA_TURNO:
+			while (s.is_resolving or s.state.turn == turno or _esperando_a_otros()) and esperado < MAX_ESPERA_TURNO:
 				if s.is_over() and _pantalla_final():
 					break # partida acabada (#223): se queda congelada y sale la pantalla final
 				await _frames(10)

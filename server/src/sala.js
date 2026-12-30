@@ -5,6 +5,9 @@
 // (qué bandos lleva la máquina, colores, mapa) va en `mesa`, que el servidor guarda y reparte sin mirarla.
 // Por cada turno guarda las órdenes y la suma de control de cada plaza; cuando están las de todos los que siguen, el turno
 // se cierra y se reparte (lockstep: cada navegador resuelve el turno por su cuenta). Ver docs/diseño/multijugador.md.
+//
+// Las salas creadas con `modo: "bandos"` (las tropas van por orden) no tienen turnos en el servidor: numera cada jugada (una
+// orden, «he terminado» o rendirse) en el orden en que llega y la reparte al momento. Los navegadores aplican la misma lista.
 
 // Sin I, L ni O (se confunden con 1 y 0).
 export const ALFABETO = "ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -18,6 +21,11 @@ export const MAX_ORDENES = 64 * 1024;
 export const MAX_PLAZAS = 8;
 /** Tamaño máximo (en caracteres de JSON) de `mesa`. */
 export const MAX_MESA = 4 * 1024;
+/** Tamaño máximo (en caracteres de JSON) de una jugada, y cuántas caben en una partida. */
+export const MAX_JUGADA = 5 * 1024;
+export const MAX_JUGADAS = 200000;
+/** Jugadas por mensaje al ponerse al día. */
+export const TROZO_JUGADAS = 500;
 /** Una sala sin actividad durante este tiempo se borra. */
 export const CADUCIDAD_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -105,6 +113,7 @@ export class Sala {
       case "unirse": return this._unirse(plaza, mensaje, ctx);
       case "volver": return this._volver(plaza, mensaje, ctx);
       case "ordenes": return this._ordenes(plaza, mensaje, ctx);
+      case "jugada": return this._jugada(plaza, mensaje, ctx);
       case "rendirse": return this._rendirse(plaza, ctx);
       case "empezar": return this._empezar(plaza, ctx);
       case "equipo": return this._equipo(plaza, mensaje, ctx);
@@ -142,6 +151,10 @@ export class Sala {
       creada: ctx.ahora,
       tocada: ctx.ahora,
     };
+    if (m.modo === "bandos") {
+      this.datos.bandos = true;
+      this.datos.jugadas = [];
+    }
     const yo = 0;
     return {
       plaza: yo,
@@ -153,6 +166,7 @@ export class Sala {
   _unirse(plaza, m, ctx) {
     if (!this.creada) return { plaza, respuestas: [error("no_existe")], cambiado: false };
     if (plaza >= 0) return { plaza, respuestas: [error("ya_en_la_sala")], cambiado: false };
+    if (this.datos.bandos && m.modo !== "bandos") return { plaza, respuestas: [error("otra_version")], cambiado: false };
     const yo = this.datos.fichas.indexOf(null);
     if (yo < 0) return { plaza, respuestas: [error("llena")], cambiado: false };
     const ficha = ctx.nuevaFicha();
@@ -183,9 +197,57 @@ export class Sala {
     const con = this._conectados(ctx, yo);
     return {
       plaza: yo,
-      respuestas: [{ para: "yo", msg: this.mensajeSala(yo, con) }, { para: "todos", msg: { t: "presencia", conectados: con } }],
+      respuestas: [
+        { para: "yo", msg: this.mensajeSala(yo, con) },
+        ...this._atrasadas(m.desde),
+        { para: "todos", msg: { t: "presencia", conectados: con } },
+      ],
       cambiado: false,
     };
+  }
+
+  /** Las jugadas desde la número `desde`, en trozos. Siempre hay al menos uno, aunque vaya vacío: dice que ya está al día. */
+  _atrasadas(desde) {
+    if (!this.datos.bandos) return [];
+    const todas = this.datos.jugadas;
+    const out = [];
+    let i = Number.isInteger(desde) && desde >= 0 && desde <= todas.length ? desde : 0;
+    do {
+      const lista = todas.slice(i, i + TROZO_JUGADAS);
+      out.push({ para: "yo", msg: { t: "jugadas", desde: i, lista, total: todas.length } });
+      i += TROZO_JUGADAS;
+    } while (i < todas.length);
+    return out;
+  }
+
+  /**
+   * `jugada {id, j}`: se numera y se reparte a todos, también a quien la manda, que así sabe en qué puesto ha quedado. `id` crece
+   * de uno en uno en cada plaza: una repetida (se cortó la conexión sin saber si llegó) no entra dos veces.
+   */
+  _jugada(plaza, m, ctx) {
+    const no = (motivo) => ({ plaza, respuestas: [error(motivo)], cambiado: false });
+    if (!this.creada) return no("no_existe");
+    if (plaza < 0) return no("sin_plaza");
+    const d = this.datos;
+    if (!d.bandos) return no("otra_version");
+    if (!this.completa) return no("esperando_rival");
+    if (!Number.isSafeInteger(m.id) || m.id < 1 || m.j === null || typeof m.j !== "object" || Array.isArray(m.j)) return no("jugada_invalida");
+    if (JSON.stringify(m.j).length > MAX_JUGADA || d.jugadas.length >= MAX_JUGADAS) return no("jugada_grande");
+    if (m.id <= this.ultimaDe(plaza)) return { plaza, respuestas: [], cambiado: false };
+    const jugada = [plaza, m.id, m.j];
+    d.jugadas.push(jugada);
+    this._ultimas[plaza] = m.id;
+    d.tocada = ctx.ahora;
+    return { plaza, respuestas: [{ para: "todos", msg: { t: "jugadas", desde: d.jugadas.length - 1, lista: [jugada], total: d.jugadas.length } }], cambiado: true };
+  }
+
+  /** `id` de la última jugada de esa plaza (0 = ninguna). */
+  ultimaDe(plaza) {
+    if (!this._ultimas) {
+      this._ultimas = vacias(this.plazas, 0);
+      for (const [p, id] of this.datos.jugadas ?? []) this._ultimas[p] = Math.max(this._ultimas[p], id);
+    }
+    return this._ultimas[plaza] ?? 0;
   }
 
   _ordenes(plaza, m, ctx) {
@@ -193,6 +255,7 @@ export class Sala {
     if (!this.creada) return no("no_existe");
     if (plaza < 0) return no("sin_plaza");
     const d = this.datos;
+    if (d.bandos) return no("otra_version");
     if (d.rendido >= 0) return no("terminada");
     if (!this.completa) return no("esperando_rival");
     if (this.fuera.includes(plaza)) return no("terminada");
@@ -342,6 +405,7 @@ export class Sala {
       enviadas: d.actual.ordenes[yo] !== null,
       mias: d.actual.ordenes[yo],
       rendido: d.rendido,
+      ...(d.bandos ? { bandos: true, ultima: this.ultimaDe(yo) } : {}),
     };
   }
 

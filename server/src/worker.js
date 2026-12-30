@@ -10,6 +10,12 @@
 import { Sala, generarCodigo, normalizarCodigo, prefijoValido } from "./sala.js";
 
 const INTENTOS_CODIGO = 8;
+/** Jugadas en cada clave `j:N`: con lo que puede pesar una, no llega a 128 KB. */
+const JUGADAS_POR_CLAVE = 20;
+/** Cada cuánto se vuelve a guardar `meta` por una jugada: solo cambia la hora de la última actividad. */
+const META_CADA_MS = 60 * 60 * 1000;
+
+const claveJugadas = (n) => `j:${String(n).padStart(6, "0")}`;
 
 function nombreSala(prefijo, codigo) {
   return `${prefijo}:${codigo}`;
@@ -59,7 +65,8 @@ export function nuevaFicha() {
 
 /**
  * Durable Object de una sala. `ctx` es el estado del objeto (storage, WebSockets) y `env` las variables del Worker.
- * Se guarda `meta` (todo menos los turnos cerrados) y cada turno cerrado en su clave `t:N`, para que ninguna clave crezca.
+ * Se guarda `meta` (todo menos los turnos cerrados) y cada turno cerrado en su clave `t:N`, para que ninguna clave crezca. Las
+ * jugadas de las salas por bandos van en las claves `j:N`, de 20 en 20: cada una cuesta una sola escritura.
  */
 export class SalaDO {
   constructor(ctx, env) {
@@ -67,6 +74,8 @@ export class SalaDO {
     this.env = env;
     this.sala = null;
     this.guardados = 0; // turnos cerrados ya escritos
+    this.jugadas = 0; // jugadas ya escritas
+    this.meta = 0; // cuándo se guardó `meta`
   }
 
   async cargar() {
@@ -80,15 +89,29 @@ export class SalaDO {
     for (let i = 1; i <= meta.cerrados; i++) turnos.push(await this.ctx.storage.get(`t:${i}`));
     const { cerrados, ...datos } = meta;
     datos.turnos = turnos;
+    if (datos.bandos) {
+      datos.jugadas = [...(await this.ctx.storage.list({ prefix: "j:" })).values()].flat();
+      this.jugadas = datos.jugadas.length;
+    }
+    this.meta = datos.tocada;
     this.sala = new Sala(datos);
     this.guardados = cerrados;
   }
 
   async guardar() {
     const d = this.sala.datos;
+    const nuevas = (d.jugadas?.length ?? 0) > this.jugadas;
+    if (nuevas) {
+      for (let n = Math.floor(this.jugadas / JUGADAS_POR_CLAVE); n * JUGADAS_POR_CLAVE < d.jugadas.length; n++) {
+        await this.ctx.storage.put(claveJugadas(n), d.jugadas.slice(n * JUGADAS_POR_CLAVE, (n + 1) * JUGADAS_POR_CLAVE));
+      }
+      this.jugadas = d.jugadas.length;
+      if (d.tocada - this.meta < META_CADA_MS) return;
+    }
+    this.meta = d.tocada;
     for (let i = this.guardados; i < d.turnos.length; i++) await this.ctx.storage.put(`t:${i + 1}`, d.turnos[i]);
     this.guardados = d.turnos.length;
-    const { turnos, ...meta } = d;
+    const { turnos, jugadas, ...meta } = d;
     meta.cerrados = d.turnos.length;
     await this.ctx.storage.put("meta", meta);
     await this.ctx.storage.setAlarm(Date.now() + 24 * 60 * 60 * 1000);
@@ -180,6 +203,7 @@ export class SalaDO {
       await this.ctx.storage.deleteAll();
       this.sala = new Sala(null);
       this.guardados = 0;
+      this.jugadas = 0;
     } else if (this.sala.creada) {
       await this.ctx.storage.setAlarm(Date.now() + 24 * 60 * 60 * 1000);
     }

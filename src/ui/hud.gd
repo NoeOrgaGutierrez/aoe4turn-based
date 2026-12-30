@@ -407,7 +407,13 @@ var _round: Array[Dictionary] = []
 
 
 func _show_news() -> void:
-	_round = []
+	show_news(not session.net)
+
+
+## `done`: con las siguientes empieza otra cuenta. En red es al tocarle a uno, y mientras tanto se van sumando.
+func show_news(done: bool) -> void:
+	if done:
+		_round = []
 	turn_news.show_rows(_news)
 	minimap.set_alerts(TurnNews.danger_cells(_news))
 
@@ -891,7 +897,7 @@ func set_busy(busy: bool) -> void:
 	_refresh_build_button()
 
 
-## En red, turno ya terminado a la espera de los demás: el botón se apaga y no reclama nada, pero se puede seguir jugando.
+## En red, turno ya terminado, o mueve otro equipo: el botón se apaga y no reclama nada, pero se puede seguir jugando.
 func set_turn_sent() -> void:
 	_turn_sent = true
 	end_turn_button.disabled = true
@@ -950,7 +956,7 @@ func _refresh_turn() -> void:
 func _whose_turn() -> String:
 	if not TroopTurns.on(session.state) or session.is_over():
 		return ""
-	if not session.is_resolving or session.moving.has(session.me):
+	if session.my_turn() or (session.is_resolving and session.moving.has(session.me)):
 		return " · Tus tropas" if not session.watching or session.is_resolving else ""
 	if session.moving.is_empty():
 		return " · La base de todos"
@@ -977,7 +983,7 @@ func _refresh_forecast() -> void:
 func _refresh_pending() -> void:
 	var text: String = ""
 	if session != null and session.state != null and not session.watching and not session.is_resolving and not session.is_over() \
-			and not _turn_sent:
+			and not _turn_sent and session.my_turn():
 		text = pending.text(session.state, session.data, session.me)
 	pending_plate.visible = text != ""
 	force_end_turn_button.visible = text != ""
@@ -986,7 +992,8 @@ func _refresh_pending() -> void:
 	end_icon.pending = text != ""
 	end_icon.modulate.a = 0.35 if _turn_sent else 1.0
 	if _turn_sent:
-		end_turn_button.tooltip_text = "Ya has terminado el turno. Lo que ordenes ahora también cuenta, hasta que acaben los demás."
+		end_turn_button.tooltip_text = "Ya has terminado el turno. Lo que ordenes ahora también cuenta, hasta que acaben tus compañeros." \
+			if session.my_turn() else "Mueven otros. Mientras tanto puedes mandar a tus aldeanos y edificios."
 		return
 	end_turn_button.tooltip_text = "Terminar turno" if text == "" else \
 		"%s: pulsa para ir. El botón de debajo (o Mayús+Intro) termina el turno de todas formas." % text
@@ -1024,7 +1031,7 @@ func set_cinema(on: bool) -> void:
 		_cinema_tween.kill()
 	_cinema_tween = create_tween().set_parallel(true).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	for c in get_children():
-		if c is Control and not c in [scene_plate, fight_box, message_label, cinema_bars]:
+		if c is Control and not c in [scene_plate, fight_box, cinema_bars]:
 			_cinema_tween.tween_property(c, "modulate:a", 0.0 if on else 1.0, CINEMA_TIME)
 	_cinema_tween.tween_method(_set_bars, _bars, 1.0 if on else 0.0, CINEMA_TIME)
 	fight_box.offset_bottom = -BAR_HEIGHT - 8.0 if on else ($RightBar as Control).offset_top - 8.0

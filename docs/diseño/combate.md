@@ -335,7 +335,7 @@ real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los gol
 - **Perseguir sin hacer trampa** (✅ hecha, parte 4; ver arriba): la unidad con `attack` persigue lo que **ve su bando**. Si el objetivo entra en la niebla,
   va a la **última casilla donde se vio**; si al llegar no lo ve, **queda inactiva** (una orden `attack` sobre unidad
   se da por terminada). Los edificios no se mueven: sin cambios.
-- **Posturas** (solo en línea por ahora; contra la IA las sustituye «Defenderse», `turnos_por_orden.md`) (✅ hecha, parte 5; `Unit.stance`, `GameSession.set_stance`) (solo unidades militares; en el panel de selección; se guardan; por defecto **agresiva**). Solo gobiernan lo que
+- **Posturas** (ya no se usan: las sustituye «Defenderse», `turnos_por_orden.md`) (✅ hecha, parte 5; `Unit.stance`, `GameSession.set_stance`) (solo unidades militares; en el panel de selección; se guardan; por defecto **agresiva**). Solo gobiernan lo que
   hace una unidad **inactiva** (sin orden); una orden explícita siempre manda:
   - **Agresiva**: ataque automático como hoy: persigue al enemigo más cercano que ve (por ruta; empate id menor).
   - **Defensiva**: persigue **poco**: solo a enemigos a `defensive_leash` (3, `data/game_config.json`) casillas o menos de su

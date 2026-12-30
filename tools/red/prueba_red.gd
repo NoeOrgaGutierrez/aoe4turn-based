@@ -1,8 +1,10 @@
 extends SceneTree
 ## Prueba de punta a punta del multijugador (#230) contra un servidor de salas de verdad (p. ej. `wrangler dev` en
-## server/): dos «navegadores» en el mismo proceso crean y se unen a una sala, juegan N turnos con órdenes de verdad,
+## server/): dos «navegadores» en el mismo proceso crean y se unen a una sala, juegan N rondas por bandos como la IA,
 ## uno se desconecta y vuelve a mitad, y se comprueba que los dos acaban con la misma suma de control.
 ##   AOE_SERVIDOR=ws://127.0.0.1:8787 godot --headless --script tools/red/prueba_red.gd -- [turnos]
+
+const Bot := preload("res://tools/red/amigo_bot.gd")
 
 var _fallos: int = 0
 
@@ -44,34 +46,14 @@ func _navegador(nombre: String) -> Dictionary:
 func _empezar(d: Dictionary) -> void:
 	(d["j"] as JuegoRed).empezar(d["sala"])
 	(d["s"] as GameSession).hold_resolution = false
+	(d["s"] as GameSession).state_changed.emit()
 
 
-func _ordenes(s: GameSession, turno: int) -> void:
-	for u: Unit in s.state.units.values():
-		if u.owner != s.me or u.dead:
-			continue
-		if u.kind == "scout":
-			s.order_explore([u.id] as Array[int])
-		elif u.kind == "villager" and turno == 1:
-			for r: ResourceNode in s.state.resources.values():
-				if r.type == "food" and s.state.vision_of(s.me).knows_resource(r.id):
-					s.order_gather([u.id] as Array[int], r.id)
-					break
-	for b: Building in s.state.buildings.values():
-		if b.owner == s.me and b.kind == "town_center" and turno % 3 == 1:
-			s.queue_unit(b.id, "villager")
-
-
-func _postura(turno: int) -> String:
-	return Unit.STANCE_HOLD if turno % 2 == 1 else Unit.STANCE_DEFENSIVE
-
-
-## Cambia la postura de la primera tropa de `s` y devuelve su id (-1 si no tiene).
-func _cambiar_postura(s: GameSession, turno: int) -> int:
-	for u: Unit in s.state.units.values():
-		if u.owner == s.me and not u.dead and s.data.is_military(u.kind) and s.set_stance([u.id] as Array[int], _postura(turno)):
-			return u.id
-	return -1
+func _ordenes(s: GameSession) -> void:
+	for o: Array in Bot.ordenes_de_la_ia(s):
+		var log := OrderLog.new()
+		log.add(o[0], o[1])
+		log.apply(s, s.me)
 
 
 func _run() -> void:
@@ -101,39 +83,41 @@ func _run() -> void:
 	_ok(sa.checksum() == sb.checksum(), "mismo mapa en los dos")
 	_ok(sa.state.options.size() == 4 and sa.state.options == sb.state.options and sb.data.last_age() == 3, "las opciones que eligió Ana valen para los dos")
 	for t in range(1, turnos + 1):
-		_ordenes(sa, t)
-		_ordenes(sb, t)
-		(a["j"] as JuegoRed).terminar_turno()
-		# Ana ya ha terminado, pero Luis no: sigue dando órdenes y también cuentan.
-		await process_frame
-		var extra: int = _cambiar_postura(sa, t)
-		await process_frame
+		_ok(sa.my_turn() and not sb.my_turn(), "ronda %d: empieza Ana" % t)
+		_ordenes(sa)
+		_ordenes(sb) # fuera de su turno: lo de la base cuenta ya y lo de las tropas se guarda
+		_ok(await _esperar(func() -> bool: return _iguales(a, b)), "ronda %d: cada uno ve ya lo que hace el otro" % t)
 		if t == 3:
-			# Luis cierra el navegador con sus órdenes sin mandar y vuelve con su ficha en otro «navegador».
+			# Luis cierra el navegador a mitad y vuelve con su ficha en otro.
 			var ficha: String = (b["p"] as PartidaRed).ficha
 			(b["p"] as PartidaRed).salir()
 			(b["j"] as JuegoRed).queue_free()
 			(b["p"] as PartidaRed).queue_free()
 			_ok(await _esperar(func() -> bool: return not bool((a["p"] as PartidaRed).conectados[1])), "Ana ve que Luis se ha ido")
 			b = _navegador("Luis2")
+			var b2: Dictionary = b
+			(b["p"] as PartidaRed).sala_recibida.connect(func(_d: Dictionary) -> void: _empezar(b2))
 			(b["p"] as PartidaRed).volver(codigo, ficha)
-			_ok(await _esperar(func() -> bool: return not (b["sala"] as Dictionary).is_empty()), "Luis vuelve con su ficha")
-			_empezar(b)
+			_ok(await _esperar(func() -> bool: return (b2["s"] as GameSession).state != null and _iguales(a, b2)), "Luis vuelve con su ficha y lo encuentra igual")
 			sb = b["s"]
-			_ok(sb.state.turn == t and sb.checksum() == (a["j"] as JuegoRed).suma, "Luis recupera el turno %d idéntico" % t)
-			_ordenes(sb, t)
+			sb.hold_resolution = false
+		(a["j"] as JuegoRed).terminar_turno()
+		_ok(await _esperar(func() -> bool: return sb.my_turn() and not sa.my_turn() and not sa.is_resolving), "ronda %d: le toca a Luis" % t)
+		_ordenes(sb)
 		(b["j"] as JuegoRed).terminar_turno()
-		var ok: bool = await _esperar(func() -> bool: return sa.state.turn == t + 1 and sb.state.turn == t + 1 \
-				and not sa.is_resolving and not sb.is_resolving)
-		_ok(extra >= 0 and [sa, sb].all(func(s: GameSession) -> bool: return (s.state.units[extra] as Unit).stance == _postura(t)),
-			"turno %d: vale lo que Ana ordenó tras terminar" % t)
-		_ok(ok and sa.checksum() == sb.checksum(), "turno %d resuelto igual en los dos (%s)" % [t, sa.checksum().substr(0, 8)])
+		_ok(await _esperar(func() -> bool: return sa.state.turn == t + 1 and sb.state.turn == t + 1 and _iguales(a, b)),
+			"ronda %d resuelta igual en los dos (%s)" % [t, sa.checksum().substr(0, 8)])
 	(b["j"] as JuegoRed).rendirse()
-	_ok(await _esperar(func() -> bool: return (a["p"] as PartidaRed).fuera == [1]), "Ana ve que Luis se rinde")
+	_ok(await _esperar(func() -> bool: return sa.state.eliminated == ["rival"] and _iguales(a, b)), "Ana ve que Luis se rinde")
 	(a["j"] as JuegoRed).terminar_turno()
-	_ok(await _esperar(func() -> bool: return sa.state.turn == turnos + 2 and sb.state.turn == turnos + 2), "Ana sigue sin él contra la máquina")
-	_ok(sa.state.eliminated == ["rival"] and sa.checksum() == sb.checksum(), "Luis, que mira, ve lo mismo")
+	_ok(await _esperar(func() -> bool: return sa.state.turn == turnos + 2 and _iguales(a, b)), "Ana sigue sin él contra la máquina; Luis, que mira, ve lo mismo")
 	(a["j"] as JuegoRed).rendirse()
 	_ok(await _esperar(func() -> bool: return sa.is_over() and sb.is_over()), "Ana también se rinde: los dos ven el final")
 	print("Prueba de red: %s" % ("BIEN" if _fallos == 0 else "%d fallos" % _fallos))
 	quit(1 if _fallos > 0 else 0)
+
+
+## ¿Les han llegado las mismas jugadas y ven lo mismo?
+func _iguales(a: Dictionary, b: Dictionary) -> bool:
+	return (a["p"] as PartidaRed).recibidas == (b["p"] as PartidaRed).recibidas and (a["p"] as PartidaRed)._sin_confirmar.is_empty() \
+		and (b["p"] as PartidaRed)._sin_confirmar.is_empty() and (a["s"] as GameSession).checksum() == (b["s"] as GameSession).checksum()

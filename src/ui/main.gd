@@ -21,6 +21,8 @@ var _started: bool = false
 var _last_center: int = -1 # último centro urbano al que llevó la tecla Inicio
 var _situacion := Situacion.new()
 var _flee_text: String = ""
+## Turno en el que se quitó el último aviso (`_on_turn_resolved`).
+var _message_turn: int = 0
 ## Termina el turno de verdad (en red, manda las órdenes).
 var _end_turn: Callable
 var _pending_ui_state: Dictionary = {}
@@ -181,9 +183,7 @@ func _wire() -> void:
 	selection.building_selected.connect(_on_building_selected)
 	selection.center_selected_requested.connect(_on_center_selected)
 	if _juego_red != null:
-		_end_turn = func() -> void:
-			_juego_red.terminar_turno()
-			_show_waiting()
+		_end_turn = _juego_red.terminar_turno
 	else:
 		_end_turn = session.end_turn
 	hud.end_turn_pressed.connect(_on_end_turn_pressed)
@@ -225,7 +225,10 @@ func _wire() -> void:
 		hud.set_can_replay(false)
 		view.replay())
 	session.turn_resolved.connect(_on_turn_resolved)
-	session.turn_started.connect(func(_turn: int) -> void: _set_busy(false))
+	if _juego_red == null:
+		session.turn_started.connect(func(_turn: int) -> void: _set_busy(false))
+	else:
+		session.troops_acted.connect(_on_others_acted)
 	session.turn_started.connect(func(_turn: int) -> void: _set_music())
 	session.turn_started.connect(func(_turn: int) -> void: _warn_fleeing())
 	session.turn_started.connect(_autosave)
@@ -340,7 +343,9 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	_set_music()
 	hud.set_can_replay(false)
 	hud.set_has_fights(false)
-	if session.watching: # nadie pulsa nada que lo quite: cada aviso dura un turno
+	if _message_turn != session.state.turn: # cada aviso dura un turno, aunque nadie pulse nada que lo quite
+		_message_turn = session.state.turn
+		_flee_text = ""
 		hud.show_message("")
 	var news: String = Hud.ages_news(session.state, session.data, events, session.me)
 	if news != "": # antes que lo propio, que manda si coinciden
@@ -769,12 +774,31 @@ func _set_busy(busy: bool) -> void:
 
 # --- Multijugador (#230) ---
 
-## Turno terminado y falta alguien: se puede seguir dando órdenes, salvo que ya no se juegue (rendido o eliminado).
-func _show_waiting() -> void:
-	if session.is_resolving and not session.is_over():
-		_set_busy(true)
-	elif _juego_red.esperando:
+var _was_my_turn: bool = false
+
+
+## Le toca a otro equipo, o al mío, o ya he terminado. Aunque no me toque se pueden dar órdenes: las de la base cuentan igual.
+func _on_red_turn_changed() -> void:
+	if session.is_over():
+		return
+	_set_busy(session.is_resolving)
+	if not session.is_resolving and (_juego_red.terminado() or not session.my_turn()):
 		hud.set_turn_sent()
+	var mine: bool = session.my_turn()
+	if mine and not _was_my_turn:
+		hud.show_news(true)
+		hud.show_message("")
+		hud.pending.new_turn()
+		AudioHub.reproducir(Sonidos.AVISO_UNIDAD_LISTA)
+	_was_my_turn = mine
+	hud.refresh()
+
+
+## En red: las tropas de otro han hecho algo mientras no me tocaba. Se cuenta ya en las novedades.
+func _on_others_acted(events: Array[Dictionary]) -> void:
+	if not session.my_turn():
+		hud.take_news(events)
+		hud.show_news(false)
 
 
 func _open_friend(codigo: String) -> void:
@@ -805,10 +829,13 @@ func _start_network(sala: Dictionary) -> void:
 	add_child(_juego_red)
 	_juego_red.estado_texto.connect(hud.set_status)
 	_juego_red.aviso.connect(_on_aviso_red)
+	_juego_red.mensaje.connect(hud.show_message)
 	_juego_red.empezar(sala)
 	_wire()
+	_juego_red.ocupada = func() -> bool: return view._animating
+	_juego_red.turno_cambiado.connect(_on_red_turn_changed)
 	_juego_red.refrescar_estado()
-	_show_waiting()
+	_on_red_turn_changed()
 	var v: String = String(sala.get("version", ""))
 	if v != "" and v != _red.config.version:
 		hud.show_message("La partida se creó con otra versión del juego; puede desincronizarse.")

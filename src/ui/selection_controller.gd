@@ -793,6 +793,10 @@ func _strike(enemy_id: int) -> void:
 func _late_text() -> String:
 	if not TroopTurns.on(session.state):
 		return ""
+	if not session.my_turn():
+		return "" if selected.all(func(id: int) -> bool: return session.state.units.has(id) \
+			and not TroopTurns.is_troop(session.data, session.state.units[id])) else "Mueven otros: lo %s cuando te toque." % (
+			"hará" if selected.size() == 1 else "harán")
 	for id in selected:
 		var u: Unit = session.state.units.get(id)
 		if u == null or not TroopTurns.is_troop(session.data, u) or (u.acted != Unit.ACT_STRUCK and u.steps_left() > 0):

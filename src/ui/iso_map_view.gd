@@ -291,7 +291,7 @@ func health_groups(hits: Dictionary = {}) -> Array[Dictionary]:
 		group["hp"] += hp
 		group["max"] += u.max_hp
 		group["hit"] += int(hits.get(u.id, 0))
-		group["defends"] = group["defends"] or (u.defending and u.attack > 0)
+		group["defends"] = group["defends"] or (u.defending and session.data.is_military(u.kind))
 	return out
 
 

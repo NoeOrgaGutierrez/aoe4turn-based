@@ -68,15 +68,15 @@ static func _ruta_estado(prefijo: String, codigo: String) -> String:
 	return "%s/%s.json" % [carpeta, clave(prefijo, codigo)]
 
 
-## Copia del estado del inicio del turno `turno` (lo que da `GameState.to_dict()`).
-static func guardar_estado(prefijo: String, codigo: String, turno: int, estado: Dictionary) -> void:
+## Copia del estado del inicio del turno `turno` (lo que da `GameState.to_dict()`), con las jugadas que ya lleva dentro.
+static func guardar_estado(prefijo: String, codigo: String, turno: int, estado: Dictionary, jugadas: int = 0) -> void:
 	DirAccess.make_dir_recursive_absolute(carpeta)
 	var f := FileAccess.open(_ruta_estado(prefijo, codigo), FileAccess.WRITE)
 	if f != null:
-		f.store_string(JSON.stringify({"turno": turno, "estado": estado}))
+		f.store_string(JSON.stringify({"turno": turno, "estado": estado, "jugadas": jugadas}))
 
 
-## {turno, estado} guardados, o {} si no hay o no se leen.
+## {turno, estado, jugadas} guardados, o {} si no hay o no se leen.
 static func leer_estado(prefijo: String, codigo: String) -> Dictionary:
 	var ruta: String = _ruta_estado(prefijo, codigo)
 	if not FileAccess.file_exists(ruta):
@@ -85,9 +85,9 @@ static func leer_estado(prefijo: String, codigo: String) -> Dictionary:
 	if json.parse(FileAccess.get_file_as_string(ruta)) != OK or not json.data is Dictionary:
 		return {}
 	var d: Dictionary = json.data
-	if not d.get("estado") is Dictionary:
+	if not d.get("estado") is Dictionary or not d.has("jugadas"): # sin ese número es de una versión anterior
 		return {}
-	return {"turno": int(d.get("turno", 0)), "estado": d["estado"]}
+	return {"turno": int(d.get("turno", 0)), "estado": d["estado"], "jugadas": int(d["jugadas"])}
 
 
 static func borrar_estado(prefijo: String, codigo: String) -> void:
