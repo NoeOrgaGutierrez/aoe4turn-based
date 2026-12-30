@@ -77,7 +77,7 @@ var gold_label: Label
 var stone_label: Label
 var population_label: Label
 var age_label: IconText
-## Aldeanos construyendo y parados, y los que huyen o están a salvo.
+## Aldeanos construyendo y parados, y los que esperan o están a salvo.
 var builders_label: IconText
 var villagers_label: IconText
 ## Fila de aldeanos de la obra.
@@ -414,7 +414,11 @@ func _show_news() -> void:
 func show_news(done: bool) -> void:
 	if done:
 		_round = []
-	turn_news.show_rows(TurnNews.lost_rows(session.lost_orders, session.me) + TurnNews.merged_rows(session.merged, session.me) + _news)
+	var risk: Array[Dictionary] = []
+	if not session.watching:
+		risk = TurnNews.risk_rows(HandWork.in_danger(session.state, session.data, session.me))
+	turn_news.show_rows(TurnNews.lost_rows(session.lost_orders, session.me) + risk \
+		+ TurnNews.merged_rows(session.merged, session.me) + _news)
 	minimap.set_alerts(TurnNews.danger_cells(_news))
 
 
@@ -869,7 +873,7 @@ func _build_crew_row() -> void:
 	orders_box.add_child(crew_row)
 
 
-## Grupos de aldeanos a salvo, que huyen o que esperan a que se vaya un enemigo (`HandWork.count`), con iconos; "" si no hay ninguno.
+## Grupos de aldeanos a salvo o que esperan a que se vaya un enemigo (`HandWork.count`), con iconos; "" si no hay ninguno.
 static func villagers_text(count: Dictionary, sheltering: bool = false) -> String:
 	var inside: int = int(count["inside"])
 	if sheltering:
@@ -878,8 +882,6 @@ static func villagers_text(count: Dictionary, sheltering: bool = false) -> Strin
 	if inside > 0:
 		return "{shelter} %s %d" % ["Sale" if inside == 1 else "Salen", inside]
 	var parts: PackedStringArray = []
-	if int(count["fleeing"]) > 0:
-		parts.append("%s %d" % ["Huye" if int(count["fleeing"]) == 1 else "Huyen", count["fleeing"]])
 	if int(count["waiting"]) > 0:
 		parts.append("%s %d" % ["Espera" if int(count["waiting"]) == 1 else "Esperan", count["waiting"]])
 	return "" if parts.is_empty() else "{villager} " + " · ".join(parts)

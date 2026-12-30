@@ -99,6 +99,15 @@ static func merged_rows(merged: Array[Dictionary], me: String) -> Array[Dictiona
 	return out
 
 
+## Grupos de aldeanos tuyos con un enemigo cerca (`HandWork.in_danger`): no se apartan solos.
+static func risk_rows(villagers: Array[Unit]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not villagers.is_empty():
+		out.append(_row("{villager} En peligro %d" % villagers.size(), true, "Aldeanos con un enemigo cerca: muévelos o ponlos a salvo",
+			villagers.map(func(u: Unit) -> Vector2i: return u.pos)))
+	return out
+
+
 ## Sitios donde te han atacado, para señalarlos en el minimapa.
 static func danger_cells(list: Array[Dictionary]) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
