@@ -313,3 +313,26 @@ func test_evita_las_rutas_con_enemigos_y_para_si_no_hay_otra() -> void:
 	assert_true(m.trade_paused, "sin ruta segura, esperan en el mercado")
 	run.call(Vector2i(1, 1))
 	assert_true(not m.trade_paused, "y siguen cuando se van")
+
+
+func test_sale_a_atacar_con_un_enemigo_suelto_en_casa_si_le_sobra_fuerza() -> void:
+	var s := GameSession.new()
+	s.new_game(7)
+	var ai := RivalAI.new()
+	ai._s = s
+	ai._state = s.state
+	ai._data = s.data
+	ai._vision = s.state.vision_of("rival")
+	ai._tc = ai._find_tc()
+	s.state.turn = 60
+	var men: Array[Unit] = []
+	for i in 8:
+		var u := Unit.create(s.state.new_id(), "clubman", ai._rally_pos(), s.data)
+		u.owner = "rival"
+		s.state.units[u.id] = u
+		men.append(u)
+	var foes: Array[Unit] = []
+	for i in 8:
+		foes.append(Unit.create(-1, "clubman", ai._rally_pos(), s.data))
+	assert_true(RivalAIGuerra._can_launch(ai, men, [foes[0]] as Array[Unit]), "uno solo no le retiene")
+	assert_true(not RivalAIGuerra._can_launch(ai, men, foes), "con un ejército encima, defiende")

@@ -4,8 +4,8 @@ extends RefCounted
 
 ## Versión del formato de guardado. 3: unidades por casillas (#190). 4: vida, bando y combate (#220).
 ## 5: segundo jugador (#222). 6: ganador y estadísticas (#223). 7: civilizaciones históricas (#273).
-const SAVE_VERSION := 12
-const MIGRATABLE_SAVE_VERSIONS: Array[int] = [6, 7, 8, 9, 10, 11, SAVE_VERSION]
+const SAVE_VERSION := 11
+const MIGRATABLE_SAVE_VERSIONS: Array[int] = [6, 7, 8, 9, 10, SAVE_VERSION]
 
 var turn: int = 1
 var seed: int = 0
@@ -577,7 +577,7 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 	s.rebuild_occupancy()
 	s.options = data.use_options(d.get("options", {}))
 	s._refund_queued_ages()
-	s._migrate_civilizations(data, save_version < 12) # hasta la 10 había armadura y menos vida; hasta la 11, más vida en los edificios
+	s._migrate_civilizations(data, save_version < 11) # hasta la 10 había armadura y menos vida
 	if save_version < 8:
 		s._grant_evolutions(data)
 	if save_version < 10: # aldeanos sueltos y con reparto automático, que ahora solo usa la máquina

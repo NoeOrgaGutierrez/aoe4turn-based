@@ -40,7 +40,7 @@ func test_datos_del_campo_de_tiro_y_el_arquero() -> void:
 	assert_eq(d.building_size("archery_range"), Vector2i(3, 3))
 	assert_eq(d.building_cost("archery_range"), {"wood": 150})
 	assert_eq(d.build_effort("archery_range"), 8)
-	assert_eq(d.max_hp("archery_range"), 250)
+	assert_eq(d.max_hp("archery_range"), 420)
 	assert_true(d.is_buildable("archery_range"))
 	assert_eq(d.unit_cost("archer"), {"food": 120, "wood": 160}, "la escuadra de cuatro")
 	assert_eq(d.train_turns("archer"), 6)

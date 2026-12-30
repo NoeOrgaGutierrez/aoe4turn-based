@@ -469,7 +469,8 @@ static func _wall_in_way(ai: RivalAI, u: Unit, at: Vector2i) -> Building:
 static func _wave(ai: RivalAI, soldiers: Array[Unit], threats: Array[Unit]) -> Array[Unit]:
 	var mem: Dictionary = ai._mem()
 	if not mem.get("wave_active", false):
-		var ready: Array[Unit] = _fit(ai, soldiers)
+		var guards: Array[Unit] = _guards(ai, soldiers, threats)
+		var ready: Array[Unit] = _fit(ai, soldiers).filter(func(u: Unit) -> bool: return not guards.has(u))
 		if not _can_launch(ai, ready, threats):
 			return soldiers
 		mem["wave_active"] = true
@@ -510,6 +511,24 @@ static func _join_army(ai: RivalAI, members: Array[Unit], wave: bool = true) -> 
 	var here: Array[Unit] = _near(members, _center(_front(ai, members) if wave else members), 5)
 	if here.any(func(u: Unit) -> bool: return u.army == 0 or u.army != here[0].army):
 		ai._s.set_army(_ids(here), 1, ai.who)
+
+
+## Los que se quedan a echar a los enemigos que hay en casa cuando sale una oleada: los más cercanos a ellos, hasta ganarles con claridad
+## (`attack_pct`). Ninguno sin enemigos.
+static func _guards(ai: RivalAI, soldiers: Array[Unit], threats: Array[Unit]) -> Array[Unit]:
+	var out: Array[Unit] = []
+	if threats.is_empty():
+		return out
+	var near: Array[Unit] = soldiers.duplicate()
+	near.sort_custom(func(a: Unit, b: Unit) -> bool:
+		var da: int = RivalAI._cheb(a.pos, threats[0].pos)
+		var db: int = RivalAI._cheb(b.pos, threats[0].pos)
+		return da < db if da != db else a.id < b.id)
+	for u in near:
+		if not out.is_empty() and ratio(ai, out, threats) >= ai._p("attack_pct"):
+			break
+		out.append(u)
+	return out
 
 
 ## Los malheridos (menos del `hurt_pct` de su vida) a los que nadie alcanza este turno: vuelven a casa si allí hay quien los cure.

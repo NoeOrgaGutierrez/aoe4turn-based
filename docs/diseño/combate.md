@@ -35,19 +35,18 @@ además `attack` (0 = no ataca). Constantes en `data/game_config.json`: `min_dam
 | Explorador | 16 | 0 (no ataca) |
 | Lancero (`spearman`) | 25 | 8 |
 | Garrotero (`clubman`) | 20 | 7 |
-| Centro urbano | 600 | 12 (alcance 6) |
-| Cuartel | 290 | — |
+| Centro urbano | 1000 | 6 (alcance 6) |
+| Cuartel | 480 | — |
 | Torre (`tower`) | 500 | 6 (alcance 6) |
 | Muralla y puerta (`wall`, `gate`) | 600 | — |
-| Resto de edificios | casa 180, campamentos y molino 240, granja 90 | — |
+| Resto de edificios | casa 300, campamentos y molino 400, granja 150 | — |
 
 Los números son propuestas de partida, afinables en `data/` sin tocar código.
 
 **Cuánto dura un combate.** Las tropas de tierra iguales se matan en 3-5 turnos (lancero 4, jinete 5, caballero 5) y la que tiene
 ventaja gana en 2-4, porque un combate de 10 o 15 turnos es media edad. Se ajusta con la **vida**: el daño y
-las mejoras de ataque no cambian. Tres escuadras de lanceros tardan
-unos 9 turnos en tirar un centro urbano: con más vida, las partidas ya decididas se alargaban 40 turnos o más (`turnos.md`). A cambio, el centro
-urbano dispara el doble que una torre, para que un ataque temprano no acabe la partida.
+las mejoras de ataque no cambian. Los edificios grandes aguantan la mitad que antes: diez lanceros tardan unos 20 turnos en
+tirar un centro urbano; para eso están los cañones.
 
 ## Reglas
 
@@ -92,7 +91,7 @@ urbano dispara el doble que una torre, para que un ataque temprano no acabe la p
   persiguen a más de `defensive_leash` (3) casillas de él.
 - **Torres (#227) y centros urbanos**: el edificio completo y no arruinado elige una unidad viva enemiga dentro de `defense.range` (6),
   usando distancia Chebyshev hasta la huella y desempate por id; dispara una vez por turno con el daño de
-  `defense.attack` (6 la torre, 12 el centro urbano) y la ventaja que tenga. Dispara al acabar el turno de su bando, después de sus tropas.
+  `defense.attack` (6) y la ventaja que tenga. Dispara al acabar el turno de su bando, después de sus tropas.
   La resolución emite `defense_shot`; el daño cuenta para muertes y estadísticas. Los valores salen de
   `data/buildings.json`. La visibilidad del rival no limita el disparo. Se ve volar una flecha desde el edificio y suena.
 - **Murallas y puertas (#227)**: bloquean rutas; las unidades propias pueden atravesar una puerta terminada, las

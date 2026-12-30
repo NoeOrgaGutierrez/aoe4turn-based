@@ -209,7 +209,9 @@ func test_defiende_su_base_de_un_enemigo_visible() -> void:
 	for u in soldiers:
 		if u.order != null and u.order.type == Order.TYPE_ATTACK and u.order.target_unit_id == inv.id:
 			attacking += 1
-	assert_eq(attacking, soldiers.size(), "todos los soldados libres atacan al intruso")
+	assert_true(attacking >= 1, "van a por el intruso")
+	for u in soldiers: # si le sobra fuerza, los demás salen de oleada
+		assert_true(s.state.memory_of("rival").get("wave_ids", []).has(u.id) or (u.order != null and u.order.target_unit_id == inv.id), "nadie se queda mirando")
 
 
 func test_no_ataca_lo_que_no_ve() -> void:
