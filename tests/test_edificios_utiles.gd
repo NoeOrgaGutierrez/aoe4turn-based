@@ -120,7 +120,7 @@ func test_la_ia_japonesa_mejora_sin_herreria() -> void:
 	s.new_game(7, "normal", "inglaterra", "japon")
 	for t in s.state.rival_stocks:
 		s.state.rival_stocks[t] = 1500
-	for i in 45:
+	for i in 60: # según la semilla, entre el turno 30 y el 60
 		s.end_turn()
 	var kinds: Array = s.state.buildings.values().filter(func(b: Building) -> bool: return b.owner == "rival") \
 		.map(func(b: Building) -> String: return b.kind)
