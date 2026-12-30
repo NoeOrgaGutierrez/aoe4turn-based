@@ -72,7 +72,6 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 	var troops: int = 0
 	var traders: int = 0
 	var trading: int = 0 # comerciantes que ya están en su ruta
-	var retreats: Dictionary = {} # a qué tanto por ciento de vida se retiran
 	var stances: Dictionary = {} # posturas de los soldados seleccionados (#243, parte 5)
 	for id in unit_ids:
 		if state.units.has(id):
@@ -85,7 +84,6 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 				traders += 1
 				trading += int(su.order != null and su.order.is_active() and su.order.type == Order.TYPE_TRADE)
 			if data.is_military(su.kind):
-				retreats[su.retreat] = true
 				armies[su.army] = true
 				troops += 1
 			if su.attack > 0 and data.is_military(su.kind):
@@ -109,14 +107,6 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 			var e: Dictionary = _entry("stance:" + st, "stance_" + st, "", {}, state, resolving, "", data)
 			e["active"] = stances.size() == 1 and stances.has(st)
 			out.append(e)
-	if troops > 0: # un clic pasa al siguiente: nunca, 25 %, 50 %
-		var steps: Array[int] = [0]
-		steps.append_array(data.retreat_steps())
-		var now: int = int(retreats.keys()[0]) if retreats.size() == 1 else 0
-		var re: Dictionary = _entry("retreat:%d" % steps[(steps.find(now) + 1) % steps.size()], "retreat", "", {}, state, resolving, "", data)
-		re["active"] = now > 0
-		re["badge"] = "%d %%" % now if now > 0 else ""
-		out.append(re)
 	if troops > 1 and (armies.size() > 1 or armies.has(0)):
 		out.append(_entry("army:form", "army_form", "", {}, state, resolving, "", data))
 	elif troops > 0 and not armies.has(0):

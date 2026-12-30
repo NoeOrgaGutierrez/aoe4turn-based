@@ -134,23 +134,6 @@ tirar un centro urbano; para eso están los cañones.
   esperan detrás. Los tiradores disparan por encima.
 - La previsión y el registro del combate cuentan figuras: «Pierdes: 2» son dos de los tuyos, no dos escuadras.
 
-## Órdenes con condición
-
-Fase 3 de la auditoría (Noe, 30 dic 2026). Los números son de Claude (`data/game_config.json`).
-
-- **Emboscar** (`Unit.STANCE_AMBUSH`, una postura más): sin órdenes, la tropa espera **sin moverse ni atacar**, tampoco a quien tenga a tiro, hasta
-  que un enemigo a la vista llega a `ambush.radius` (3) casillas. Si llega **durante el turno**, salta sobre él en ese mismo paso
-  (`TurnResolver._spring`) y su golpe hace un `ambush.pct` (25 %) más de daño. Si ya estaba cerca al empezar el turno, lo ataca sin ese extra. No
-  persigue más allá de esas casillas, y contesta a quien le pega si lo tiene a su alcance. No está escondida: el enemigo la ve como a
-  cualquiera, pero no sabe qué postura tiene.
-- **Retirarse** (`Unit.retreat`, `Retreat`): si a la tropa le pegan y le queda menos del 25 % o el 50 % de su vida (`retreat_steps`; por defecto,
-  nunca), al acabar el turno deja lo que hacía y recibe la orden de ir al centro urbano propio más cercano, donde se cura (`fronteras.md`). Se
-  ve su camino y se le puede mandar otra cosa: solo vuelve a irse si le pegan otra vez. A 5 casillas o menos del centro urbano ya no se
-  mueve. Sin centro urbano, aguanta.
-- **Panel**: «Emboscar» es la cuarta postura; al elegir la tropa, un marco en el suelo rodea las casillas a las que salta. «Retirarse» es un
-  botón que pasa de nunca a 25 % y a 50 %, con el número en la esquina.
-- La máquina embosca en casa a los de cuerpo a cuerpo mientras no ve a nadie, y pone a su general y a sus carros la retirada al 50 %.
-
 ## Rodear y terreno
 
 Dónde está quien recibe el golpe cambia el daño (`Battleground`; fase 3 de la auditoría, Noe, 30 dic 2026). Los porcentajes se suman y valen igual
@@ -383,7 +366,6 @@ real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los gol
     igual que la quieta.)
   - **Quieta**: no se mueve nunca por sí misma ni vuelve a un puesto; golpea solo a lo que tenga a alcance (en el paso 0 o
     en el paso en que un enemigo entra a su alcance; el de id menor).
-  - **Emboscar**: ver «Órdenes con condición».
   El rival con IA usa las posturas con las mismas órdenes que el jugador.
 - **Contraataque** (✅ hecho, parte 5; `TurnResolver._counterattack`, eventos `attacked` con `counter: true`) (segunda ola, tras el daño de la primera): un soldado **superviviente** que ha recibido daño, no ha
   apuntado golpe este turno y tiene postura agresiva o defensiva (con cualquier orden menos `attack`) devuelve **un golpe** al

@@ -10,8 +10,6 @@
   "stance_aggressive": { "name": "Postura agresiva", "icon": "ui/stance_aggressive", "description": "Sin órdenes, persigue y ataca a cualquier enemigo que vea. Devuelve los golpes." },
   "stance_defensive": { "name": "Postura defensiva", "icon": "ui/stance_defensive", "description": "Sin órdenes, defiende su sitio: persigue solo a los enemigos cercanos (3 casillas) y vuelve. Devuelve los golpes." },
   "stance_hold": { "name": "Postura quieta", "icon": "ui/stance_hold", "description": "Sin órdenes, no se mueve nunca: solo golpea a quien tenga a su alcance. No devuelve golpes aparte." },
-  "stance_ambush": { "name": "Emboscar", "icon": "ui/stance_ambush", "description": "Sin órdenes, espera sin moverse ni atacar hasta que un enemigo se acerca a 3 casillas. Entonces salta sobre él, y ese primer golpe hace un 25 % más de daño." },
-  "retreat": { "name": "Retirarse", "icon": "ui/retreat", "description": "Si le pegan y le queda menos de esa parte de su vida, se va sola al centro urbano más cercano. Cada clic: nunca, 25 % o 50 %." },
   "guard": { "name": "Montar guardia", "icon": "ui/guard", "description": "Se queda aquí hasta que reciba otra orden y deja de pedirla cada turno. Si es una tropa, se defiende según su postura." },
   "rest": { "name": "Descansar", "icon": "ui/rest", "description": "No hace nada este turno. El siguiente volverá a pedir órdenes." },
   "army_form": { "name": "Formar ejército", "icon": "ui/army_form", "description": "Estas tropas pasan a ir juntas: un clic en una las selecciona a todas y avanzan al paso de la más lenta. Para sumar tropas, selecciónalas con el ejército y vuelve a formarlo." },

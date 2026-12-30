@@ -149,7 +149,7 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
   con su número (dorado; rojo si es atacar). Con `Mayús` pulsado, otra línea blanca va del último destino al ratón. Con «Mover» o
   «Avanzar atacando», el modo sigue hasta soltar `Mayús`. En Firefox, `Mayús`+clic derecho abre además el menú del navegador:
   ahí conviene «Mover» y clics izquierdos.
-- **Posturas y avanzar atacando (#243, diseño)**: botones de postura (también «Emboscar», `stance_ambush`) y «Retirarse» (`retreat`, con el tanto por ciento en la esquina) de las unidades militares en el panel de selección y botón/tecla **A**
+- **Posturas y avanzar atacando (#243, diseño)**: botones de postura de las unidades militares en el panel de selección y botón/tecla **A**
   «Avanzar atacando» en las órdenes (detalle en `combate.md`).
 - Descripción emergente: al pasar el ratón sale un cuadro con el nombre (dorado), la descripción, el coste con icono (en rojo lo
   que falta) y, si el botón está desactivado, el motivo (faltan recursos, cola llena, población al máximo, resolviendo turno). Nombres,

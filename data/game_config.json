@@ -23,8 +23,6 @@
   "relics": { "pairs": 2, "min_start_distance": 20, "min_distance": 20 },
   "flank": { "pct": 25 },
   "defensive_leash": 3,
-  "ambush": { "radius": 3, "pct": 25 },
-  "retreat_steps": [25, 50],
   "frontier": { "default": 5, "attrition_pct": 4, "home_heal_pct": 5, "gold_cells": 600, "gold_max": 3 },
   "fast_march": { "enemy_radius": 12 },
   "capital_turns": 10,

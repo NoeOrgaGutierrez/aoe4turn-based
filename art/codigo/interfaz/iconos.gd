@@ -12,7 +12,7 @@ const CLAVES := ["ui/food", "ui/wood", "ui/gold", "ui/stone", "ui/population", "
 	"ui/army_form", "ui/army_split", "ui/repeat", "ui/relocate", "ui/shelter",
 	"ui/market", "ui/trading_post", "ui/trader", "ui/trade", "ui/send", "ui/repair", "ui/advance_age",
 	"ui/attack", "ui/armor", "ui/range", "ui/life", "ui/speed", "ui/turn", "ui/alert", "ui/death", "ui/age", "ui/techs", "ui/surrender",
-	"ui/skip", "ui/villager_stop", "ui/flank", "ui/ford", "ui/cover", "ui/general", "ui/supply", "ui/stance_ambush", "ui/retreat"]
+	"ui/skip", "ui/villager_stop", "ui/flank", "ui/ford", "ui/cover", "ui/general", "ui/supply"]
 
 const ROJO := [Color8(96, 14, 34), Color8(170, 28, 48), Color8(222, 58, 68), Color8(250, 134, 124)]
 const VERDE := [Color8(26, 58, 30), Color8(62, 112, 40), Color8(118, 170, 62)]
@@ -165,12 +165,6 @@ func fotograma(clave: String, _d: int, _i: int) -> Lienzo:
 		"ui/supply":
 			l.escala = 0.78
 			_suministros(l)
-		"ui/stance_ambush":
-			l.escala = 0.78
-			_emboscada(l)
-		"ui/retreat":
-			l.escala = 0.78
-			_retirada(l)
 		"ui/villager_stop":
 			l.escala = 0.8
 			_aldeano(l, Vector3(-1.6, 0, 0), 1.25)
@@ -589,21 +583,3 @@ func _suministros(l: Lienzo) -> void:
 	l.elipsoide(Vector3(6.6, 6.0, -6.2), Basis(Vector3(5.2, 0, 0), Vector3(0, 3.0, 0), Vector3(0, 0, 5.0)), _m["blanco"], "saco")
 	l.elipsoide(Vector3(6.6, 6.0, 0.2), Basis(Vector3(2.6, 0, 0), Vector3(0, 2.0, 0), Vector3(0, 0, 1.6)), _m["blanco"], "boca")
 	l.capsula(Vector3(4.6, 8.0, -1.4), Vector3(8.6, 8.0, -1.4), 0.9, 0.9, _m["azul"], "cuerda")
-
-
-## Emboscar: dos ojos que miran desde un matorral.
-func _emboscada(l: Lienzo) -> void:
-	for q: Array in [[-7.0, -2.6, 5.6], [7.0, -2.6, 5.6], [-3.6, 4.2, 6.0], [4.0, 4.2, 6.0], [0.0, -4.4, 6.6]]:
-		_esfera(l, Vector3(q[0], 0, q[1]), q[2], "verde", "mata")
-	l.elipsoide(Vector3(0, 7.4, 0.4), Basis(Vector3(9.4, 0, 0), Vector3(0, 1.0, 0), Vector3(0, 0, 4.2)), _m["madera"], "sombra")
-	for x: float in [-4.0, 4.0]:
-		l.elipsoide(Vector3(x, 9.4, 0.4), Basis(Vector3(2.7, 0, 0), Vector3(0, 1.0, 0), Vector3(0, 0, 2.4)), _m["oro"], "ojo%d" % int(x))
-
-
-## Retirarse: un corazón y una flecha que vuelve.
-func _retirada(l: Lienzo) -> void:
-	for x: float in [-0.6, 6.6]:
-		_esfera(l, Vector3(x, 0, 5.6), 4.4, "rojo", "corazon")
-	l.cara([Vector3(-4.6, 0.5, 4.4), Vector3(10.6, 0.5, 4.4), Vector3(3.0, 0.5, -6.4)], _m["rojo"], "corazon")
-	l.capsula(Vector3(-3.6, 6.0, -6.4), Vector3(10.0, 6.0, -6.4), 2.3, 2.3, _m["azul"], "asta")
-	l.cara([Vector3(-3.0, 6.0, 0.4), Vector3(-11.4, 6.0, -6.4), Vector3(-3.0, 6.0, -13.2)], _m["azul"], "punta")

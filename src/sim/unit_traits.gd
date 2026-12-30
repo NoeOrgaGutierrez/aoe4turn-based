@@ -12,8 +12,6 @@ static func damage(state: GameState, data: GameData, a: Unit, t: Unit) -> int:
 	var rule: Dictionary = data.units.get(a.kind, {}).get("splash", {})
 	if not rule.is_empty():
 		all += int(all * float(rule["value"])) * (_splashed(rule, t) - 1)
-	if a.sprung:
-		all = all * (100 + data.ambush_pct()) / 100
 	return Battleground.scale(state, data, t, data.unit_range(a) > 1, all)
 
 

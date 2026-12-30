@@ -52,7 +52,7 @@ func set_entry(e: Dictionary, catalog: ArtCatalog) -> void:
 	var key: String = String(e["icon"])
 	icon = catalog.get_texture(key) if key != "" and catalog.has_entry(key) else null
 	disabled = not bool(e["enabled"])
-	_turns.text = str(e["turns"]) if e.has("turns") else String(e.get("badge", ""))
+	_turns.text = str(e["turns"]) if e.has("turns") else ""
 	_count.text = "×%d" % int(e["count"]) if int(e.get("count", 1)) > 1 else ""
 	if e.has("progress"):
 		_show_progress(float(e["progress"]))

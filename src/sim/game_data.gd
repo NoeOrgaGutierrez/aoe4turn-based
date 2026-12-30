@@ -330,23 +330,6 @@ func flank_pct() -> int:
 	return int(config.get("flank", {}).get("pct", 0))
 
 
-## Casillas a las que salta quien está emboscado, y puntos de daño de más del turno en que salta.
-func ambush_radius() -> int:
-	return int(config.get("ambush", {}).get("radius", 3))
-
-
-func ambush_pct() -> int:
-	return int(config.get("ambush", {}).get("pct", 0))
-
-
-## Tantos por ciento de vida entre los que se elige cuándo se retira una tropa.
-func retreat_steps() -> Array[int]:
-	var out: Array[int] = []
-	for n in config.get("retreat_steps", []):
-		out.append(int(n))
-	return out
-
-
 ## Barrera de movimiento del edificio: "wall" (muralla, bloquea a todos), "gate" (puerta, solo pasa su dueño y
 ## aliados) o "" (no es una barrera).
 func barrier(kind: String) -> String:
