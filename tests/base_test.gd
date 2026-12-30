@@ -44,6 +44,12 @@ func single_villagers(data: GameData) -> void:
 	data.units["villager"]["squad"] = 1
 
 
+## Partida nueva que empieza con `n` grupos de aldeanos por jugador, para lo que no depende de cuántos haya.
+func start_with_groups(s: GameSession, n: int) -> void:
+	s._load_data()
+	s.data.config["initial_villagers"] = n
+
+
 ## Lo que va pasando en `s`, para que lo devuelva `tick`: las órdenes de las tropas se hacen al darlas, antes de acabar el turno.
 func listen(s: GameSession) -> void:
 	s.rival_ai_enabled = false

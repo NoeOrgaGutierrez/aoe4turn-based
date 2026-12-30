@@ -27,7 +27,7 @@ func test_building_and_config() -> void:
 	var d := _data()
 	assert_eq(d.building_size("town_center"), Vector2i(3, 3))
 	assert_eq(d.map_size(), Vector2i(128, 128))
-	assert_eq(d.initial_villagers(), 2, "grupos de cuatro")
+	assert_eq(d.initial_villagers(), 4, "grupos de cuatro")
 	for t in GameData.RESOURCE_TYPES:
 		assert_eq(d.initial_stocks()[t], 350 if t == "food" else 200, t)
 
@@ -76,7 +76,7 @@ func test_house_data() -> void:
 	assert_true(d.is_buildable("town_center"))
 	assert_true(not d.is_buildable("monument"))
 	assert_eq(d.population_cap(), 100)
-	assert_eq(d.initial_villagers(), 2, "grupos de cuatro")
+	assert_eq(d.initial_villagers(), 4, "grupos de cuatro")
 
 
 func test_accepts_data() -> void:

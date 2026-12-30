@@ -802,12 +802,13 @@ func _workers(ids: Array[int]) -> Array[int]:
 
 
 ## Comprueba si se puede encargar `unit_kind` en el edificio, sin cambiar el estado.
-## Población actual y máxima: {current, max}.
+## Población actual y máxima: {current, max, soon}. `soon`: lo que darán las casas que se acaban al cerrar este turno.
 func population(who: String = "") -> Dictionary:
 	who = _who(who)
 	if state == null or data == null:
-		return {"current": 0, "max": 0}
-	return {"current": Population.current(state, who), "max": Population.maximum(state, data, who)}
+		return {"current": 0, "max": 0, "soon": 0}
+	var most: int = Population.maximum(state, data, who)
+	return {"current": Population.current(state, who), "max": most, "soon": Population.maximum(state, data, who, true) - most}
 
 
 func can_queue(building_id: int, unit_kind: String, who: String = "") -> Dictionary:

@@ -4,6 +4,7 @@ extends "res://tests/base_test.gd"
 
 func _game(level: String = "normal", people: int = 6) -> GameSession:
 	var s := GameSession.new()
+	start_with_groups(s, 2) # los demás los pone `people`
 	s.new_game(7)
 	s.rival_ai_enabled = false
 	s.state.ai["rival"] = level
