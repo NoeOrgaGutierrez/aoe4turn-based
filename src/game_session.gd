@@ -135,6 +135,7 @@ func _reset_phases() -> void:
 	_phases = []
 	_troop_events = []
 	lost_orders = []
+	merged = []
 
 
 ## Carga una partida guardada (#225): sustituye el estado y sigue desde ahí, idéntica. Con la partida ya acabada queda
@@ -435,6 +436,8 @@ func set_army(unit_ids: Array[int], on: int, who: String = "") -> bool:
 		for b: Building in state.buildings.values():
 			if b.owner == who and before.has(int(b.rally.get("army", 0))) and int(b.rally.get("army", 0)) != 0:
 				b.rally["army"] = army
+		if _acts_now(who):
+			Squads.merge(state, data, who, army)
 	state_changed.emit()
 	return true
 
@@ -1550,13 +1553,17 @@ var _troop_events: Array[Dictionary] = []
 var _ai_playing: bool = false
 ## Órdenes de turnos anteriores que ya no se podían hacer y se han quitado al empezar este (`StaleOrders.review`).
 var lost_orders: Array[Dictionary] = []
+## Escuadras de un ejército que se han juntado al empezar este turno (`Squads.merge`).
+var merged: Array[Dictionary] = []
 
 
-## Al empezar a mover `team`: quita las órdenes que ya no se pueden hacer.
+## Al empezar a mover `team`: junta las escuadras a medias de sus ejércitos y quita las órdenes que ya no se pueden hacer.
 func _review_orders(team: Array) -> void:
 	lost_orders = []
+	merged = []
 	for who: String in team:
-		if not state.eliminated.has(who):
+		if not state.eliminated.has(who) and not state.ai.has(who):
+			merged.append_array(Squads.merge(state, data, who))
 			lost_orders.append_array(StaleOrders.review(state, data, who))
 
 
@@ -1661,6 +1668,7 @@ func _next_phase() -> void:
 			set_block_signals(true)
 			is_resolving = false
 			_ai_playing = true
+			Squads.merge(state, data, who)
 			RivalAI.play(self, who)
 			_ai_playing = false
 			is_resolving = true

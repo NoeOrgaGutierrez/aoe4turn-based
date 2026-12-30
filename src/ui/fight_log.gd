@@ -24,11 +24,18 @@ static func lines(events: Array[Dictionary], state: GameState, data: GameData, m
 			var end: String = "{life} %d" % left[key]
 			if int(left[key]) == 0:
 				end = "{death}" if key.begins_with("u") else "queda en ruinas"
-			var text: String = "%s%s {attack} %s: −%d  %s" % [("responden " if names[by][2] else "responde ") if ev.has("counter") else "", names[by][0], names[key][0],
+			var text: String = "%s%s {attack} %s: −%d  %s" % [_verb(ev, names[by][2]), names[by][0], names[key][0],
 				int(ev["damage"]), end]
 			out.append({"text": text.left(1).to_upper() + text.substr(1),
 				"color": MINE if names[by][1] == me else (THEIRS if names[key][1] == me else OTHERS)})
 	return out
+
+
+## Cómo empieza la línea si no es un ataque: responde al golpe o apoya a otra de su ejército.
+static func _verb(ev: Dictionary, many: bool) -> String:
+	if ev.has("support"):
+		return "apoyan " if many else "apoya "
+	return ("responden " if many else "responde ") if ev.has("counter") else ""
 
 
 static func _target(ev: Dictionary) -> String:

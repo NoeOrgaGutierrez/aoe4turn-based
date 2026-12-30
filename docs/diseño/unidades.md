@@ -129,7 +129,16 @@ Es solo dibujo: no cambia ninguna regla ni la casilla de nadie.
 - **«Defenderse»** vale para el ejército entero aunque se elija a una sola. Con un enemigo a la vista a 8 casillas o menos, además
   **cierra filas** mirándolo, con 3 pasos por tropa como mucho, y eso no les quita la defensa. Solo si ninguna ha hecho nada este turno, ninguna
   está pegada a un enemigo y todas llegan a su puesto; si no, se defienden donde están. Que los arqueros disparen no quita la defensa a las de delante.
+- **Se apoyan**: si atacan a una, las que se defienden y llegan al atacante le pegan también (`turnos_por_orden.md`, «Apoyo del ejército»).
 - La máquina marcha y cierra filas igual (`ia.md`). El caza no entra en las filas. Tests en `tests/test_army_march.gd`.
+- **Las escuadras a medias se juntan** (Noe, 30 dic 2026: «si quedan 2 y 2 soldados, que se fueran fusionando, también 1-3»;
+  `Squads.merge`, tests en `tests/test_escuadras_juntas.gd`): dentro de un ejército, dos escuadras de la misma tropa que caben en una
+  y están a 3 pasos o menos (`merge_steps`) pasan a ser una sola.
+  - Cuándo: al empezar el turno de su dueño, y al formar el ejército si aún no han hecho nada este turno. Así nadie anda ni pega dos veces.
+  - Se queda la que tiene más soldados, en su casilla. La otra desaparece y deja libres su casilla y su población; no cuenta como baja.
+  - Los soldados se suman siempre: 2 y 2 son 4. La vida se suma; si con ella faltara un soldado, se completa la justa para que siga
+    en pie, que es menos de la vida de uno.
+  - Si no caben (3 y 2) no pasa nada. Quien iba a por la que desaparece va a por la que queda. Sale en las novedades del turno.
 - Para sumar tropas se seleccionan junto al ejército y se vuelve a formar; «Deshacer ejército» las suelta. Aldeanos y
   exploradores no entran.
 - **Tropas nuevas a un ejército**: con un edificio seleccionado, clic derecho sobre un ejército (`GameSession.set_rally_army`). Las

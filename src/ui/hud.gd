@@ -417,7 +417,8 @@ func show_news(done: bool) -> void:
 	var risk: Array[Dictionary] = []
 	if not session.watching:
 		risk = TurnNews.risk_rows(HandWork.in_danger(session.state, session.data, session.me))
-	turn_news.show_rows(TurnNews.lost_rows(session.lost_orders, session.me) + risk + _news)
+	turn_news.show_rows(TurnNews.lost_rows(session.lost_orders, session.me) + risk \
+		+ TurnNews.merged_rows(session.merged, session.me) + _news)
 	minimap.set_alerts(TurnNews.danger_cells(_news))
 
 

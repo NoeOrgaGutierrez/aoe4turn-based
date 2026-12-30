@@ -58,6 +58,8 @@ var defending: bool = false
 var closed: bool = false
 ## Ya ha desviado su golpe de este turno (`deflect`, samurái).
 var parried: bool = false
+## Ya ha apoyado a otra de su ejército en este turno del rival (`ArmySupport`).
+var helped: bool = false
 ## Comerciante (`Trade`): mercado del que sale (-1 = ninguno) y aliado al que lleva lo que carga ("" = la carga es de su dueño).
 var market: int = -1
 ## Destino propio de un comerciante (`Trade.route_for`); -1 = el de su mercado.
@@ -158,6 +160,8 @@ func to_dict() -> Dictionary:
 		out["closed"] = true
 	if parried:
 		out["parried"] = true
+	if helped:
+		out["helped"] = true
 	return out
 
 
@@ -202,6 +206,7 @@ static func from_dict(d: Dictionary) -> Unit:
 	u.defending = bool(d.get("defending", false))
 	u.closed = bool(d.get("closed", false))
 	u.parried = bool(d.get("parried", false))
+	u.helped = bool(d.get("helped", false))
 	return u
 
 

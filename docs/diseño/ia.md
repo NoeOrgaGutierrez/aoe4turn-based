@@ -152,6 +152,8 @@ fuerzas** (`ratio`: 100 = igualados): vida y daño de cada lado, con las ventaja
 - **Marchar**: juntos y en formación, como un ejército del jugador (`unidades.md`, «Ejércitos»; en fácil, cada tropa por su lado); los refuerzos
   entran en ella al alcanzarla, y si en el turno no hacen nada y tienen un enemigo cerca, cierran filas. Mientras no lo estén `together_pct` (65 %), la vanguardia espera. Van con la orden de mover: a quien se
   encuentren lo atacan al turno siguiente, y si una muralla que han visto les cierra el paso, la derriban. Los refuerzos salen de `wave_size` en `wave_size`.
+- **Ejército en casa**: las de casa que están juntas (a 5 casillas) también forman ejército, para apoyarse (`turnos_por_orden.md`).
+- **Escuadras a medias**: las de un ejército se juntan al empezar su turno, igual que las del jugador (`unidades.md`, «Ejércitos»).
 - **Objetivo**: solo edificios que ha visto. Primero el centro urbano (decide la partida), luego los militares y torres, y al final
   casas, granjas y depósitos; cuentan la distancia y las torres de alrededor. Sin nada conocido, va a donde vio aldeanos por última vez, a la
   zona de inicio del contrario más cercano (por simetría) o a lo que quede sin explorar junto a ella.
