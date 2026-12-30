@@ -18,7 +18,7 @@ static func review(state: GameState, data: GameData, who: String) -> Array[Dicti
 			continue
 		var works: bool = data.can_work(u.kind)
 		u.queue = u.queue.filter(func(o: Order) -> bool: return not _gone(state, data, u, o))
-		if u.is_idle() or Flee.running(u):
+		if u.is_idle():
 			continue
 		var attack: bool = u.order.type == Order.TYPE_ATTACK
 		var lost: bool = _gone(state, data, u, u.order)

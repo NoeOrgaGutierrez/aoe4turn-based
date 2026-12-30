@@ -74,7 +74,7 @@ urbanos, Mercado, ruinas, aliados), `rival_ai_guerra.gd` (tropas), `rival_ai_def
 fácil con su parámetro a 0 (`plan_ahead` en economía, `focus` en guerra).
 
 1. **Aldeanos**: usa el reparto automático (`WorkSplit`, `economia.md`): dice cuántos grupos quiere en cada recurso y van solos al mejor sitio,
-   huyen y vuelven. Los umbrales de `data/ai.json` que hablan de aldeanos y de población cuentan personas (un grupo, 4). Quiere `villager_target` más `villager_per_age` por edad. Los números salen de lo que piensa gastar en los `plan_turns` (12)
+   huyen y vuelven (los del jugador no huyen solos: `economia.md`). Los umbrales de `data/ai.json` que hablan de aldeanos y de población cuentan personas (un grupo, 4). Quiere `villager_target` más `villager_per_age` por edad. Los números salen de lo que piensa gastar en los `plan_turns` (12)
    turnos siguientes (tropas, edad, mejoras y edificios que quiere), mezclado al `plan_pct` (60 %) con el reparto fijo por edad
    (`share`, `share_by_age`). Cambia de recurso a uno por turno como mucho, para no perder viajes. El oro y la piedra esperan a
    `gold_after_villagers` (12) aldeanos y a tener una mina a `gather_max_distance` (14) de un depósito, y paran con `hoard_limit` (400) guardado, o lo que pida la edad siguiente.
@@ -148,7 +148,8 @@ fuerzas** (`ratio`: 100 = igualados): vida y daño de cada lado, con las ventaja
   `wave_patience` (25) turnos sin salir se conforma con menos.
   Nunca espera a más del `wave_goal_pct` (75 %) del ejército que quiere tener, y si le saca mucha ventaja a lo que recuerda del enemigo
   (`finish_pct`, el triple) sale con lo que tenga, desde dos `wave_size`: así remata en vez de dejar que se rehaga. En fácil, no.
-- **Marchar**: juntos. Mientras no lo estén `together_pct` (65 %), la vanguardia espera. Van con la orden de mover: a quien se
+- **Marchar**: juntos y en formación, como un ejército del jugador (`unidades.md`, «Ejércitos»; en fácil, cada tropa por su lado); los refuerzos
+  entran en ella al alcanzarla, y si en el turno no hacen nada y tienen un enemigo cerca, cierran filas. Mientras no lo estén `together_pct` (65 %), la vanguardia espera. Van con la orden de mover: a quien se
   encuentren lo atacan al turno siguiente, y si una muralla que han visto les cierra el paso, la derriban. Los refuerzos salen de `wave_size` en `wave_size`.
 - **Objetivo**: solo edificios que ha visto. Primero el centro urbano (decide la partida), luego los militares y torres, y al final
   casas, granjas y depósitos; cuentan la distancia y las torres de alrededor. Sin nada conocido, va a donde vio aldeanos por última vez, a la

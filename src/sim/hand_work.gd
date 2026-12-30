@@ -1,8 +1,8 @@
 class_name HandWork
 extends RefCounted
 ## Grupos de aldeanos que manda el jugador (la máquina usa `WorkSplit`). Cada uno sigue con lo que se le ordena hasta que se le ordena
-## otra cosa; si lo deja un rato (una obra, huir de un enemigo o ponerse a salvo), lo suyo espera en su cola (`Unit.queue`) y vuelve
-## solo. Determinista y solo con lo que ve su dueño.
+## otra cosa, también con un enemigo al lado: apartarlo es cosa del jugador. Si lo deja un rato (una obra o ponerse a salvo), lo suyo
+## espera en su cola (`Unit.queue`) y vuelve solo. Determinista y solo con lo que ve su dueño.
 
 const WORK := [Order.TYPE_GATHER, Order.TYPE_FARM]
 
@@ -42,7 +42,7 @@ static func work_order(u: Unit) -> Order:
 
 ## Interrumpe lo que hace `u` para retomarlo después: pasa a ser lo primero de su cola. Con el reparto automático no hace falta.
 static func pause(state: GameState, u: Unit) -> void:
-	if by_hand(state, u.owner) and not u.is_idle() and not Flee.running(u) and not Refuge._going(u):
+	if by_hand(state, u.owner) and not u.is_idle() and not Refuge._going(u):
 		u.queue.push_front(u.order)
 
 
@@ -62,21 +62,26 @@ static func resume(state: GameState, data: GameData, who: String) -> void:
 			TurnResolver._start_next(state, u)
 
 
-## Al acabar el turno: se ponen a salvo si se ha dado el aviso, huyen los que trabajan junto a un enemigo y siguen los demás.
-static func end_turn(state: GameState, data: GameData, who: String, hits: Dictionary) -> void:
+## Grupos de `who` con un enemigo cerca que no van a ponerse a salvo: nadie los aparta por él.
+static func in_danger(state: GameState, data: GameData, who: String) -> Array[Unit]:
+	var foes: Array[Dictionary] = Flee.foes(state, data, who)
+	return WorkSplit.villagers(state, who).filter(func(u: Unit) -> bool: return Flee.margin(foes, u.pos) <= 0 and not Refuge._going(u))
+
+
+## Al acabar el turno: se ponen a salvo si se ha dado el aviso y, si no, siguen con lo suyo.
+static func end_turn(state: GameState, data: GameData, who: String) -> void:
 	var changed: Array[int] = []
 	if state.sheltering.has(who):
 		Refuge.assign(state, data, who, changed)
 		if state.sheltering.has(who):
 			return
-	Flee.assign(state, data, who, changed, hits)
 	resume(state, data, who)
 
 
-## Cuántos grupos hay y qué hacen: {total, food, wood, gold, stone, build, idle, fleeing, waiting, inside, on_the_way}.
+## Cuántos grupos hay y qué hacen: {total, food, wood, gold, stone, build, idle, waiting, inside, on_the_way}.
 static func count(state: GameState, who: String) -> Dictionary:
 	var inside: int = Refuge.count_inside(state, who)
-	var out: Dictionary = {"total": inside, "food": 0, "wood": 0, "gold": 0, "stone": 0, "build": 0, "idle": 0, "fleeing": 0,
+	var out: Dictionary = {"total": inside, "food": 0, "wood": 0, "gold": 0, "stone": 0, "build": 0, "idle": 0,
 		"waiting": 0, "inside": inside, "on_the_way": Refuge.on_the_way(state, who)}
 	for u in WorkSplit.villagers(state, who):
 		out["total"] += 1
@@ -87,8 +92,6 @@ static func count(state: GameState, who: String) -> Dictionary:
 			out["idle" if u.queue.is_empty() else "waiting"] += 1
 		elif u.order.type == Order.TYPE_BUILD:
 			out["build"] += 1
-		elif Flee.running(u):
-			out["fleeing"] += 1
 	return out
 
 
