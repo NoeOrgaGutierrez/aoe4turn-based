@@ -66040,21 +66040,6 @@
     "loop": false,
     "sheet": "res://assets/art/ui/clubman.png"
   },
-  "ui/cover": {
-    "anchor": [
-      12,
-      12
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      24,
-      24
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/ui/cover.png"
-  },
   "ui/crossbowman": {
     "anchor": [
       12,
@@ -66160,21 +66145,6 @@
     "loop": false,
     "sheet": "res://assets/art/ui/farm.png"
   },
-  "ui/flank": {
-    "anchor": [
-      12,
-      12
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      24,
-      24
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/ui/flank.png"
-  },
   "ui/food": {
     "anchor": [
       12,
@@ -66189,21 +66159,6 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/food.png"
-  },
-  "ui/ford": {
-    "anchor": [
-      12,
-      12
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      24,
-      24
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/ui/ford.png"
   },
   "ui/gate": {
     "anchor": [

@@ -123,8 +123,6 @@ var _shown_title: String = ""
 var _fight_lines: Array[Dictionary] = [] # todas las de la escena; se cuentan según salen los golpes
 ## Lo que harán este turno las órdenes dadas (`TurnResolver.preview_side`): dónde acaba cada tropa y el daño a los atacados.
 var _planned: Dictionary = {}
-## Unidades a la vista rodeadas, o que lo estarán con las órdenes dadas (`Battleground.surrounded`).
-var _flanked: Dictionary = {}
 ## Siluetas de esas órdenes: id -> el recorrido y el golpe de la unidad, que se repiten hasta terminar el turno.
 var _loops: Dictionary = {}
 ## Sonidos sincronizados con la animación actual.
@@ -865,10 +863,6 @@ func refresh() -> void:
 		_sync_shown_resources()
 	_update_borders()
 	_planned = {} if session.watching else TurnResolver.preview_side(session.state, session.data, session.me)
-	_flanked = _planned.get("flanked", {}).duplicate()
-	for u: Unit in session.state.units.values():
-		if unit_shown(u) and Battleground.surrounded(session.state, session.data, u):
-			_flanked[u.id] = true
 	for id: int in _planned.get("ends", {}): # mira hacia donde va
 		_facing[id] = SpriteAnimator.direction_index(_planned["ends"][id] - (session.state.units[id] as Unit).pos)
 	_loops.clear()
@@ -2069,11 +2063,6 @@ class _EntityDrawer extends Node2D:
 		for g: Dictionary in view.health_groups(plan.get("units", {})):
 			if int(g["hp"]) > 0 and (int(g["hp"]) < int(g["max"]) or int(g["hit"]) > 0):
 				_draw_hp_bar(g["at"], IsoMapView.CELL_BAR.x, g["hp"], g["max"], g["hit"], IsoMapView.CELL_BAR.y)
-		for id: int in ({} if view._animating else view._flanked): # rodeados, o lo estarán con lo ordenado
-			var u: Unit = s.units.get(id)
-			if u != null and view.unit_shown(u):
-				var at: Vector2 = view.unit_world_pos(u) + Vector2(-IsoMapView.CELL_BAR.x / 2.0 - 21.0, -53.0 if u.squad > 1 else -49.0)
-				draw_texture_rect(IconText.texture("flank"), Rect2(at, Vector2(20, 20)), false)
 		for b: Building in _known:
 			if b.is_ruined() or not view.art.has_entry("building/" + b.kind):
 				continue

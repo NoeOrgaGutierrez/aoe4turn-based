@@ -12,7 +12,7 @@ const CLAVES := ["ui/food", "ui/wood", "ui/gold", "ui/stone", "ui/population", "
 	"ui/army_form", "ui/army_split", "ui/repeat", "ui/relocate", "ui/shelter",
 	"ui/market", "ui/trading_post", "ui/trader", "ui/trade", "ui/send", "ui/repair", "ui/advance_age",
 	"ui/attack", "ui/armor", "ui/range", "ui/life", "ui/speed", "ui/turn", "ui/alert", "ui/death", "ui/age", "ui/techs", "ui/surrender",
-	"ui/skip", "ui/villager_stop", "ui/flank", "ui/ford", "ui/cover"]
+	"ui/skip", "ui/villager_stop"]
 
 const ROJO := [Color8(96, 14, 34), Color8(170, 28, 48), Color8(222, 58, 68), Color8(250, 134, 124)]
 const VERDE := [Color8(26, 58, 30), Color8(62, 112, 40), Color8(118, 170, 62)]
@@ -150,15 +150,6 @@ func fotograma(clave: String, _d: int, _i: int) -> Lienzo:
 		"ui/skip":
 			l.escala = 0.9
 			_saltar(l)
-		"ui/flank":
-			l.escala = 0.8
-			_rodeado(l)
-		"ui/ford":
-			l.escala = 0.82
-			_vado(l)
-		"ui/cover":
-			l.escala = 0.8
-			_cobertura(l)
 		"ui/villager_stop":
 			l.escala = 0.8
 			_aldeano(l, Vector3(-1.6, 0, 0), 1.25)
@@ -510,39 +501,3 @@ func _saltar(l: Lienzo) -> void:
 	for x: float in [-10.0, -1.6]:
 		l.cara([Vector3(x, 0, 8.6), Vector3(x + 8.6, 0, 0), Vector3(x, 0, -8.6)], _m["azul"], "punta%d" % int(x))
 	l.caja(Vector3(9.2, 0, 0), Basis(Vector3(1.7, 0, 0), Vector3(0, 1.0, 0), Vector3(0, 0, 8.4)), _m["azul"], "tope")
-
-
-## Rodeado: un punto rojo cerrado entre dos arcos dorados.
-func _rodeado(l: Lienzo) -> void:
-	_esfera(l, Vector3.ZERO, 6.6, "rojo", "blanco")
-	for lado: float in [-1.0, 1.0]:
-		var antes := Vector3.ZERO
-		for i in 7:
-			var a: float = lerpf(-1.05, 1.05, i / 6.0)
-			var p := Vector3(cos(a) * 11.0 * lado, 0, sin(a) * 11.0)
-			if i > 0:
-				l.capsula(antes, p, 1.7, 1.7, _m["oro"], "arco%d" % int(lado))
-			antes = p
-
-
-## Vado: tres olas y las piedras por las que se cruza.
-func _vado(l: Lienzo) -> void:
-	for i in 3:
-		var antes := Vector3.ZERO
-		for k in 9:
-			var p := Vector3(-10.4 + k * 2.6, 0, 7.4 - i * 7.0 + sin(k * PI / 2.0) * 1.7)
-			if k > 0:
-				l.capsula(antes, p, 1.5, 1.5, _m["azul"], "ola%d" % i)
-			antes = p
-	l.elipsoide(Vector3(-4.6, 4.0, 3.6), Basis(Vector3(3.8, 0, 0), Vector3(0, 2.0, 0), Vector3(0, 0, 2.5)), _m["roca"], "piedra1")
-	l.elipsoide(Vector3(4.8, 4.0, -3.6), Basis(Vector3(4.2, 0, 0), Vector3(0, 2.0, 0), Vector3(0, 0, 2.7)), _m["roca"], "piedra2")
-
-
-## Cobertura: un árbol con un escudo delante.
-func _cobertura(l: Lienzo) -> void:
-	l.capsula(Vector3(-2.6, 0, -10.6), Vector3(-2.6, 0, -1.0), 1.9, 1.6, _m["madera"], "tronco")
-	_esfera(l, Vector3(-6.6, 0, 1.6), 5.0, "verde", "copa")
-	_esfera(l, Vector3(2.0, 0, 2.4), 5.4, "verde", "copa")
-	_esfera(l, Vector3(-2.4, 1.0, 6.4), 5.4, "verde", "copa")
-	l.elipsoide(Vector3(5.6, 5.0, -5.0), Basis(Vector3(5.4, 0, 0), Vector3(0, 1.4, 0), Vector3(0, 0, 6.6)), _m["oro"], "borde")
-	l.elipsoide(Vector3(5.6, 6.4, -5.0), Basis(Vector3(3.9, 0, 0), Vector3(0, 1.4, 0), Vector3(0, 0, 5.1)), _m["azul"], "escudo")

@@ -134,28 +134,6 @@ tirar un centro urbano; para eso están los cañones.
   esperan detrás. Los tiradores disparan por encima.
 - La previsión y el registro del combate cuentan figuras: «Pierdes: 2» son dos de los tuyos, no dos escuadras.
 
-## Rodear y terreno
-
-Dónde está quien recibe el golpe cambia el daño (`Battleground`; fase 3 de la auditoría, Noe, 30 dic 2026). Los porcentajes se suman y valen igual
-para los golpes, las respuestas, lo que salpica y las flechas de torres y centros urbanos.
-
-| Situación | Cambio | Dato |
-|---|---|---|
-| **Rodeado**: dos soldados enemigos del mismo equipo pegados a él en lados opuestos | +25 % a todo lo que recibe | `flank.pct` de `game_config.json` |
-| **En un vado** | +25 % a todo lo que recibe | `hurt_pct` en `biomes.json` |
-| **Entre los árboles** (suelo de hojarasca del bosque) | −25 % a los disparos | `shot_pct` en `biomes.json` |
-
-- Lados opuestos: la casilla de enfrente o una de las dos de su lado. Rodean los soldados de tierra con ataque, estén o no atacándole; ni
-  exploradores, ni aldeanos, ni cazas. A un caza no se le rodea ni le importa el suelo. A un edificio tampoco se le rodea.
-- **Las tropas rodean solas** (`TurnResolver._flank_path`): quien ataca cuerpo a cuerpo, si otra de las suyas ya está pegada al enemigo o va a estarlo, da la
-  vuelta hasta el lado opuesto cuando llega este turno y sin pasar junto a ningún otro soldado enemigo (zona de control).
-  Por eso una línea de escuadras, un muro, el agua o la montaña guardan los lados, y una escuadra suelta cae antes.
-- A igual distancia, se ataca desde fuera del vado.
-- La máquina usa las mismas reglas y prefiere pegar a quien ya está rodeado o en un vado (`RivalAIGuerra.best_target`).
-- En pantalla: un icono junto a la barra de vida marca a quien está rodeado, o lo estará con las órdenes dadas. El cuadro del ratón y el panel
-  dicen los porcentajes. La previsión («−24», «Cae») ya los cuenta; el cuadro solo cuenta con quien ya está al lado.
-- Tests: `tests/test_battleground.gd`.
-
 ## Golpes simultáneos
 
 Reglas iguales para personas y máquina, y para cualquier número de bandos (Noe, 26 dic 2026):

@@ -37,7 +37,7 @@ static func fight(state: GameState, data: GameData, ids: Array[int], target_id: 
 			u.steps_moved_this_turn = moved
 			var ready: bool = int(m["far"]) == 0
 			if ready and moved > 0:
-				u.pos = m["stand"]
+				u.pos = m["spot"]
 			u.attack_unit_id = target_id if ready and t != null else -1
 			u.attack_building_id = building_id if ready and t == null else -1
 			if near.is_empty() or int(m["far"]) + int(m["gap"]) < int(near["far"]) + int(near["gap"]):
@@ -111,7 +111,7 @@ static func _deflected(data: GameData, damage: int, t: Unit, first: bool) -> int
 
 
 ## Las de `ids` que pueden golpear al objetivo: `far` son los pasos que le faltan para tenerlo a alcance, `gap` a cuánto
-## se queda de él y `stand` dónde acaba (para los bonus por cercanía).
+## se queda de él y `spot` dónde acaba (para los bonus por cercanía).
 static func _attackers(c: GameState, data: GameData, ids: Array[int], t: Unit, tb: Building, who: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var field := PackedInt32Array()
@@ -130,8 +130,7 @@ static func _attackers(c: GameState, data: GameData, ids: Array[int], t: Unit, t
 			if steps < 0:
 				continue
 			far = maxi(steps - reach, 1)
-		out.append({"u": u, "far": far, "steps": mini(u.pace(), u.move_per_turn), "gap": mini(straight, reach),
-			"stand": spot + (u.pos - spot).sign() * (reach if t != null else 0)})
+		out.append({"u": u, "far": far, "steps": mini(u.pace(), u.move_per_turn), "gap": mini(straight, reach), "spot": spot})
 	return out
 
 
@@ -147,7 +146,7 @@ static func _answer(c: GameState, data: GameData, t: Unit, tb: Building, near: D
 		return {"unit": v, "damage": UnitTraits.damage(c, data, t, v), "step": 0}
 	if not tb.complete or not data.is_defensive(tb.kind) or gap > int(data.defense(tb.kind)["range"]):
 		return {}
-	return {"unit": v, "damage": Battleground.scale(c, data, v, true, data.defense_damage(tb.kind, v.kind, UnitTraits.armor_of(c, data, v))), "step": 0}
+	return {"unit": v, "damage": data.defense_damage(tb.kind, v.kind, UnitTraits.armor_of(c, data, v)), "step": 0}
 
 
 static func _others(c: GameState, data: GameData, t: Unit, tb: Building, who: String) -> int:

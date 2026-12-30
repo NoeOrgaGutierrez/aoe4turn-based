@@ -282,7 +282,7 @@ static func share_spare(ai: RivalAI) -> void:
 
 
 ## De los enemigos que `u` puede golpear (a un caza solo lo alcanza el que tira de lejos o tiene bonus contra el aire), el que más daño
-## recibe por golpe, contando si está rodeado o en un vado, entre los que no están a más de 3 casillas de más que el más cercano; empate: el más cercano, luego id
+## recibe por golpe entre los que no están a más de 3 casillas de más que el más cercano; empate: el más cercano, luego id
 ## menor. null si ninguno.
 static func best_target(ai: RivalAI, u: Unit, foes: Array[Unit]) -> Unit:
 	var nearest: int = ALONE
@@ -296,7 +296,7 @@ static func best_target(ai: RivalAI, u: Unit, foes: Array[Unit]) -> Unit:
 		var d: int = RivalAI._cheb(u.pos, t.pos)
 		if d > nearest + 3 or not ai._data.can_target(u, t):
 			continue
-		var dmg: int = ai._data.damage_vs(u.kind, u.attack, t.kind, t.armor) * Battleground.pct(ai._state, ai._data, t, ai._data.unit_range(u) > 1)
+		var dmg: int = ai._data.damage_vs(u.kind, u.attack, t.kind, t.armor)
 		if best == null or dmg > best_dmg or (dmg == best_dmg and (d < best_d or (d == best_d and t.id < best.id))):
 			best = t
 			best_dmg = dmg
