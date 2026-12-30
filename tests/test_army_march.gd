@@ -205,3 +205,75 @@ func test_se_guarda_a_media_marcha_y_sigue_igual() -> void:
 		a.end_turn()
 		b.end_turn()
 	assert_eq(OrderLog.checksum(a.state), OrderLog.checksum(b.state))
+
+
+# --- Orientar el ejército ---
+
+func _faces(s: GameSession, men: Array[Unit], look: Vector2i) -> void:
+	var front: int = 1 << 20
+	var back: int = -(1 << 20)
+	for u in men:
+		var along: int = u.pos.x * look.x + u.pos.y * look.y
+		if ArmyMarch.is_back(s.data, u):
+			back = maxi(back, along)
+		else:
+			front = mini(front, along)
+		assert_eq(u.order.look, look, "se queda mirando hacia allí")
+	assert_true(front > back, "delante, los de cuerpo a cuerpo: %s" % [men.map(func(u: Unit) -> Vector2i: return u.pos)])
+
+
+func test_miran_hacia_donde_se_apunta() -> void:
+	for look: Vector2i in [Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
+		var s := _session()
+		var men := _army(s, MIXED, LINE)
+		s.order_move(_ids(men), Vector2i(24, 20), "", look)
+		for i in 9:
+			s.end_turn()
+		_faces(s, men, look)
+		_alone(s)
+
+
+func test_giran_sin_irse_de_su_sitio() -> void:
+	var s := _session()
+	var men := _army(s, MIXED, LINE)
+	s.order_move(_ids(men), Vector2i(20, 20), "", Vector2i(1, 0))
+	for i in 5:
+		s.end_turn()
+	s.order_move(_ids(men), Vector2i(20, 20), "", Vector2i(-1, 0))
+	for i in 3:
+		s.end_turn()
+	_faces(s, men, Vector2i(-1, 0))
+	assert_true(_spread(men) <= 5)
+
+
+func test_lo_que_dice_el_jugador_manda_sobre_el_enemigo() -> void:
+	var s := _session()
+	_add(s, "spearman", Vector2i(26, 20), "rival")
+	var men := _army(s, MIXED, LINE)
+	s.order_move(_ids(men), Vector2i(20, 20), "", Vector2i(0, -1))
+	for i in 5:
+		s.end_turn()
+	s.defend(_ids(men))
+	_faces(s, men, Vector2i(0, -1))
+
+
+func test_la_direccion_va_en_la_partida_en_red_y_en_la_guardada() -> void:
+	var a := _session()
+	var b := _session()
+	var log := OrderLog.new()
+	var men := _army(a, MIXED, LINE)
+	b.state = GameState.from_dict(a.state.to_dict(), b.data)
+	a.net = true
+	a.ordered.connect(func(f: String, args: Array) -> void: log.add(f, args))
+	a.order_move(_ids(men), Vector2i(24, 20), "", Vector2i(0, 1))
+	a.order_next(_ids(men), Order.TYPE_MOVE, Vector2i(24, 30), -1, "", Vector2i(1, 0))
+	assert_eq(log.entries.size(), 2)
+	assert_eq(OrderLog.from_variant(log.to_text()).apply(b, "player"), 2)
+	for id in _ids(men):
+		assert_eq(b.state.units[id].order.look, Vector2i(0, 1))
+		assert_eq(b.state.units[id].queue[0].look, Vector2i(1, 0))
+		assert_eq(Order.from_dict(b.state.units[id].order.to_dict()).look, Vector2i(0, 1))
+	var old := OrderLog.new() # sin dirección, como antes
+	old.add("order_move", [_ids(men), Vector2i(30, 20)])
+	assert_eq(old.apply(b, "player"), 1)
+	assert_eq(b.state.units[men[0].id].order.look, Vector2i.ZERO)

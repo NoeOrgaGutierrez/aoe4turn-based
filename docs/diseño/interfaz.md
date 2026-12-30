@@ -86,6 +86,8 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
   un enemigo sale en su lugar el resultado del ataque. Con "Mover", el siguiente clic
   izquierdo en el mapa da la orden (un recurso, obra o granja hace su acción: recolectar, ayudar a construir, cultivar).
   Clic derecho o `Esc` cancelan el modo. El clic derecho directo sobre el mapa sigue dando la orden.
+  Con tropas elegidas, la orden de andar se da al **soltar** el botón: si antes se arrastra (24 px o más), una flecha amarilla dice hacia dónde
+  mirarán y los puestos se recolocan. `Esc` o el otro botón lo dejan sin dar la orden.
 - Columna de recursos (parte 3): abajo a la izquierda, una fila por recurso (comida, madera, oro, piedra) con icono,
   reserva, cuántos **grupos** de aldeanos lo recogen (órdenes activas; la granja cuenta como comida; `HandWork.count`, con test)
   y variación neta estimada de la reserva en la siguiente resolución (simulación de una copia del estado, sin alterar

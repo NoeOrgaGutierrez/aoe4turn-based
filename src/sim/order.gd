@@ -37,6 +37,8 @@ var pace: int = 0
 var march: Vector2i = Vector2i(-1, -1)
 ## Hacia dónde miraba el ejército en su última parada (cero = aún no ha parado).
 var face: Vector2i = Vector2i.ZERO
+## Al mover: hacia dónde ha pedido el jugador que miren al llegar, una de las 8 direcciones (cero = no ha dicho nada).
+var look: Vector2i = Vector2i.ZERO
 ## Al atacar a una unidad: a quiénes van, por orden, los golpes que no hacen falta para tumbarla (ids de unidad o de edificio). Los que
 ## el jugador no reparte se reparten solos (`TurnResolver._spread_blows`).
 var spare: Array[int] = []
@@ -69,6 +71,8 @@ func to_dict() -> Dictionary:
 		out["march"] = [march.x, march.y]
 	if face != Vector2i.ZERO:
 		out["face"] = [face.x, face.y]
+	if look != Vector2i.ZERO:
+		out["look"] = [look.x, look.y]
 	if not spare.is_empty():
 		out["spare"] = spare.duplicate()
 	return out
@@ -89,8 +93,10 @@ static func from_dict(d: Dictionary) -> Order:
 	o.pace = int(d.get("pace", 0))
 	var to: Array = d.get("march", [-1, -1])
 	o.march = Vector2i(int(to[0]), int(to[1]))
-	var look: Array = d.get("face", [0, 0])
-	o.face = Vector2i(int(look[0]), int(look[1]))
+	var side: Array = d.get("face", [0, 0])
+	o.face = Vector2i(int(side[0]), int(side[1]))
+	side = d.get("look", [0, 0])
+	o.look = Vector2i(int(side[0]), int(side[1]))
 	for id in d.get("spare", []):
 		o.spare.append(int(id))
 	return o

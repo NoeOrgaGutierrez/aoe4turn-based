@@ -207,10 +207,11 @@ func opponent_of(who: String) -> String:
 
 ## Orden de mover. Cada unidad (por id) recibe la casilla con hueco más cercana (por ruta) al destino:
 ## en el destino cabe una unidad (`Squads`) y el resto del grupo va a las siguientes. Ignorada
-## durante la resolución.
-func order_move(unit_ids: Array[int], target: Vector2i, who: String = "") -> void:
+## durante la resolución. `look`: hacia dónde miran al llegar (una de las 8 direcciones); un ejército se forma hacia ese lado.
+func order_move(unit_ids: Array[int], target: Vector2i, who: String = "", look: Vector2i = Vector2i.ZERO) -> void:
 	who = _who(who)
-	_rec("order_move", [unit_ids, target], who)
+	look = look.sign()
+	_rec("order_move", [unit_ids, target] if look == Vector2i.ZERO else [unit_ids, target, look], who)
 	if state == null or is_resolving or not state.map.in_bounds(target):
 		return
 	var ids: Array[int] = _own_units(unit_ids, who)
@@ -221,7 +222,7 @@ func order_move(unit_ids: Array[int], target: Vector2i, who: String = "") -> voi
 	# El campo de distancias desde el destino es el mismo para todas: se calcula una vez.
 	var walk: PackedByteArray = known.walkable_grid()
 	var field: PackedInt32Array = Pathfinder.distance_field(known, target, who)
-	var spots: Dictionary = _army_places(ids, target, known, taken) # las de un ejército, a su puesto en la formación
+	var spots: Dictionary = _army_places(ids, target, known, taken, look) # las de un ejército, a su puesto en la formación
 	for id: int in spots:
 		taken[spots[id]] = int(taken.get(spots[id], 0)) + 1
 	for id in ids:
@@ -243,6 +244,7 @@ func order_move(unit_ids: Array[int], target: Vector2i, who: String = "") -> voi
 		order.type = Order.TYPE_MOVE
 		order.target_pos = cell
 		order.pace = _army_pace(unit, ids)
+		order.look = look
 		if spots.has(id):
 			order.march = target
 		unit.queue.clear()
@@ -280,9 +282,12 @@ func cancel_orders(unit_ids: Array[int], who: String = "") -> bool:
 ## (a `target`), `TYPE_ATTACK` (a la unidad o edificio `target_id`), `TYPE_EXPLORE` o, para los aldeanos, `TYPE_GATHER` (recurso
 ## `target_id`), `TYPE_FARM` y `TYPE_BUILD` (granja y obra `target_id`). Valen las mismas comprobaciones que al darla sin encolar.
 ## Detrás de recoger o cultivar, que no acaban, no se encola: una obra se hace antes y luego se vuelve.
-func order_next(unit_ids: Array[int], kind: String, target: Vector2i, target_id: int = -1, who: String = "") -> Dictionary:
+## `look`: hacia dónde miran al llegar, como en `order_move`.
+func order_next(unit_ids: Array[int], kind: String, target: Vector2i, target_id: int = -1, who: String = "",
+		look: Vector2i = Vector2i.ZERO) -> Dictionary:
 	who = _who(who)
-	_rec("order_next", [unit_ids, kind, target, target_id], who)
+	look = look.sign()
+	_rec("order_next", [unit_ids, kind, target, target_id] if look == Vector2i.ZERO else [unit_ids, kind, target, target_id, look], who)
 	if state == null or data == null or is_resolving:
 		return {"ok": false, "reason": "not_found"}
 	var ids: Array[int] = []
@@ -310,7 +315,7 @@ func order_next(unit_ids: Array[int], kind: String, target: Vector2i, target_id:
 	_log_muted += 1
 	match kind:
 		Order.TYPE_MOVE:
-			order_move(ids, target, who)
+			order_move(ids, target, who, look)
 		Order.TYPE_EXPLORE:
 			order_explore(ids, who)
 		Order.TYPE_ATTACK:
@@ -444,7 +449,7 @@ func set_army(unit_ids: Array[int], on: int, who: String = "") -> bool:
 
 ## Puesto de cada tropa de `ids` que va con su ejército a `target` (`ArmyMarch`): id -> casilla. Si van varios ejércitos, cada uno se forma
 ## contando con el anterior.
-func _army_places(ids: Array[int], target: Vector2i, known: GameMap, taken: Dictionary) -> Dictionary:
+func _army_places(ids: Array[int], target: Vector2i, known: GameMap, taken: Dictionary, look: Vector2i = Vector2i.ZERO) -> Dictionary:
 	var out: Dictionary = {}
 	var armies: Dictionary = {}
 	for id in ids:
@@ -455,7 +460,7 @@ func _army_places(ids: Array[int], target: Vector2i, known: GameMap, taken: Dict
 	for men: Array[Unit] in armies.values():
 		if men.size() < 2:
 			continue
-		var spots: Dictionary = ArmyMarch.final_places(state, data, known, men, target, full)
+		var spots: Dictionary = ArmyMarch.final_places(state, data, known, men, target, full, look)
 		for id: int in spots:
 			full[spots[id]] = 1
 		out.merge(spots)
@@ -1299,7 +1304,7 @@ func preview_path(unit_id: int, target: Vector2i, ids: Array[int] = []) -> Dicti
 
 ## Ruta de `ids` hasta `target`: la de la unidad que más tarda (`unit_id`), que dice cuándo están todas. `places`: el puesto de cada una
 ## que va con su ejército, id -> casilla.
-func preview_group(ids: Array[int], target: Vector2i) -> Dictionary:
+func preview_group(ids: Array[int], target: Vector2i, look: Vector2i = Vector2i.ZERO) -> Dictionary:
 	var last: int = -1
 	var most: float = -1.0
 	if state != null and state.map.in_bounds(target):
@@ -1317,7 +1322,7 @@ func preview_group(ids: Array[int], target: Vector2i) -> Dictionary:
 	out["places"] = {}
 	if last >= 0:
 		var who: String = (state.units[last] as Unit).owner
-		out["places"] = _army_places(ids, target, _known_map(who), _visible_counts(who, ids))
+		out["places"] = _army_places(ids, target, _known_map(who), _visible_counts(who, ids), look)
 	return out
 
 

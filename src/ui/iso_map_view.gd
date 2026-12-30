@@ -126,6 +126,8 @@ var markers := WorldMarkers.new()
 var hover_cell := Vector2i(-1, -1)
 ## Enemigos que apoyarían al que se señala si se le ataca (`CombatForecast.fight`): se marcan en rojo.
 var helpers: Array[int] = []
+## Al mantener el botón para orientar a las tropas: destino (`cell`) y hacia dónde mirarán (`look`). Vacío si no se está apuntando.
+var aim: Dictionary = {}
 ## Hasta dónde llega lo seleccionado y qué casillas están a tiro del enemigo (`CombatForecast.reach`); {} = no se dibuja.
 var reach: Dictionary = {}
 # unit_id -> fila de dirección del último movimiento u objetivo.
@@ -401,6 +403,8 @@ func unit_facing(u: Unit, sim: TurnAnimator = null, figure: int = 0) -> int:
 			d = playing.strike_facing_of(u.id, figure)
 		elif sim == null and not playing.anim_of(u.id).begins_with("walk") and playing.look_of(u.id) != Vector2i.ZERO:
 			d = playing.look_of(u.id) # planta cara a quien le ataca
+		elif sim == null and not playing.anim_of(u.id).begins_with("walk") and _asked_look(u) != Vector2i.ZERO:
+			d = _asked_look(u)
 		if sim != null and d == Vector2i.ZERO: # espera el momento de pegar mirando a su objetivo
 			d = sim.strike_facing_of(u.id, figure)
 		if sim != null:
@@ -415,7 +419,14 @@ func unit_facing(u: Unit, sim: TurnAnimator = null, figure: int = 0) -> int:
 		var v: Vector2i = (target as Vector2i) - u.pos
 		if v != Vector2i.ZERO:
 			_facing[u.id] = SpriteAnimator.direction_index(v)
+	elif _asked_look(u) != Vector2i.ZERO:
+		_facing[u.id] = SpriteAnimator.direction_index(_asked_look(u))
 	return int(_facing.get(u.id, 0))
+
+
+## Hacia dónde le ha pedido el jugador que mire, si ya ha llegado (`Order.look`).
+func _asked_look(u: Unit) -> Vector2i:
+	return u.order.look if u.order != null and u.is_idle() else Vector2i.ZERO
 
 
 func _work_target(u: Unit) -> Variant:
@@ -1784,9 +1795,12 @@ class _EntityDrawer extends Node2D:
 				draw_line(tip - dir * 9.0, tip, Color(0.82, 0.84, 0.86), 2.0)
 
 	func _draw_preview(s: GameState) -> void:
+		if s.units.has(view.preview_unit_id):
+			_draw_places(s)
+		if not view.aim.is_empty():
+			_draw_aim(view.aim["cell"], view.aim["look"])
 		if view.preview_cells.is_empty() or not s.units.has(view.preview_unit_id):
 			return
-		_draw_places(s)
 		var unit: Unit = s.units[view.preview_unit_id]
 		var pts := PackedVector2Array([view.cell_to_world(unit.pos)])
 		for c in view.preview_cells:
@@ -1812,6 +1826,19 @@ class _EntityDrawer extends Node2D:
 		var label: String = "Llega este turno" if view.preview_turns <= 1 else "Llega en %d turnos" % view.preview_turns
 		draw_string_outline(font, end + Vector2(-80, 32), label, HORIZONTAL_ALIGNMENT_CENTER, 160, 15, 6, Color(0.05, 0.05, 0.07, 0.9))
 		draw_string(font, end + Vector2(-80, 32), label, HORIZONTAL_ALIGNMENT_CENTER, 160, 15, Color(1, 1, 1))
+
+	## Flecha hacia donde mirarán las tropas al llegar a `cell`.
+	func _draw_aim(cell: Vector2i, look: Vector2i) -> void:
+		var from: Vector2 = view.cell_to_world(cell)
+		var way: Vector2 = view.cell_to_world(cell + look) - from
+		var tip: Vector2 = from + way.normalized() * 90.0
+		var dir: Vector2 = way.normalized()
+		var side := Vector2(-dir.y, dir.x)
+		var head := PackedVector2Array([tip + dir * 16.0, tip + side * 11.0 - dir * 6.0, tip - side * 11.0 - dir * 6.0])
+		draw_line(from, tip, Color(0, 0, 0, 0.5), 9.0, true)
+		draw_line(from, tip, Color(1.0, 0.85, 0.3), 5.0, true)
+		draw_colored_polygon(head, Color(1.0, 0.85, 0.3))
+		draw_polyline(head + PackedVector2Array([head[0]]), Color(0, 0, 0, 0.6), 1.5, true)
 
 	## La formación en la que quedará el ejército: en cada casilla, una espada (delante) o un arco (detrás).
 	func _draw_places(s: GameState) -> void:
