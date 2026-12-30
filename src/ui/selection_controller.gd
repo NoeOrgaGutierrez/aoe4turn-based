@@ -51,6 +51,8 @@ var view: IsoMapView = null
 var selected: Array[int] = []
 var selected_building: int = -1
 var control_groups: ControlGroups = ControlGroups.new()
+## Se ha hecho, cambiado o vaciado un grupo de control.
+signal groups_changed
 ## Edificio en modo colocación ("" = no se está colocando nada).
 var build_kind: String = ""
 ## Aldeanos que irán a la obra que se coloca; cada obra empieza con uno.
@@ -512,8 +514,14 @@ func _control_group_input(key: InputEventKey) -> bool:
 	var group: int = int(key_code - KEY_0)
 	if key.shift_pressed:
 		control_groups.assign(group, selected, session.state, session.me)
+		groups_changed.emit()
 		message.emit("Grupo %d asignado (%d unidades)" % [group, selected.size()])
 		return true
+	return recall_group(group)
+
+
+## Selecciona el grupo de control; dos veces seguidas, además lleva la cámara. false si está vacío.
+func recall_group(group: int) -> bool:
 	var ids: Array[int] = control_groups.members(group, session.state, session.me)
 	if ids.is_empty():
 		return false

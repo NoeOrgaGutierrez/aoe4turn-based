@@ -20,6 +20,13 @@ const RESOURCE_COLORS := {
 
 signal view_requested(world: Vector2)
 
+## Lo que se señala con un aro rojo: donde han atacado al jugador el último turno.
+const ALERT_COLOR := Color(1.0, 0.3, 0.25)
+## Segundos que late el aro al salir; después se queda quieto.
+const ALERT_PULSE := 3.0
+var alerts: Array[Vector2i] = []
+var _alert_time: float = ALERT_PULSE
+
 var session: GameSession = null
 var view: IsoMapView = null
 var camera: CameraController = null
@@ -58,7 +65,16 @@ func _rect() -> Rect2:
 	return Rect2(Vector2(2, 2), size - Vector2(4, 4))
 
 
-func _process(_delta: float) -> void:
+func set_alerts(cells: Array[Vector2i]) -> void:
+	alerts = cells
+	_alert_time = 0.0 if not cells.is_empty() else ALERT_PULSE
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if _alert_time < ALERT_PULSE:
+		_alert_time += delta
+		queue_redraw()
 	if camera == null or session == null or session.state == null:
 		return
 	var key: Array = [camera.position, camera.zoom, get_viewport().get_visible_rect().size]
@@ -302,6 +318,10 @@ func _draw() -> void:
 	for site in view.work_sites: # dónde recogen el recurso elegido en el panel
 		var at: Vector2 = Vector2(site["cell"]) + Vector2(site["size"]) * 0.5
 		draw_arc(MinimapMath.point_to_minimap(at, _map_size(), _rect()), 4.0, 0.0, TAU, 16, Color(1.0, 0.9, 0.3), 1.5)
+	for cell in alerts:
+		var at: Vector2 = MinimapMath.point_to_minimap(Vector2(cell) + Vector2(0.5, 0.5), _map_size(), _rect())
+		var beat: float = absf(sin(_alert_time * PI)) * 5.0 if _alert_time < ALERT_PULSE else 0.0
+		draw_arc(at, 5.0 + beat, 0.0, TAU, 20, ALERT_COLOR, 1.5)
 	var poly: PackedVector2Array = MinimapMath.camera_polygon(_camera_corners(), _map_size(), _rect())
 	poly.append(poly[0])
 	draw_polyline(poly, CAMERA_COLOR, 1.0)

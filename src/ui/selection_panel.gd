@@ -9,9 +9,12 @@ const PORTRAIT_PX := 84
 const GROUP_PX := 32
 const ACCENT_COLOR := Color(0.85, 0.72, 0.42)
 ## Ancho en el que se parten los textos largos (la ventaja de un monumento).
-const WRAP := 160.0
+const WRAP := 220.0
 const LONG_TEXT := 40
 const DIM_COLOR := Color(0.9, 0.87, 0.78, 0.75)
+
+## El jugador ha pulsado un tipo de tropa de las seleccionadas: se queda solo con ellas.
+signal troops_picked(ids: Array[int])
 
 var session: GameSession = null
 var art: ArtCatalog = ArtCatalog.load_default()
@@ -23,6 +26,7 @@ var _portrait: TextureRect
 var _title: IconText
 var _detail: IconText
 var _bar: ProgressBar
+var _life: ProgressBar
 var _groups: HBoxContainer
 var _shown: bool = false
 
@@ -37,7 +41,13 @@ func _ready() -> void:
 	_portrait.stretch_mode = TextureRect.STRETCH_KEEP
 	_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(_portrait)
+	var face := VBoxContainer.new()
+	face.alignment = BoxContainer.ALIGNMENT_CENTER
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(face)
+	face.add_child(_portrait)
+	_life = HudStyle.bar(6)
+	face.add_child(_life)
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -84,6 +94,11 @@ func refresh() -> void:
 		_shown = false
 		return
 	_refresh_portrait(String(summary["portrait"]))
+	var hp: Dictionary = summary["hp"]
+	_life.visible = not hp.is_empty()
+	if _life.visible:
+		var part: float = float(hp["current"]) / maxi(int(hp["max"]), 1)
+		HudStyle.fill_bar(_life, part, HudStyle.life_color(part))
 	# Lo que hace una unidad, si es solo un icono, va junto al nombre.
 	var doing: String = String(summary["detail"])
 	var beside: bool = summary["mode"] == "unit" and IconText.length(doing) <= 2
@@ -171,8 +186,16 @@ func _refresh_groups() -> void:
 	if not _groups.visible:
 		return
 	for g: Dictionary in groups:
+		var kind: String = String(g["kind"])
 		var item := HBoxContainer.new()
-		item.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		item.mouse_filter = Control.MOUSE_FILTER_STOP
+		item.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		item.tooltip_text = "%s: clic para quedarte solo con ellas" % String(g["name"])
+		item.gui_input.connect(func(event: InputEvent) -> void:
+			var click := event as InputEventMouseButton
+			if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+				item.accept_event()
+				_pick.call_deferred(kind))
 		var key: String = String(g["portrait"])
 		var icon := TextureRect.new()
 		icon.custom_minimum_size = Vector2(GROUP_PX, GROUP_PX)
@@ -181,11 +204,15 @@ func _refresh_groups() -> void:
 		icon.texture = _model(String(g["kind"]), _owner(), 0, GROUP_PX)
 		if icon.texture == null and key != "" and art.has_entry(key):
 			icon.texture = art.get_texture(key)
-		icon.tooltip_text = String(g["name"])
-		icon.mouse_filter = Control.MOUSE_FILTER_PASS
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		item.add_child(icon)
 		var n := Label.new()
 		n.text = "×%d" % int(g["count"])
 		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		item.add_child(n)
 		_groups.add_child(item)
+
+
+func _pick(kind: String) -> void:
+	troops_picked.emit(selected_ids.filter(func(id: int) -> bool:
+		return session.state.units.has(id) and (session.state.units[id] as Unit).kind == kind))
