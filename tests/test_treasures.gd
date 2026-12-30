@@ -13,15 +13,13 @@ func _unit(s: GameSession, owner: String, kind: String) -> Unit:
 	return s.state.units.values().filter(func(u: Unit) -> bool: return u.owner == owner and u.kind == kind)[0]
 
 
-func test_both_players_get_the_same_and_relics_have_gold() -> void:
+func test_loose_ones_are_away_and_relics_have_gold() -> void:
 	var s := _session()
 	var rules: Dictionary = s.data.treasure_rules()
 	var loose: Array = s.state.treasures.filter(func(t: Dictionary) -> bool: return not s.state.relics.has(t["pos"]))
-	assert_eq(loose.size(), int(rules["pairs"]) * 2, "todos los pares caben")
+	assert_eq(loose.size(), int(rules["count"]), "todos caben")
 	for t: Dictionary in loose:
-		var m: Vector2i = MapGenerator.mirror(t["pos"], s.data.map_size())
-		assert_true(loose.any(func(o: Dictionary) -> bool:
-			return o["pos"] == m and o["type"] == t["type"] and o["amount"] == t["amount"]), "tiene su espejo")
+		assert_true(MapGenerator._far_from(t["pos"], s.data.start_positions(), int(rules["min_start_distance"])), "hay que salir a por ellos")
 	assert_eq(s.state.treasures.size() - loose.size(), s.state.relics.size(), "uno por reliquia")
 	var copy: GameState = GameState.from_dict(JSON.parse_string(JSON.stringify(s.state.to_dict())), s.data)
 	assert_eq(copy.treasures, s.state.treasures, "se guardan")

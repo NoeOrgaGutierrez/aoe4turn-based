@@ -40,7 +40,7 @@ En un mercado propio (`MarketPanel`). Se pone al día con cada orden y al pasar 
 
 ## Puestos comerciales
 
-- Edificio neutral de 3×3 (`trading_post`) que ya está en el mapa: una pareja espejada por cada 2 jugadores, a media distancia de
+- Edificio neutral de 3×3 (`trading_post`) que ya está en el mapa: dos por cada 2 jugadores, al azar y lejos de
   las bases y en sitios a los que se llega andando.
 - Sirven a todos, no son de nadie y no se pueden atacar. Los comerciantes que van y vienen, sí.
 - Hay que descubrirlos. En el minimapa salen en dorado.

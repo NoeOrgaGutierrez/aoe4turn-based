@@ -3,30 +3,25 @@ extends RefCounted
 ## Reparto de biomas y terreno del suelo. Determinista por semilla y sin RNG global: todo sale de un hash entero de
 ## (semilla, casilla), así que no cambia la secuencia aleatoria del resto del generador.
 ##
-## Los biomas siguen el clima (campo `climate` de cada bioma en `biomes.json`): una temperatura que baja hacia una
-## esquina (nieve, `cold`) y sube hacia la opuesta (desierto, `hot`), más ruido de baja frecuencia, y una humedad
-## (`wet`: bosque) por ruido. Lo demás es pradera (`mild`). Las zonas de inicio quedan siempre en pradera: la
-## temperatura y la humedad se multiplican por 0..1 a lo largo de `start_fade` casillas desde su borde. Los parámetros
-## (gradiente, ruido, sesgo y umbrales) salen del tipo de mapa (`map_types.json`, `climate`).
+## Los biomas siguen el clima (campo `climate` de cada bioma en `biomes.json`): una temperatura que baja hacia un lado del
+## mapa (nieve, `cold`) y sube hacia el opuesto (desierto, `hot`), más ruido de baja frecuencia, y una humedad (`wet`: bosque)
+## por ruido. Lo demás es pradera (`mild`). La dirección del frío, el tamaño de las manchas, el ruido, el sesgo y los
+## umbrales salen del tipo de mapa ya sorteado (`MapTypes.variant`, `climate`). Las bases salen en el bioma que les toque.
 
 const COARSE_WEIGHT: float = 0.65
 const FINE_DIVISOR: int = 3
 ## Variación por casilla del umbral de cada clima: las fronteras entre biomas salen deshilachadas, no rectas.
 const EDGE_JITTER: float = 0.05
-## Cuánto sube el umbral de humedad (bosque) pegado a las zonas de inicio, que se mantienen en pradera.
-const WET_START_PENALTY: float = 0.4
-const DEFAULT_CLIMATE: Dictionary = {"gradient": 0.8, "noise": 0.4, "bias": 0.0, "cold": 0.5, "hot": 0.5, "forest": 0.52}
+const DEFAULT_CLIMATE: Dictionary = {"gradient": 0.8, "noise": 0.4, "bias": 0.0, "cold": 0.5, "hot": 0.5, "forest": 0.52, "angle": -45.0, "patch": 1.0}
 
 
-static func fill(map: GameMap, seed_value: int, data: GameData, map_type: String = "") -> void:
+static func fill(map: GameMap, seed_value: int, data: GameData, variant: Dictionary = {}) -> void:
 	var ids: Array[String] = data.biome_ids()
-	var starts: Array[Vector2i] = data.start_positions()
-	var radius: int = data.start_radius()
-	var margin: int = data.biome_start_margin()
-	var fade: float = float(maxi(data.biome_start_fade(), 1))
-	var scale: int = data.biome_scale()
 	var cfg: Dictionary = DEFAULT_CLIMATE.duplicate()
-	cfg.merge(data.map_type(map_type).get("climate", {}), true)
+	cfg.merge(variant.get("climate", {}), true)
+	var scale: int = maxi(roundi(float(data.biome_scale()) * float(cfg["patch"])), 4)
+	# Hacia dónde está el frío, en grados (-45: arriba a la derecha de la cuadrícula).
+	var north: Vector2 = Vector2.from_angle(deg_to_rad(float(cfg["angle"]))) * sqrt(2.0)
 	var by_climate: Dictionary = climate_index(ids, data)
 	var mild: int = int(by_climate.get("mild", 0))
 	var terrain_ids: Array = []
@@ -43,27 +38,22 @@ static func fill(map: GameMap, seed_value: int, data: GameData, map_type: String
 	for y in map.height:
 		for x in map.width:
 			var p := Vector2i(x, y)
-			var d: int = 1000000
-			for s in starts:
-				d = mini(d, maxi(absi(x - s.x), absi(y - s.y)))
-			var factor: float = clampf(float(d - radius - margin) / fade, 0.0, 1.0)
 			var k: int = mild
-			if factor > 0.0:
-				# Temperatura: latitud (NE frío, SO cálido; las dos bases quedan en el eje templado) + ruido lento.
-				var lat: float = float(y) / hmax - float(x) / wmax
-				var nt: float = COARSE_WEIGHT * _noise(seed_value + 977, p, scale) \
-					+ (1.0 - COARSE_WEIGHT) * _noise(seed_value + 1008, p, maxi(scale / FINE_DIVISOR, 2))
-				var t: float = (gradient * lat + noise_amp * (2.0 * nt - 1.0) + bias) * factor
-				var jitter: float = (_unit(seed_value, x, y, 41) - 0.5) * EDGE_JITTER
-				if t < -cold + jitter:
-					k = int(by_climate.get("cold", mild))
-				elif t > hot + jitter:
-					k = int(by_climate.get("hot", mild))
-				else:
-					var nm: float = COARSE_WEIGHT * _noise(seed_value + 1954, p, maxi(scale * 2 / 3, 2)) \
-						+ (1.0 - COARSE_WEIGHT) * _noise(seed_value + 1985, p, maxi(scale / FINE_DIVISOR, 2))
-					if nm - (1.0 - factor) * WET_START_PENALTY > wet + jitter:
-						k = int(by_climate.get("wet", mild))
+			# Temperatura: frío hacia `north`, calor hacia el lado contrario + ruido lento.
+			var lat: float = (0.5 - float(x) / wmax) * north.x + (0.5 - float(y) / hmax) * north.y
+			var nt: float = COARSE_WEIGHT * _noise(seed_value + 977, p, scale) \
+				+ (1.0 - COARSE_WEIGHT) * _noise(seed_value + 1008, p, maxi(scale / FINE_DIVISOR, 2))
+			var t: float = gradient * lat + noise_amp * (2.0 * nt - 1.0) + bias
+			var jitter: float = (_unit(seed_value, x, y, 41) - 0.5) * EDGE_JITTER
+			if t < -cold + jitter:
+				k = int(by_climate.get("cold", mild))
+			elif t > hot + jitter:
+				k = int(by_climate.get("hot", mild))
+			else:
+				var nm: float = COARSE_WEIGHT * _noise(seed_value + 1954, p, maxi(scale * 2 / 3, 2)) \
+					+ (1.0 - COARSE_WEIGHT) * _noise(seed_value + 1985, p, maxi(scale / FINE_DIVISOR, 2))
+				if nm > wet + jitter:
+					k = int(by_climate.get("wet", mild))
 			map.set_biome(p, k)
 			if GameMap.terrain_walkable(map.get_terrain(p)):
 				map.set_terrain(p, _pick_terrain(terrain_ids[k], seed_value, p))

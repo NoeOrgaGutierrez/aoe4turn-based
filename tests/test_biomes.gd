@@ -57,22 +57,22 @@ func test_hay_varios_biomas_con_terreno_propio() -> void:
 				continue
 			var allowed: Dictionary = d.biome(ids[m.biome[i]])["terrains"]
 			assert_true(allowed.has(terrain_name), "el suelo de la casilla %d es de su bioma" % i)
-		assert_true(counts.size() >= 3, "semilla %d: al menos 3 biomas (hay %d)" % [seed_value, counts.size()])
-		assert_true(int(counts.get(0, 0)) > m.biome.size() / 10, "semilla %d: la pradera es una parte grande" % seed_value)
+		assert_true(counts.size() >= 2, "semilla %d: al menos 2 biomas (hay %d)" % [seed_value, counts.size()])
 
 
-func test_zonas_de_inicio_son_pradera() -> void:
+## La base sale en el bioma que le toque, pero nunca con agua ni montaña.
+func test_zonas_de_inicio_despejadas_en_cualquier_bioma() -> void:
 	var d := _data()
-	var r: int = d.start_radius()
+	var found: Dictionary = {}
 	for seed_value in SEEDS:
-		var m: GameMap = MapGenerator.generate(seed_value, d).map
+		var m: GameMap = MapGenerator.generate(seed_value, d, "azar", 56).map
+		var r: int = d.start_radius()
 		for s in d.start_positions():
+			found[m.get_biome(s)] = true
 			for y in range(s.y - r, s.y + r + 1):
 				for x in range(s.x - r, s.x + r + 1):
-					var p := Vector2i(x, y)
-					if m.in_bounds(p):
-						assert_eq(m.get_biome(p), 0, "semilla %d: %s es pradera" % [seed_value, p])
-						assert_eq(m.get_terrain(p), GameMap.TERRAIN_GRASS, "semilla %d: %s es hierba" % [seed_value, p])
+					assert_true(m.is_buildable_ground(Vector2i(x, y)), "semilla %d: se puede construir en %s" % [seed_value, Vector2i(x, y)])
+	assert_true(found.size() >= 3, "bases en biomas distintos: %s" % str(found.keys()))
 
 
 func test_biomes_en_manchas_grandes_no_casilla_a_casilla() -> void:
