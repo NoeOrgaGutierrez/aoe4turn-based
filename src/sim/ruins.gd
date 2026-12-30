@@ -74,9 +74,9 @@ static func stop_repair(b: Building) -> void:
 	b.crew = -1
 
 
-## Quita las ruinas del mapa y libera su terreno. No devuelve nada. false si no son ruinas o si son las de la capital, que solo se repara.
+## Quita las ruinas del mapa y libera su terreno. No devuelve nada. false si no son ruinas.
 static func clear(state: GameState, b: Building, resolving: bool = false) -> bool:
-	if resolving or not b.is_ruined() or Capital.is_capital(state, b):
+	if resolving or not b.is_ruined():
 		return false
 	if b.kind == "town_center":
 		state.lost_center[b.owner] = true

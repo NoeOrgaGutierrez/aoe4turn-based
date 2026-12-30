@@ -12,7 +12,6 @@ extends RefCounted
 const FUNCS := {
 	"order_move": ["ids", "cell"],
 	"cancel_orders": ["ids"],
-	"order_attack_move": ["ids", "cell"],
 	"order_next": ["ids", "str", "cell", "int"],
 	"order_explore": ["ids"],
 	"set_stance": ["ids", "str"],
@@ -166,7 +165,6 @@ static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 	match f:
 		"order_move": s.order_move(a[0], a[1], who)
 		"cancel_orders": s.cancel_orders(a[0], who)
-		"order_attack_move": s.order_attack_move(a[0], a[1], who)
 		"order_next": s.order_next(a[0], a[1], a[2], a[3], who)
 		"order_explore": s.order_explore(a[0], who)
 		"set_stance": s.set_stance(a[0], a[1], who)

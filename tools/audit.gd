@@ -41,6 +41,6 @@ func _init() -> void:
 						if u.owner == who: c[u.kind] = int(c.get(u.kind, 0)) + u.men()
 					row.append([s.state.age_of(who), c])
 				tr.append(row)
-		out.store_line(JSON.stringify({"l": line, "win": s.state.winner, "why": ("rinde" if s.state.players.any(func(o: String) -> bool: return TurnResolver.resigns(s.state, o)) else ("capital" if s.state.players.any(func(o: String) -> bool: return s.state.capital_lost.has(o)) else "")), "turn": s.state.turn, "dist": dist, "kills": kills, "hits": hits, "tcs": tcs, "tr": tr}))
+		out.store_line(JSON.stringify({"l": line, "win": s.state.winner, "why": ("rinde" if s.state.players.any(func(o: String) -> bool: return TurnResolver.resigns(s.state, o)) else ""), "turn": s.state.turn, "dist": dist, "kills": kills, "hits": hits, "tcs": tcs, "tr": tr}))
 		out.flush()
 	quit()

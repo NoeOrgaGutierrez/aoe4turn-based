@@ -7,7 +7,6 @@ func _session() -> GameSession:
 	var s := GameSession.new()
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
-	plain_ground(s.data)
 	s.state = GameState.new()
 	s.state.map = GameMap.create(48, 48)
 	s.state.vision = Vision.create(48, 48)

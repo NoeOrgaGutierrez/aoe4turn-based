@@ -28,9 +28,6 @@ func test_every_building_kind_has_icon_and_portrait() -> void:
 	assert_true(data.load_all(), "datos cargados")
 	var c := ArtCatalog.load_default()
 	for kind in data.buildings:
-		if data.buildings[kind].has("rare"): # no se construyen: se enseña su propio dibujo del mapa
-			assert_true(c.has_entry(data.portrait_key(kind)), "retrato de %s" % kind)
-			continue
 		assert_true(c.has_entry("ui/" + String(kind)), "icono de %s" % kind)
 		assert_true(c.has_entry("ui/portrait_" + String(kind)), "retrato de %s" % kind)
 

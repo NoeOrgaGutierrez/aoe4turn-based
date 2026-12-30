@@ -8,8 +8,6 @@ const NONE := Pathfinder.NO_CELL
 const ALONE := 1000000
 ## Lo que se deja para el final al elegir objetivo: casas, granjas y depósitos.
 const ECONOMY := 1000
-## Casillas de más que se anda por la capital de un enemigo antes que por otro centro urbano.
-const CAPITAL := 30
 ## Casillas alrededor de un grupo en las que un enemigo cuenta para saber si gana.
 const LOCAL := 12
 
@@ -43,9 +41,16 @@ static func _stances(ai: RivalAI, soldiers: Array[Unit], home: Array[Unit]) -> v
 	ai._s.set_stance(_ids(away), Unit.STANCE_AGGRESSIVE, ai.who)
 
 
-## Los que están en forma para salir: con el `heal_pct` de su vida o más. Los demás se curan antes en su frontera.
+## Los que están en forma para salir: con el `heal_pct` de su vida o más, o sin nadie que los cure donde están.
 static func _fit(ai: RivalAI, men: Array[Unit]) -> Array[Unit]:
-	return men.filter(func(u: Unit) -> bool: return u.hp * 100 >= u.max_hp * ai._p("heal_pct"))
+	return men.filter(func(u: Unit) -> bool: return u.hp * 100 >= u.max_hp * ai._p("heal_pct") or not _healer_near(ai, u.pos))
+
+
+## ¿Tiene en `at` quien cure a sus tropas (`heal` de `data/units.json`)?
+static func _healer_near(ai: RivalAI, at: Vector2i) -> bool:
+	return ai._state.units.values().any(func(h: Unit) -> bool:
+		var rule: Dictionary = ai._data.units.get(h.kind, {}).get("heal", {})
+		return not rule.is_empty() and h.owner == ai.who and not h.dead and RivalAI._cheb(h.pos, at) <= int(rule["radius"]))
 
 
 # --- Lo que ve y lo que recuerda ---
@@ -414,7 +419,7 @@ static func _loot(ai: RivalAI, men: Array[Unit]) -> bool:
 		var cell: Vector2i = t["pos"]
 		var d: int = RivalAI._dist_to(ai._tc, cell)
 		if d >= best_d or Treasures.taken_by(t, ai.who) or (ai._vision != null and not ai._vision.is_explored(cell)) \
-				or not _towers_near(ai, cell, 7).is_empty() or Frontier.of(ai._state, ai._data, ai.who).hostile(ai._state, ai.who, cell):
+				or not _towers_near(ai, cell, 7).is_empty() or EnemyBase.of(ai._state, ai._data, ai.who).has(cell):
 			continue
 		best = cell
 		best_d = d
@@ -431,12 +436,28 @@ static func _loot(ai: RivalAI, men: Array[Unit]) -> bool:
 	return true
 
 
-## El grupo avanza atacando hacia `at`; no repite la orden a quien ya va.
+## El grupo va hacia `at`; no repite la orden a quien ya va. Si una muralla enemiga que ha visto le cierra el paso, la derriba. A quien se
+## encuentre por el camino lo ataca al turno siguiente (`engage`).
 static func _march(ai: RivalAI, men: Array[Unit], at: Vector2i) -> void:
-	var late: Array[Unit] = men.filter(func(u: Unit) -> bool:
-		return RivalAI._idle(u) or u.order.type != Order.TYPE_ATTACK_MOVE or RivalAI._cheb(u.order.target_pos, at) > 4)
-	if not late.is_empty():
-		ai._s.order_attack_move(_ids(men), at, ai.who)
+	if men.is_empty():
+		return
+	var wall: Building = _wall_in_way(ai, men[0], at)
+	if wall != null:
+		ai._s.order_attack_building(_ids(men.filter(func(u: Unit) -> bool: return RivalAI._idle(u) or u.order.target_building_id != wall.id)), wall.id, ai.who)
+		return
+	var late: bool = men.any(func(u: Unit) -> bool:
+		return RivalAI._idle(u) or u.order.type != Order.TYPE_MOVE or RivalAI._cheb(u.order.target_pos, at) > 4)
+	if late:
+		ai._s.order_move(_ids(men), at, ai.who)
+
+
+## El tramo de muralla que no deja llegar a `u` hasta `at`, si lo conoce. null si hay camino.
+static func _wall_in_way(ai: RivalAI, u: Unit, at: Vector2i) -> Building:
+	if u.flying or u.pos == at or not Defensas.has_enemy_barrier(ai._state, ai.who) \
+			or not TurnResolver._route(ai._state.map, u.pos, at, false, ai.who).is_empty():
+		return null
+	var wall: Building = Defensas.blocking_barrier(ai._state, u, at)
+	return wall if wall != null and (ai._vision == null or ai._vision.seen_buildings.has(wall.id)) else null
 
 
 # --- Oleadas ---
@@ -477,11 +498,11 @@ static func _wave(ai: RivalAI, soldiers: Array[Unit], threats: Array[Unit]) -> A
 	return home + raiders
 
 
-## Los malheridos (menos del `hurt_pct` de su vida) a los que nadie alcanza este turno: vuelven a curarse a su frontera.
+## Los malheridos (menos del `hurt_pct` de su vida) a los que nadie alcanza este turno: vuelven a casa si allí hay quien los cure.
 static func _hurt(ai: RivalAI, members: Array[Unit]) -> Array[Unit]:
 	var out: Array[Unit] = members.filter(func(u: Unit) -> bool: return u.hp * 100 < u.max_hp * ai._p("hurt_pct"))
-	if out.is_empty():
-		return out
+	if out.is_empty() or not _healer_near(ai, ai._rally_pos()):
+		return [] as Array[Unit]
 	var foes: Array[Unit] = visible_foes(ai)
 	out = out.filter(func(u: Unit) -> bool: return not foes.any(func(t: Unit) -> bool:
 		return t.attack > 0 and RivalAI._cheb(t.pos, u.pos) <= t.move_per_turn + ai._data.unit_range(t)))
@@ -610,10 +631,7 @@ static func _wait_for_all(ai: RivalAI, members: Array[Unit], at: Vector2i, targe
 		return false
 	var late: Array[Unit] = members.filter(func(u: Unit) -> bool: return not together.has(u))
 	_march(ai, late, at)
-	if Frontier.of(ai._state, ai._data, ai.who).hostile(ai._state, ai.who, at): # esperar en tierra enemiga desgasta: va a su encuentro
-		ai._s.order_move(_ids(together), _center(late), ai.who)
-	else:
-		_gather(ai, together, at)
+	_gather(ai, together, at)
 	return true
 
 
@@ -641,8 +659,6 @@ static func _objective(ai: RivalAI, at: Vector2i) -> Dictionary:
 			var armed: bool = ai._data.is_military_building(kind) or ai._data.is_defensive(kind)
 			key += 0 if center else (25 if armed else ECONOMY)
 			key += _towers_near(ai, s["origin"], 8).size() * 6
-			if center and Capital.of(ai._state, String(s["owner"])) == ai._state.buildings.get(id):
-				key -= CAPITAL # sin ella, el otro pierde
 		if best.is_empty() or key < best_key:
 			best = {"id": id, "origin": s["origin"], "size": s["size"], "center": center}
 			best_key = key

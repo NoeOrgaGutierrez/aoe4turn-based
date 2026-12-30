@@ -22,7 +22,6 @@ signal menu_pressed
 signal place_requested(cell: Vector2i)
 ## El jugador pulsó "Mover" (las unidades seleccionadas esperan un destino en el mapa).
 signal move_requested
-signal attack_move_requested
 ## El jugador confirmó que se rinde (#223).
 signal surrender_confirmed
 
@@ -477,9 +476,6 @@ static func player_text(state: GameState, data: GameData, who: String, me: Strin
 		out += "  {rally} %d" % int(state.teams[who])
 	if who != me and state.eliminated.has(who):
 		return out + "  {death}"
-	var left: int = Capital.turns_left(state, data, who)
-	if left >= 0:
-		out += "  {alert} %d {turn}" % left
 	return "%s  {age} %s" % [out, IconText.roman(state.age_of(who))]
 
 
@@ -496,14 +492,6 @@ static func ages_news(state: GameState, data: GameData, events: Array[Dictionary
 	var age_name: String = data.age_name(int(others[0]["age"]))
 	return "Los %s avanzan a la %s." % [name.to_lower(), age_name] if state.named_after_civ(who, data) \
 		else "%s avanza a la %s." % [name, age_name]
-
-
-## Aviso de la capital de `me` ("" = la tiene en pie).
-static func capital_warning(state: GameState, data: GameData, me: String) -> String:
-	var left: int = Capital.turns_left(state, data, me)
-	if left < 0:
-		return ""
-	return "Has perdido tu capital. Repárala en %d %s o quedas fuera." % [left, "turno" if left == 1 else "turnos"]
 
 
 ## Quién juega, bajo los botones de arriba (si hay alguien más): su color, su edad y su puntuación. Los eliminados, apagados.
@@ -575,8 +563,6 @@ static func score_help(state: GameState, data: GameData, who: String, me: String
 	var out: String = "%s. Puntos: %d" % [data.age_name(state.age_of(who)), points["total"]]
 	if who == me:
 		out += "\nEconomía: %d\nEjército: %d\nImperio (edificios, mejoras y eras): %d" % [points["economy"], points["army"], points["empire"]]
-	if state.capital_lost.has(who):
-		out += "\nHa perdido su capital: queda fuera si no la recupera en %d turnos" % Capital.turns_left(state, data, who)
 	return out
 
 
@@ -736,8 +722,6 @@ func _on_order_pressed(id: String) -> void:
 				else session.order_explore(selected_ids)
 			if given:
 				Enganches.al_dar_orden_de_seleccion(selected_ids, session.state, session.data)
-		"attack_move":
-			attack_move_requested.emit()
 		"stance":
 			session.set_stance(selected_ids, parts[1])
 		"guard":

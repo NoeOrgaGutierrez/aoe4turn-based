@@ -74,9 +74,8 @@ static func _building(state: GameState, b: Building, data: GameData, viewer: Str
 		out["detail"] = state.of_whom(b.owner, data).strip_edges().replace("del ", "Del ").replace("de ", "De ") # lo que hace por dentro (cola, reservas) no se ve
 		if state.allied(b.owner, viewer):
 			out["detail"] += " (aliado)"
-		if Trade.is_post(data, b) or Rares.is_rare(data, b):
-			out["hp"] = {}
 		if Trade.is_post(data, b):
+			out["hp"] = {}
 			out["detail"] = "Neutral · destino de rutas comerciales"
 			out.erase("life")
 		return out
@@ -129,9 +128,6 @@ static func _market_text(state: GameState, b: Building, data: GameData) -> Strin
 static func _income_text(state: GameState, b: Building, data: GameData) -> String:
 	var parts: Array[String] = []
 	var info: Dictionary = data.buildings[b.kind]
-	var land: int = Territory.gold(state, data, b.owner) if b.kind == "town_center" else 0
-	if land > 0:
-		parts.append("Territorio +%d {gold}" % land)
 	if info.has("tree_income"):
 		parts.append("+%d {gold}" % int(CivIncome.tree_gold(state, data, b.owner).get(b.id, 0)))
 	if info.has("extract"):
@@ -174,7 +170,7 @@ static func _single(u: Unit, data: GameData, state: GameState) -> Dictionary:
 	elif u.state == Unit.State.GATHERING and u.order != null:
 		detail = "{%s}" % (u.order.resource_type if u.order.resource_type != "" else "food")
 	elif u.order != null and u.order.is_active():
-		detail = {Order.TYPE_ATTACK: "{attack_move}", Order.TYPE_ATTACK_MOVE: "{attack_move}", Order.TYPE_EXPLORE: "{explore}"}.get(u.order.type, detail)
+		detail = {Order.TYPE_ATTACK: "{attack_move}", Order.TYPE_EXPLORE: "{explore}"}.get(u.order.type, detail)
 	var stats: bool = false
 	if data.units[u.kind].has("tax"):
 		detail += "  +%d {gold}" % int(CivIncome.tax_gold(state, data, u.owner).get(u.id, 0))
@@ -198,10 +194,6 @@ static func _single(u: Unit, data: GameData, state: GameState) -> Dictionary:
 	out["detail"] = detail
 	out["hp"] = {"current": u.hp, "max": u.max_hp}
 	out["life"] = stats_text(u, data) if stats else "{life} %d/%d" % [u.hp, u.max_hp]
-	var change: int = Territory.change(state, data, u)
-	if change != 0: # lo que gana o pierde al acabar el turno por estar en esa frontera
-		var hp: String = "%d/%d" % [u.hp, u.max_hp]
-		out["life"] = String(out["life"]).replace(hp, "%s (%s)" % [hp, "−%d" % -change if change < 0 else "+%d" % change])
 	return out
 
 

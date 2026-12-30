@@ -81,7 +81,6 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	# Visión con las posiciones ya resueltas (spec 007, FR-003/FR-004/FR-007).
 	state.update_visions(data)
 	_advance_queues(state, data)
-	events.append_array(Territory.apply(state, data))
 	var hits: Dictionary = {} # unidad -> quien le ha pegado y sigue vivo
 	for ev in events:
 		if ev.has("attacker_id") and ev.has("victim_id"):
@@ -94,7 +93,6 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 		WorkSplit.improve(state, data, who, places)
 		WorkSplit.staff(state, data, who)
 	_count_stats(state, events)
-	FastMarch.update(state, data)
 	state.turn += 1
 	events.append_array(_check_victory(state, data))
 	return events
@@ -164,9 +162,8 @@ static func _check_victory(state: GameState, data: GameData) -> Array[Dictionary
 	var out: Array[Dictionary] = []
 	if not _is_match(state):
 		return out
-	out.append_array(Capital.update(state, data))
 	var fallen: Array[String] = state.active_players().filter(func(who: String) -> bool:
-		return is_eliminated(state, who) or Capital.expired(state, data, who) or resigns(state, who))
+		return is_eliminated(state, who) or resigns(state, who))
 	if fallen.is_empty():
 		return out
 	state.eliminated.append_array(fallen)
@@ -1114,7 +1111,7 @@ static func _process_unit(state: GameState, data: GameData, u: Unit, occupied: D
 		return out # la persecución se resuelve por pasos (`_move_phase`)
 	var ev: Dictionary = _move_unit(state, u, occupied, steps)
 	# Con otro destino encolado, lo que le quede de movimiento lo gasta en ir hacia él: no se para en cada punto.
-	while not u.order.is_active() and not u.queue.is_empty() and u.queue[0].type in [Order.TYPE_MOVE, Order.TYPE_ATTACK_MOVE]:
+	while not u.order.is_active() and not u.queue.is_empty() and u.queue[0].type == Order.TYPE_MOVE:
 		var done: int = ev["path"].size() if not ev.is_empty() else 0
 		var left: int = mini(steps, u.pace()) - done
 		if left <= 0:
@@ -1202,7 +1199,7 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary, steps: i
 	var o: Order = u.order
 	if steps < 0:
 		steps = u.pace()
-	if o == null or not o.is_active() or (o.type != Order.TYPE_MOVE and o.type != Order.TYPE_ATTACK_MOVE):
+	if o == null or not o.is_active() or o.type != Order.TYPE_MOVE:
 		return {}
 	var map: GameMap = state.map
 	o.status = Order.STATUS_IN_PROGRESS
@@ -1790,20 +1787,6 @@ static func _goals_for_building(state: GameState, data: GameData, u: Unit, b: Bu
 	return goals
 
 
-## Avanzar atacando sin ruta (muralla o puerta enemiga que cierra el paso): ataca el tramo que le cierra el camino
-## (`Defensas.blocking_barrier`) hasta abrirlo; luego sigue hacia su casilla. `{}` si tiene ruta o no hay tramo.
-static func _blocked_chase(state: GameState, u: Unit, o: Order) -> Dictionary:
-	if u.pos == o.target_pos or (not u.path.is_empty() and u.path_version == state.map.version):
-		return {}
-	if not _route(state.map, u.pos, o.target_pos, u.flying, u.owner).is_empty():
-		return {}
-	var wall: Building = Defensas.blocking_barrier(state, u, o.target_pos)
-	if wall == null:
-		return {}
-	u.path.clear()
-	return _chase(u, null, wall)
-
-
 ## Atacar un edificio sin ruta hasta él (una muralla o puerta enemiga cierra el paso): ataca el tramo que le cierra el
 ## camino; la orden sigue siendo la misma y, al abrirse el paso, vuelve a ir al edificio. `{}` si tiene ruta o no hay tramo.
 static func _blocked_building_chase(state: GameState, data: GameData, u: Unit, tb: Building) -> Dictionary:
@@ -1837,16 +1820,6 @@ static func _chase_of(state: GameState, data: GameData, u: Unit) -> Dictionary:
 		return {}
 	if u.stance == Unit.STANCE_DEFENSIVE:
 		u.post = Unit.NO_POST # con una orden, el puesto será donde vuelva a quedar inactiva
-	if o.type == Order.TYPE_ATTACK_MOVE:
-		# Avanzar atacando (#243, parte 6): como una agresiva, persigue al enemigo más cercano que ve; sin ninguno,
-		# sigue hacia su casilla (como mover, en `_process_unit`).
-		o.status = Order.STATUS_IN_PROGRESS
-		var am: Dictionary = _auto_target(state, data, u) if u.attack > 0 else {}
-		if not am.is_empty():
-			u.path.clear() # al volver a avanzar recalcula la ruta desde donde esté
-		elif u.attack > 0 and data.is_military(u.kind):
-			am = _blocked_chase(state, u, o)
-		return am
 	if o.type != Order.TYPE_ATTACK:
 		return {}
 	var tb: Building = null
@@ -2212,7 +2185,7 @@ static func _front_first(state: GameState, walkers: Array) -> void:
 	for i in walkers.size():
 		var u: Unit = state.units[walkers[i]]
 		if u.squad == 0 or u.order == null or not u.order.is_active() \
-				or not (u.order.type == Order.TYPE_MOVE or u.order.type == Order.TYPE_ATTACK_MOVE):
+				or u.order.type != Order.TYPE_MOVE:
 			continue
 		var path: Array[Vector2i] = u.path if not u.path.is_empty() else _route(state.map, u.pos, u.order.target_pos, u.flying, u.owner)
 		if not path.is_empty():

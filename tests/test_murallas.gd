@@ -225,17 +225,25 @@ func test_el_muro_destruido_desaparece_y_deja_paso() -> void:
 	assert_true(not _path(s, Vector2i(10, 20), Vector2i(30, 20), "rival").is_empty(), "hay paso")
 
 
-func test_un_enemigo_sin_camino_ataca_el_muro_que_le_cierra() -> void:
+func _march(s: GameSession, u: Unit, at: Vector2i) -> void:
+	var ai := RivalAI.new()
+	ai.who = "rival"
+	ai._s = s
+	ai._state = s.state
+	ai._data = s.data
+	RivalAIGuerra._march(ai, [u] as Array[Unit], at)
+
+
+func test_la_maquina_sin_camino_ataca_el_muro_que_le_cierra() -> void:
 	var s := _session()
 	s.state.vision = null
 	var column: Array[Building] = _column(s, 20, 0, 47)
 	for piece in column:
 		piece.hp = 3
 	var foe := _unit(s, "spearman", Vector2i(16, 20), "rival")
-	var res: Dictionary = s.order_attack_move([foe.id] as Array[int], Vector2i(26, 20), "rival")
-	assert_true(res["ok"], str(res))
 	var removed: int = 0
 	for i in 12:
+		_march(s, foe, Vector2i(26, 20))
 		removed += _of_type(_tick(s), "ruined").size()
 		if foe.pos == Vector2i(26, 20):
 			break
@@ -262,8 +270,8 @@ func test_el_enemigo_rodea_si_hay_hueco() -> void:
 	s.state.vision = null
 	var column: Array[Building] = _column(s, 20, 0, 40)
 	var foe := _unit(s, "spearman", Vector2i(16, 20), "rival")
-	s.order_attack_move([foe.id] as Array[int], Vector2i(26, 20), "rival")
 	for i in 20:
+		_march(s, foe, Vector2i(26, 20))
 		_tick(s)
 		if foe.pos == Vector2i(26, 20):
 			break
@@ -509,7 +517,7 @@ func test_muralla_y_puerta_son_deterministas() -> void:
 		var m := _unit(s, "villager", Vector2i(15, 20), "player")
 		var foe := _unit(s, "spearman", Vector2i(16, 22), "rival")
 		s.order_move([m.id] as Array[int], Vector2i(26, 20), "player")
-		s.order_attack_move([foe.id] as Array[int], Vector2i(26, 22), "rival")
+		s.order_move([foe.id] as Array[int], Vector2i(26, 22), "rival")
 		var all: Array = []
 		for k in 12:
 			all.append(_tick(s))

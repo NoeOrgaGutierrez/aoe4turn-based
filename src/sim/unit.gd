@@ -19,8 +19,6 @@ var carry_amount: int = 0
 var state: State = State.IDLE
 # Parámetros copiados de los datos al crear la unidad.
 var move_per_turn: int = 0
-## Este turno puede ir a marcha rápida (`FastMarch`).
-var fast: bool = false
 var carry_capacity: int = 0
 var gather_rate: Dictionary = {}
 ## Bando: "player", "rival" (IA) o "neutral" (puestos comerciales, sin tropas). Los jugadores que no son aliados son enemigos.
@@ -133,8 +131,6 @@ func to_dict() -> Dictionary:
 		out["squad"] = squad
 	if not queue.is_empty():
 		out["queue"] = queue.map(func(o: Order) -> Dictionary: return o.to_dict())
-	if fast:
-		out["fast"] = true
 	if range_bonus != 0:
 		out["range_bonus"] = range_bonus
 	if vision_bonus != 0:
@@ -177,7 +173,6 @@ static func from_dict(d: Dictionary) -> Unit:
 	u.max_hp = int(d["max_hp"])
 	u.armor = int(d["armor"])
 	u.attack = int(d["attack"])
-	u.fast = bool(d.get("fast", false))
 	u.squad = int(d.get("squad", 0))
 	u.range_bonus = int(d.get("range_bonus", 0))
 	u.vision_bonus = int(d.get("vision_bonus", 0))
@@ -186,6 +181,8 @@ static func from_dict(d: Dictionary) -> Unit:
 	u.attack_unit_id = int(d["attack_unit_id"])
 	u.attack_building_id = int(d["attack_building_id"])
 	u.stance = String(d.get("stance", STANCE_AGGRESSIVE))
+	if not STANCES.has(u.stance): # emboscar, de partidas anteriores: ya no existe
+		u.stance = STANCE_AGGRESSIVE
 	var ps: Array = d.get("post", [-1, -1])
 	u.post = Vector2i(int(ps[0]), int(ps[1]))
 	u.guard = String(d.get("guard", ""))
@@ -196,16 +193,11 @@ static func from_dict(d: Dictionary) -> Unit:
 	return u
 
 
-## Casillas por turno con la orden que tiene: las suyas, o las del más lento si avanza con su ejército. El doble a marcha rápida.
+## Casillas por turno con la orden que tiene: las suyas, o las del más lento si avanza con su ejército.
 func pace() -> int:
-	if order == null or not order.is_active() or not (order.type == Order.TYPE_MOVE or order.type == Order.TYPE_ATTACK_MOVE):
+	if order == null or not order.is_active() or order.type != Order.TYPE_MOVE:
 		return move_per_turn
-	return hurried(mini(order.pace, move_per_turn) if order.pace > 0 else move_per_turn)
-
-
-## `steps` casillas por turno, con la marcha rápida de este turno si la tiene.
-func hurried(steps: int) -> int:
-	return steps * 2 if fast else steps
+	return mini(order.pace, move_per_turn) if order.pace > 0 else move_per_turn
 
 
 ## Figuras con la escuadra completa: lo que ocupa de población. Un civil, 1.

@@ -250,5 +250,5 @@ static func escort_relic(ai: RivalAI, soldiers: Array[Unit]) -> bool:
 		return false
 	for u in soldiers:
 		if RivalAI._idle(u) and RivalAI._cheb(u.pos, relic) > 2:
-			ai._s.order_attack_move([u.id] as Array[int], relic, ai.who)
+			ai._s.order_move([u.id] as Array[int], relic, ai.who)
 	return true

@@ -64,7 +64,6 @@ const ALLY_SELECT_COLOR := Color(0.95, 0.85, 0.35)
 var layer: TileMapLayer
 ## Suelo y niebla de guerra, debajo de edificios, recursos y unidades.
 var ground: GroundLayer
-var borders: FrontierLayer
 var art: ArtCatalog
 var visual: VisualState
 ## Recursos, edificios y unidades, de fondo a frente.
@@ -166,8 +165,6 @@ func _ready() -> void:
 	ground = GroundLayer.new()
 	ground.setup(art, cell_to_world(Vector2i.ZERO))
 	add_child(ground)
-	borders = FrontierLayer.new()
-	add_child(borders)
 	depth = DepthLayer.new()
 	depth.view = self
 	add_child(depth)
@@ -261,7 +258,6 @@ func set_build_preview(cells: Array[Vector2i], valid: bool, kind: String = "") -
 	build_valid = valid
 	build_cell_validity.clear()
 	build_kind = kind
-	_update_borders()
 	drawer.queue_redraw()
 
 
@@ -501,7 +497,6 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 		ghosts.clear()
 		_animating = false
 		_sync_shown_resources()
-		_update_borders()
 		animation_finished.emit.call_deferred()
 	else:
 		_animating = true
@@ -743,7 +738,6 @@ func _finish_animation() -> void:
 	_sound_cues.clear()
 	_sound_cue_index = 0
 	_sync_shown_resources() # la etapa nueva del recurso se aplica al terminar el turno
-	_update_borders()
 	animation_finished.emit()
 	drawer.queue_redraw()
 
@@ -811,7 +805,6 @@ func refresh() -> void:
 		_shown_key = []
 		_synced = []
 		ground.clear()
-		borders.clear()
 		depth.clear()
 		return
 	var m: GameMap = session.state.map
@@ -823,7 +816,6 @@ func refresh() -> void:
 		_sync_shown_resources()
 	elif not _animating:
 		_sync_shown_resources()
-	_update_borders()
 	_planned = {} if session.watching else TurnResolver.preview_side(session.state, session.data, session.me)
 	for id: int in _planned.get("ends", {}): # mira hacia donde va
 		_facing[id] = SpriteAnimator.direction_index(_planned["ends"][id] - (session.state.units[id] as Unit).pos)
@@ -849,21 +841,6 @@ var _evolved_from: Dictionary = {}
 ## Tipo con el que se dibuja ahora una unidad.
 func shown_kind(u: Unit) -> String:
 	return String(_evolved_from.get(u.id, u.kind)) if _animating else u.kind
-
-
-## Fronteras que conoce el jugador. Al colocar un edificio, cómo quedarían con él. Mientras se resuelve el turno siguen como estaban.
-func _update_borders() -> void:
-	if _animating or session == null or session.state == null:
-		return
-	var extra: Building = null
-	var kind: String = GameData.base_kind(build_kind)
-	if not build_cells.is_empty() and build_valid and kind != "" and kind != WallBuilder.WALL_KIND:
-		extra = Building.new()
-		extra.kind = kind
-		extra.owner = session.me
-		extra.origin = build_cells[0]
-		extra.size = session.data.building_size(kind)
-	borders.show_frontier(self, Frontier.of(session.state, session.data, session.me, extra), _drawn_vision())
 
 
 ## Pone la silueta de `id` en el momento del bucle que toca y devuelve su opacidad: aparece, hace lo suyo, espera y se va.
@@ -1541,7 +1518,7 @@ class _EntityDrawer extends Node2D:
 				_draw_zoc_stop(view.cell_to_world(plan["zoc_stop"]))
 
 	## Órdenes encoladas de lo seleccionado: una línea a rayas de cada destino al siguiente, con su número (rojo si es atacar o
-	## avanzar atacando). En un grupo, el número sale una vez por destino.
+	## moverse). En un grupo, el número sale una vez por destino.
 	func _draw_queues(s: GameState) -> void:
 		if view._animating:
 			return
@@ -1574,7 +1551,7 @@ class _EntityDrawer extends Node2D:
 		labels.append([p, number, _order_color(o)])
 
 	func _order_color(o: Order) -> Color:
-		return Color(1.0, 0.45, 0.35) if o.type in [Order.TYPE_ATTACK, Order.TYPE_ATTACK_MOVE] else Color(1.0, 0.85, 0.3)
+		return Color(1.0, 0.45, 0.35) if o.type == Order.TYPE_ATTACK else Color(1.0, 0.85, 0.3)
 
 	## Dónde se hace una orden: el objetivo si se ve; si no, donde se vio por última vez.
 	func _order_point(s: GameState, o: Order) -> Vector2:

@@ -134,7 +134,7 @@ func test_save_and_network() -> void:
 	s._begin_turn_log()
 	var u := _add(s, "spearman", Vector2i(10, 10))
 	var before: Dictionary = s.state.to_dict()
-	s.order_next([u.id], "attack_move", Vector2i(12, 10))
+	s.order_next([u.id], "move", Vector2i(12, 10))
 	s.order_next([u.id], "move", Vector2i(12, 20))
 	assert_eq(s.order_log.entries.size(), 2, "solo se apunta la orden de fuera")
 	var other := GameSession.new()

@@ -94,14 +94,14 @@ static func gold_per_turn(data: GameData, from: Building, to: Building) -> float
 	return float(gold_for(data, from, to)) / float(trip_turns(data, from, to) * 2)
 
 
-## ¿Pasa la línea recta entre dos edificios por la frontera de un enemigo, según lo que conoce `who`?
+## ¿Pasa la línea recta entre dos edificios por la base de un enemigo, según lo que conoce `who`?
 static func crosses_enemy(state: GameState, data: GameData, who: String, from: Building, to: Building) -> bool:
-	var borders: Frontier = Frontier.of(state, data, who)
+	var base := EnemyBase.of(state, data, who)
 	var a: Vector2i = from.origin + from.size / 2
 	var b: Vector2i = to.origin + to.size / 2
 	var steps: int = maxi(maxi(absi(b.x - a.x), absi(b.y - a.y)), 1)
 	for i in steps + 1:
-		if borders.hostile(state, who, Vector2i((Vector2(a).lerp(Vector2(b), float(i) / steps)).round())):
+		if base.has(Vector2i((Vector2(a).lerp(Vector2(b), float(i) / steps)).round())):
 			return true
 	return false
 

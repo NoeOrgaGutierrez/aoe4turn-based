@@ -934,40 +934,10 @@ func work_split_rules() -> Dictionary:
 	return config["work_split"]
 
 
-## Casillas de frontera que da a su dueño un edificio de `kind` con la edad `age` (`Frontier`).
-func frontier_radius(kind: String, age: int) -> int:
-	var b: Dictionary = buildings.get(kind, {})
-	return int(b.get("frontier", config["frontier"]["default"])) + int(b.get("frontier_per_age", 0)) * (age - 1)
-
-
-## Vida (%) que pierde cada turno una tropa en la frontera de un enemigo (`Territory`).
-func attrition_pct() -> int:
-	return int(config["frontier"]["attrition_pct"])
-
-
-## A cuántas casillas tiene que estar el enemigo para ir a marcha rápida (`FastMarch`). 0 = no la hay.
-func fast_march_radius() -> int:
-	return int(config["fast_march"]["enemy_radius"])
-
-
-## Turnos para recuperar la capital antes de quedar fuera, según el ritmo de la partida (`Capital`).
-func capital_turns() -> int:
-	return paced(int(config["capital_turns"]))
-
-
-## Vida (%) que recupera cada turno una tropa en su propia frontera.
-func home_heal_pct() -> int:
-	return int(config["frontier"]["home_heal_pct"])
-
-
-## Casillas de territorio que dan 1 de oro por turno.
-func territory_gold_cells() -> int:
-	return int(config["frontier"]["gold_cells"])
-
-
-## Tope de oro por turno que da el territorio.
-func territory_gold_max() -> int:
-	return int(config["frontier"]["gold_max"])
+## A cuántas casillas de un edificio enemigo llega su base (`EnemyBase`).
+func enemy_base_radius(kind: String) -> int:
+	var rule: Dictionary = config["enemy_base"]
+	return int(rule.get(kind, rule["default"]))
 
 
 ## Reparar unas ruinas (`Ruins`): parte del coste y del trabajo de construir el edificio.

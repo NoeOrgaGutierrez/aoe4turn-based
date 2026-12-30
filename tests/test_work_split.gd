@@ -375,7 +375,7 @@ func test_idle_villagers_the_player_cannot_help_do_not_hold_the_turn() -> void:
 	s.state.sheltering["player"] = true
 	assert_true(WorkSplit.idle(s.state, s.data, "player").is_empty(), "a salvo no bloquea")
 	s.state.sheltering.erase("player")
-	# Nada que recoger dentro de la frontera: todos parados y ningún número lo arregla.
+	# Nada que recoger en ningún sitio: todos parados y ningún número lo arregla.
 	s.state.resources.clear()
 	for v in _villagers(s):
 		WorkSplit._stop(v)

@@ -176,13 +176,13 @@ static func reach(state: GameState, data: GameData, ids: Array[int], who: String
 	var out: Dictionary = {"safe": safe, "danger": danger, "targets": targets}
 	var lead: Unit = null
 	var steps: int = 0 # lo que anda si se mueve
-	var chase: int = 0 # lo que anda si ataca, sin marcha rápida
+	var chase: int = 0 # lo que anda si ataca
 	var hit_range: int = 0
 	for id in ids:
 		var u: Unit = state.units.get(id)
 		if u == null or u.owner != who or u.dead:
 			continue
-		steps = u.hurried(u.move_per_turn) if lead == null else mini(steps, u.hurried(u.move_per_turn))
+		steps = u.move_per_turn if lead == null else mini(steps, u.move_per_turn)
 		chase = u.move_per_turn if lead == null else mini(chase, u.move_per_turn)
 		hit_range = maxi(hit_range, data.unit_range(u) if u.attack > 0 else 0)
 		if lead == null:

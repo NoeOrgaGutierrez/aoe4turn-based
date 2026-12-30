@@ -117,8 +117,7 @@ static func take_down_barriers(state: GameState) -> Array[int]:
 static func reset_paths(state: GameState) -> void:
 	for u: Unit in state.units.values():
 		var o: Order = u.order
-		if o != null and o.is_active() and (o.type == Order.TYPE_MOVE or o.type == Order.TYPE_ATTACK_MOVE \
-				or o.type == Order.TYPE_EXPLORE):
+		if o != null and o.is_active() and o.type in [Order.TYPE_MOVE, Order.TYPE_EXPLORE]:
 			u.path.clear()
 
 

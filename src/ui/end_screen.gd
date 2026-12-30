@@ -29,7 +29,7 @@ static func title_for(winner: String, me: String = Unit.OWNER_PLAYER) -> String:
 	return String(TITLES.get(outcome_for(winner, me), ""))
 
 
-## Cómo ha caído el último en perder: rendido o sin su capital ("" = de otra forma).
+## Cómo ha caído el último en perder: rendido ("" = de otra forma).
 static func reason(state: GameState, data: GameData, me: String = "") -> String:
 	if state.eliminated.is_empty():
 		return ""
@@ -38,10 +38,6 @@ static func reason(state: GameState, data: GameData, me: String = "") -> String:
 	var name: String = state.name_of(who, data)
 	if TurnResolver.resigns(state, who):
 		return "Los %s se rinden" % name.to_lower() if many else "%s se rinde" % name
-	if state.capital_lost.has(who) and state.turn - int(state.capital_lost[who]) >= data.capital_turns():
-		if who == me:
-			return "No has recuperado tu capital a tiempo"
-		return "Los %s no han recuperado su capital" % name.to_lower() if many else "%s no ha recuperado su capital" % name
 	return ""
 
 

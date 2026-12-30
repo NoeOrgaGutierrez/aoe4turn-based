@@ -5,7 +5,6 @@ extends RefCounted
 
 
 static func run(ai: RivalAI) -> void:
-	save_capital(ai)
 	_mend(ai)
 	_new_center(ai)
 	_trade(ai)
@@ -26,28 +25,11 @@ static func wishes(ai: RivalAI) -> Array[String]:
 
 # --- Centros urbanos ---
 
-## Con la capital en ruinas, repararla va antes que todo, aunque haya enemigos encima: sin ella pierde al acabar el plazo (`Capital`). Si no
-## le llega, guarda lo que cuesta. true si ya se está reparando.
-static func save_capital(ai: RivalAI) -> bool:
-	if not ai._state.capital_lost.has(ai.who):
-		return false
-	var b: Building = Capital.of(ai._state, ai.who)
-	if b == null or not b.is_ruined():
-		return b != null
-	if ai._state.sheltering.has(ai.who):
-		ai._s.set_shelter(0, ai.who)
-	if _repair(ai, b):
-		return true
-	ai._center_savings = Ruins.repair_cost(ai._state, ai._data, b)
-	return false
-
-
 ## Sin centro urbano en pie: repara el caído o, si no puede, levanta otro donde le quede algo; mientras, junta madera y piedra. Las tropas
 ## defienden lo que haya.
 static func rebuild(ai: RivalAI) -> void:
 	if ai._villagers().is_empty():
 		return
-	var saved: bool = save_capital(ai)
 	var fallen: Building = null
 	var site: bool = false
 	for b: Building in ai._state.buildings.values():
@@ -61,10 +43,10 @@ static func rebuild(ai: RivalAI) -> void:
 		ai._tc = Building.new() # ni edificios: alrededor de sus aldeanos
 		ai._tc.origin = ai._villagers()[0].pos
 	RivalAITrabajo._care_for_sites(ai)
-	if not saved and not ai._state.capital_lost.has(ai.who) and not site and (fallen == null or not _repair(ai, fallen)) and ai._unlocked("town_center") and ai._can_pay("town_center"):
-		var frontier: Frontier = Frontier.of(ai._state, ai._data, ai.who)
+	if not site and (fallen == null or not _repair(ai, fallen)) and ai._unlocked("town_center") and ai._can_pay("town_center"):
+		var enemy := EnemyBase.of(ai._state, ai._data, ai.who)
 		for u in ai._villagers():
-			if not frontier.hostile(ai._state, ai.who, u.pos): # lejos de quien le ha echado
+			if not enemy.has(u.pos): # lejos de quien le ha echado
 				ai._place("town_center", u.pos, false)
 				break
 	var people: int = ai._villagers().size()
@@ -75,9 +57,6 @@ static func rebuild(ai: RivalAI) -> void:
 ## Guarda la piedra para el próximo centro urbano y, cuando ya la tiene, también la madera: nunca se juntan solas.
 ## No si le faltan tropas, casas o un depósito, o si ahorra para la edad.
 static func save(ai: RivalAI) -> void:
-	if ai._state.capital_lost.has(ai.who): # antes que nada, recuperar la capital
-		save_capital(ai)
-		return
 	if ai._p("plan_ahead") <= 0 or ai._needs_depot or not ai._reserved.is_empty() or not _wants_center(ai) or ai._army_short() \
 			or ai._saving_for_house() or not ai._threats().is_empty():
 		return
@@ -107,17 +86,16 @@ static func _found_center(ai: RivalAI) -> bool:
 	return spot != Pathfinder.NO_CELL and ai._place("town_center", spot, false) >= 0
 
 
-## Mina conocida fuera de su frontera con más recursos alrededor, más cerca de él que del enemigo; si no hay, junto a su base.
+## Mina conocida lejos de sus edificios (`_covered`) con más recursos alrededor, más cerca de él que del enemigo; si no hay, junto a su base.
 static func _center_spot(ai: RivalAI) -> Vector2i:
 	var enemy: Vector2i = ai._enemy_start()
-	var frontier: Frontier = Frontier.of(ai._state, ai._data, ai.who)
 	var mines: Array[ResourceNode] = ai._known_resources("gold") + ai._known_resources("stone")
 	var others: Array[ResourceNode] = ai._known_resources("food") + ai._known_resources("wood")
 	var best: Vector2i = Pathfinder.NO_CELL
 	var best_score: int = 0
 	for r in mines:
 		var d: int = RivalAI._dist_to(ai._tc, r.pos)
-		if frontier.owner_at(r.pos) == ai.who or d > ai._p("center_max_distance") \
+		if _covered(ai, r.pos) or d > ai._p("center_max_distance") \
 				or (enemy != Pathfinder.NO_CELL and RivalAI._cheb(r.pos, enemy) <= d):
 			continue
 		var score: int = 100 - d
@@ -129,6 +107,11 @@ static func _center_spot(ai: RivalAI) -> Vector2i:
 			best = r.pos
 			best_score = score
 	return best if best != Pathfinder.NO_CELL else ai._tc.origin - ai._toward_enemy(8)
+
+
+## ¿Tiene ya cerca un centro urbano suyo o, pegado, otro edificio?
+static func _covered(ai: RivalAI, at: Vector2i) -> bool:
+	return ai._own_buildings().any(func(b: Building) -> bool: return RivalAI._dist_to(b, at) <= ai._data.enemy_base_radius(b.kind))
 
 
 # --- Mercado ---
@@ -177,17 +160,17 @@ static func _best_destination(ai: RivalAI, from: Building) -> Building:
 	return null if all.is_empty() else all[0]
 
 
-## Destinos que valen, primero el que más oro da por turno: sin pasar de `trade_max_distance` ni pisar la frontera de un enemigo. Con
+## Destinos que valen, primero el que más oro da por turno: sin pasar de `trade_max_distance` ni ir a la base de un enemigo. Con
 ## `safe_now`, sin las rutas que tienen soldados enemigos a la vista a `trade_danger_radius` o menos.
 static func _destinations(ai: RivalAI, from: Building, safe_now: bool = false) -> Array[Building]:
 	var out: Array[Building] = []
 	var foes: Array[Unit] = []
 	if safe_now and ai._p("trade_danger_radius") > 0:
 		foes = RivalAIGuerra.visible_foes(ai).filter(func(u: Unit) -> bool: return u.attack > 0 and ai._data.is_military(u.kind))
-	var frontier: Frontier = Frontier.of(ai._state, ai._data, ai.who)
+	var base := EnemyBase.of(ai._state, ai._data, ai.who)
 	for b in Trade.destinations(ai._state, ai._data, ai.who):
 		var d: int = Building.gap(from, b)
-		if d > ai._p("trade_max_distance") or d < 8 or frontier.hostile(ai._state, ai.who, b.origin):
+		if d > ai._p("trade_max_distance") or d < 8 or base.has(b.origin):
 			continue
 		if not foes.any(func(u: Unit) -> bool: return Trade.near_route(from, b, u.pos, ai._p("trade_danger_radius"))):
 			out.append(b)

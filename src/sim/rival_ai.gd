@@ -202,7 +202,7 @@ func _unlocked(kind: String) -> bool:
 ## Recursos conocidos de `type` que no están en terreno enemigo.
 func _known_resources(type: String) -> Array[ResourceNode]:
 	if _known.is_empty():
-		var frontier: Frontier = Frontier.of(_state, _data, who)
+		var enemy := EnemyBase.of(_state, _data, who)
 		for t in WorkSplit.TYPES:
 			_known[t] = [] as Array[ResourceNode]
 		var ids: Array = _state.resources.keys()
@@ -211,7 +211,7 @@ func _known_resources(type: String) -> Array[ResourceNode]:
 			if _vision != null and not _vision.knows_resource(id):
 				continue
 			var r: ResourceNode = _state.resources[id]
-			if _known.has(r.type) and not frontier.hostile(_state, who, r.pos):
+			if _known.has(r.type) and not enemy.has(r.pos):
 				_known[r.type].append(r)
 	return _known.get(type, [] as Array[ResourceNode])
 
@@ -470,10 +470,10 @@ func _place(kind: String, center: Vector2i, walkable_ok: bool) -> int:
 		if da != db:
 			return da < db
 		return a.y < b.y or (a.y == b.y and a.x < b.x))
-	var frontier: Frontier = Frontier.of(_state, _data, who)
+	var enemy := EnemyBase.of(_state, _data, who)
 	for origin in cells:
-		if not _free_spot(origin, size, walkable_ok) or frontier.hostile(_state, who, origin) \
-				or frontier.hostile(_state, who, origin + size - Vector2i.ONE) \
+		if not _free_spot(origin, size, walkable_ok) or enemy.has(origin) \
+				or enemy.has(origin + size - Vector2i.ONE) \
 				or threats.any(func(t: Unit) -> bool: return _cheb(t.pos, origin) <= _p("site_danger")):
 			continue
 		var r: Dictionary = _s.order_site(kind, origin, RivalAITrabajo.crew(self, kind), who)

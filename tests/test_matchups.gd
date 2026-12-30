@@ -68,7 +68,6 @@ func test_dano_con_bonus_del_triangulo() -> void:
 func test_el_resolvedor_aplica_el_bonus_a_unidades() -> void:
 	var s := _game()
 	s.state.civs = {"player": "rus", "rival": "rus"} # sin la alarma de los ingleses
-	plain_ground(s.data)
 	s.data.buildings["town_center"].erase("defense") # ni dispare el centro urbano
 	s.state.units.clear() # que no peguen también los garroteros del principio
 	var sp := _unit(s, "spearman", "player", Vector2i(20, 20))

@@ -61,8 +61,6 @@ var crew: int = 1
 var relocate_building_id: int = -1
 ## Modo "Mover": el siguiente clic izquierdo en el mapa da la orden (y solo entonces se dibuja la ruta).
 var move_mode: bool = false
-## Con `move_mode`, el clic da la orden «avanzar atacando» (#243, parte 6) en vez de Mover.
-var attack_move: bool = false
 ## En ese modo ya se ha encolado algo: se sigue encolando hasta soltar Mayús.
 var _chaining: bool = false
 var _press_pos: Vector2 = Vector2.ZERO
@@ -106,11 +104,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	if move_mode:
 		if _move_input(event):
 			return
-	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
-			and (event as InputEventKey).keycode == KEY_A and not (event as InputEventKey).shift_pressed \
-			and not (event as InputEventKey).ctrl_pressed and not (event as InputEventKey).alt_pressed and not move_mode:
-		start_attack_move()
-		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
@@ -180,24 +173,7 @@ func start_move() -> void:
 	message.emit("Pulsa en el mapa para mover; con Mayús encolas varios destinos (clic derecho o Esc cancela)")
 
 
-## Modo «avanzar atacando» (botón o tecla A): el siguiente clic izquierdo en el mapa da la orden a los soldados.
-func start_attack_move() -> void:
-	if session == null or selected.is_empty() or session.is_resolving:
-		return
-	var any: bool = false
-	for id in selected:
-		var u: Unit = session.state.units.get(id)
-		if u != null and u.attack > 0 and session.data.is_military(u.kind):
-			any = true
-	if not any:
-		return
-	move_mode = true
-	attack_move = true
-	message.emit("Pulsa en el mapa para avanzar atacando; con Mayús encolas varios destinos (clic derecho o Esc cancela)")
-
-
 func cancel_move() -> void:
-	attack_move = false
 	_chaining = false
 	if not move_mode:
 		return
@@ -214,13 +190,7 @@ func _move_input(event: InputEvent) -> bool:
 			if (event as InputEventMouseButton).shift_pressed and _queue_at(get_global_mouse_position()):
 				_chaining = true
 				return true
-			if attack_move:
-				var cell: Vector2i = view.world_to_cell(get_global_mouse_position())
-				if session.order_attack_move(selected, cell)["ok"]:
-					view.add_marker("attack", cell)
-					_sonar_orden()
-			else:
-				_order_at(get_global_mouse_position())
+			_order_at(get_global_mouse_position())
 			cancel_move()
 			return true
 		if button == MOUSE_BUTTON_RIGHT:
@@ -677,7 +647,6 @@ func select_building(id: int) -> void:
 
 func _set_selected(ids: Array[int]) -> void:
 	move_mode = false
-	attack_move = false
 	over_map = false
 	selected = ids
 	_preview_key = []
@@ -685,18 +654,15 @@ func _set_selected(ids: Array[int]) -> void:
 
 
 
-## Encola detrás de lo que ya tienen mandado atacar lo que hay en `mouse` o ir hasta ahí (avanzando si es lo que se está eligiendo).
+## Encola detrás de lo que ya tienen mandado atacar lo que hay en `mouse` o ir hasta ahí.
 ## false si ahí no se puede encolar nada: vale la orden normal.
 func _queue_at(mouse: Vector2) -> bool:
 	var cell: Vector2i = view.world_to_cell(mouse)
 	var foe: int = _enemy_at(mouse)
 	var foe_building: int = _enemy_building_at(mouse)
-	var kind: String = Order.TYPE_ATTACK_MOVE if attack_move else Order.TYPE_MOVE
+	var kind: String = Order.TYPE_MOVE
 	var place: int = _building_at(mouse)
-	if attack_move:
-		foe = -1
-		foe_building = -1
-	elif foe >= 0 or foe_building >= 0:
+	if foe >= 0 or foe_building >= 0:
 		kind = Order.TYPE_ATTACK
 	elif _resource_at(mouse) >= 0 or (place >= 0 and _trades_at(session.state.buildings[place])):
 		return false

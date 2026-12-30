@@ -403,7 +403,7 @@ static func next_resource(state: GameState, data: GameData, u: Unit, type: Strin
 	return Places.new(state, data, u.owner).best(type, [u] as Array[Unit]).get("goal") as ResourceNode
 
 
-## Sitios donde puede trabajar la gente de `who`, del mejor al peor. En la frontera de un enemigo, solo lo que tenga al lado un depósito propio. Lo que cuesta cada uno es, sobre todo, los pasos que hay
+## Sitios donde puede trabajar la gente de `who`, del mejor al peor. En la base de un enemigo, solo lo que tenga al lado un depósito propio. Lo que cuesta cada uno es, sobre todo, los pasos que hay
 ## andando hasta un depósito propio (se hacen en cada viaje) y luego los que da el aldeano para llegar (una sola vez); a igual
 ## distancia, se prefiere un depósito con muchos recursos alrededor. Desde `per_resource` aldeanos, cada uno de más en el mismo
 ## recurso cuesta como `crowd_weight`: se reparten por un bosque, pero nadie cruza el mapa teniendo una mina al lado.
@@ -418,14 +418,13 @@ class Places:
 	var _sites: Dictionary = {} # tipo -> sitios {goal, steps, cost, stand, near, room}, el mejor primero
 	var _farms: Array[Dictionary] = []
 	var _costs: Dictionary = {} # id de recurso -> cost
-	var _frontier: Frontier
+	var _enemy: EnemyBase
 	var _stores: Dictionary = {} # tipo -> depósitos propios (`_depots`)
 	var risky: bool = false # `best` ha descartado algún sitio por el peligro
 	var _foes: Array[Dictionary] = []
 	var _danger: Dictionary = {} # casilla -> hay un enemigo cerca
 	var _fields: Dictionary = {} # tipo -> pasos desde cada casilla hasta un depósito
 	var _walks: Dictionary = {} # aldeano y destino -> ese camino pasa cerca de un enemigo
-	var _hostile: Dictionary = {} # plaza (`Frontier.cells`) -> es de un enemigo
 	var _routes: Dictionary = {} # id de recurso o de granja -> el viaje al depósito pasa cerca de un enemigo
 
 	func _init(state: GameState, data: GameData, who: String) -> void:
@@ -433,7 +432,7 @@ class Places:
 		_data = data
 		_who = who
 		_rules = data.work_split_rules()
-		_frontier = Frontier.of(state, data, who)
+		_enemy = EnemyBase.of(state, data, who)
 		_foes = Flee.foes(state, data, who)
 		recount()
 
@@ -491,15 +490,10 @@ class Places:
 		return not threatened(u.order.target_pos) \
 			and (u.order.type != Order.TYPE_GATHER or _open(WorkSplit.work_of(u), u.order.target_pos))
 
-	## ¿Se recoge `type` en `cell`? En cualquier sitio, pero en la frontera de un enemigo solo con un depósito propio cerca: nadie se mete
-	## en su base por su cuenta.
+	## ¿Se recoge `type` en `cell`? En cualquier sitio, pero en la base de un enemigo (`EnemyBase`) solo con un depósito propio cerca: nadie se
+	## mete en ella por su cuenta.
 	func _open(type: String, cell: Vector2i) -> bool:
-		var seat: int = _frontier.cells[cell.y * _frontier.width + cell.x]
-		if seat == 0:
-			return true
-		if not _hostile.has(seat):
-			_hostile[seat] = _frontier.hostile(_state, _who, cell)
-		if not _hostile[seat]:
+		if not _enemy.has(cell):
 			return true
 		return _depots(type).any(func(b: Building) -> bool: return WorkSplit._gap(cell, b) <= int(_rules["around_radius"]))
 

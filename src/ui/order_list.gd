@@ -33,7 +33,6 @@ const REASONS := {
 	"sheltering": "Tus aldeanos están a salvo: antes mándalos volver al trabajo",
 	"cannot_work": "No te quedan aldeanos",
 	"occupied": "Hay aldeanos a salvo dentro",
-	"capital": "Es tu capital: no se puede eliminar",
 	"last_center": "Es tu único centro urbano",
 }
 const TYPE_NAMES := {"food": "comida", "wood": "madera", "gold": "oro", "stone": "piedra"}
@@ -101,7 +100,6 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 		ex["active"] = exploring
 		out.append(ex)
 	if not stances.is_empty():
-		out.append(_entry("attack_move", "attack_move", "", {}, state, resolving, "", data))
 		# Posturas (#243, parte 5): activa la que tienen todos los soldados seleccionados.
 		for st: String in Unit.STANCES:
 			var e: Dictionary = _entry("stance:" + st, "stance_" + st, "", {}, state, resolving, "", data)
@@ -168,8 +166,7 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 		fix["description"] += " Son %d turnos de trabajo de un aldeano." % Ruins.repair_effort(data, b.kind)
 		if not data.is_monument(b.kind):
 			out.append(fix)
-		if not Capital.is_capital(state, b):
-			out.append(_entry("clear_ruins", "clear_ruins", "", {}, state, resolving, "", data))
+		out.append(_entry("clear_ruins", "clear_ruins", "", {}, state, resolving, "", data))
 		return out
 	if not b.complete:
 		var e: Dictionary = _entry("cancel_site", "cancel_site", "", {}, state, resolving, "", data)

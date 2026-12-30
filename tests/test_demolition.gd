@@ -82,7 +82,7 @@ func test_farmers_get_another_job() -> void:
 func test_what_cannot_be_demolished() -> void:
 	var s := _session()
 	var center: Building = _center(s)
-	assert_eq(Demolition.can_demolish(s.state, s.data, center), "capital")
+	assert_eq(Demolition.can_demolish(s.state, s.data, center), "last_center")
 	assert_false(s.demolish_building(center.id))
 	var house: Building = _building(s, "house")
 	assert_false(s.demolish_building(house.id, "rival"), "solo los propios")
@@ -145,6 +145,6 @@ func test_the_panel_offers_it_last() -> void:
 	var last: Dictionary = orders.call(_center(s))[-1]
 	assert_eq(last["id"], "demolish")
 	assert_false(last["enabled"])
-	assert_eq(last["reason"], "Es tu capital: no se puede eliminar")
+	assert_eq(last["reason"], OrderList.REASONS["last_center"])
 	house.owner = "rival"
 	assert_eq(orders.call(house), [])

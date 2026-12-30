@@ -11,8 +11,8 @@ static func run(ai: RivalAI) -> void:
 	_cancel_tech(ai, threats)
 
 
-## Se rinde cuando ya no puede ganar: si lleva `surrender_turns` turnos (la mitad sin su capital) con el enemigo en casa, con menos del
-## `surrender_pct` por ciento de su fuerza y sin su capital o con menos del `surrender_workers_pct` de los aldeanos que llegó a tener: perder
+## Se rinde cuando ya no puede ganar: si lleva `surrender_turns` turnos (la mitad sin ningún centro urbano en pie) con el enemigo en casa, con menos del
+## `surrender_pct` por ciento de su fuerza y sin centro urbano o con menos del `surrender_workers_pct` de los aldeanos que llegó a tener: perder
 ## las tropas no basta, se pueden reponer. Los turnos mejores descuentan. Nunca antes de `surrender_from` ni con un aliado en pie. Lo aplica
 ## `TurnResolver` al acabar el turno.
 static func surrender(ai: RivalAI) -> void:
@@ -20,7 +20,7 @@ static func surrender(ai: RivalAI) -> void:
 	if ai._p("surrender_turns") <= 0 or ai._state.turn < ai._paced("surrender_from") \
 			or ai._state.active_players().any(func(o: String) -> bool: return o != ai.who and ai._state.allied(o, ai.who)):
 		return
-	var lost: bool = ai._state.capital_lost.has(ai.who)
+	var lost: bool = not ai._own_buildings("town_center").any(func(b: Building) -> bool: return b.complete and not b.is_ruined())
 	var people: int = RivalAITrabajo.count(ai)
 	mem["most_workers"] = maxi(int(mem.get("most_workers", 0)), people)
 	var ruined: bool = lost or people * 100 < int(mem["most_workers"]) * ai._p("surrender_workers_pct")
