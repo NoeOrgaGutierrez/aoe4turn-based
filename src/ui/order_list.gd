@@ -430,9 +430,9 @@ static func _school_orders(out: Array[Dictionary], state: GameState, data: GameD
 ## «Fuerte contra jinetes (×1,5). Débil contra arqueros.» según `class`/`bonus` de `data/` ("" si no hay ventajas).
 static func matchup_text(data: GameData, unit_kind: String) -> String:
 	var parts: Array[String] = []
-	# Sin las propias de cada civilización y solo las que puede encontrarse: de su edad, la anterior o la siguiente.
+	# Sin las propias de cada civilización ni el general, y solo las que puede encontrarse: de su edad, la anterior o la siguiente.
 	var common: Callable = func(k: String) -> bool:
-		return data.kind_civ(k) == "" and absi(data.kind_age(k) - data.kind_age(unit_kind)) <= 1
+		return data.kind_civ(k) == "" and data.max_owned(k) == 0 and absi(data.kind_age(k) - data.kind_age(unit_kind)) <= 1
 	var strong: Array[String] = data.strong_against(unit_kind).filter(common)
 	if not strong.is_empty():
 		var names: Array[String] = []

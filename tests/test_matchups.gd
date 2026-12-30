@@ -49,7 +49,7 @@ func test_datos_de_clase_y_bonus() -> void:
 	assert_eq(d.bonus_vs("archer", "spear"), 1.5)
 	assert_eq(d.bonus_vs("spearman", "archer"), 1.0, "sin bonus fuera del triángulo")
 	assert_eq(d.strong_against("spearman"), ["horseman", "knight", "cuirassier", "dragoon", "tank",
-		"royal_knight", "warrior_monk", "khan", "mangudai"] as Array[String])
+		"royal_knight", "warrior_monk", "general", "khan", "mangudai"] as Array[String])
 	assert_eq(d.weak_against("horseman"), ["spearman", "swordsman", "halberdier", "machine_gunner", "anti_tank",
 		"samurai", "landsknecht"] as Array[String])
 

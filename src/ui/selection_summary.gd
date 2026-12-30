@@ -7,7 +7,7 @@ extends RefCounted
 ##   "mode": "empty" | "unit" | "units" | "building",
 ##   "title": nombre ("Aldeano", "3 aldeanos", "5 unidades", "Casa"),
 ##   "detail": una línea de estado con iconos de `IconText` ("" si no hay),
-##   "place": lo que le cambia el daño donde está (rodeada, en un vado, entre árboles),
+##   "place": lo que le cambia el daño donde está (rodeada, en un vado, entre árboles, con un general) y si tiene suministros,
 ##   "life": su vida y, en una tropa o un edificio que dispara, ataque, armadura y alcance (no está si no se sabe),
 ##   "posts": en un depósito propio, los aldeanos y los puestos de los bosques y las minas que cubre (`WorkPosts`),
 ##   "portrait": clave del catálogo de arte ("" si no hay),
@@ -51,7 +51,7 @@ static func summarize(state: GameState, data: GameData, unit_ids: Array[int], bu
 	if units.is_empty():
 		return empty()
 	if units.size() == 1:
-		return _single(units[0], data, state)
+		return _single(units[0], data, state, viewer)
 	return _group(units, data)
 
 
@@ -209,7 +209,7 @@ static func _income_text(state: GameState, b: Building, data: GameData) -> Strin
 	return " · ".join(parts)
 
 
-static func _single(u: Unit, data: GameData, state: GameState) -> Dictionary:
+static func _single(u: Unit, data: GameData, state: GameState, viewer: String) -> Dictionary:
 	var out: Dictionary = empty()
 	out["mode"] = "unit"
 	out["title"] = data.display_name(u.kind)
@@ -250,10 +250,40 @@ static func _single(u: Unit, data: GameData, state: GameState) -> Dictionary:
 	out["detail"] = detail
 	out["life"] = stats_text(u, data) if stats else "{life} %d/%d" % [u.hp, u.max_hp]
 	out["place"] = Battleground.notes(state, data, u)
+	if u.owner == viewer:
+		out["place"] = "  ".join([out["place"], support_text(state, data, u)]).strip_edges()
 	var change: int = Territory.change(state, data, u)
 	if change != 0: # lo que gana o pierde al acabar el turno por estar en esa frontera
 		var hp: String = "%d/%d" % [u.hp, u.max_hp]
 		out["life"] = String(out["life"]).replace(hp, "%s (%s)" % [hp, "−%d" % -change if change < 0 else "+%d" % change])
+	return out
+
+
+## Lo que da un general o un carro de suministros y a cuántas tropas, o lo que le dan a `u` los que tiene cerca.
+static func support_text(state: GameState, data: GameData, u: Unit) -> String:
+	var def: Dictionary = data.units[u.kind]
+	var parts: Array[String] = []
+	if def.has("aura") or def.has("supply"):
+		var radius: int = int(def.get("aura", def.get("supply"))["radius"])
+		var near: int = state.units.values().filter(func(o: Unit) -> bool:
+			return o.id != u.id and not o.dead and o.attack > 0 and data.is_military(o.kind) \
+				and (o.owner == u.owner or def.has("supply") and state.allied(o.owner, u.owner)) \
+				and maxi(absi(o.pos.x - u.pos.x), absi(o.pos.y - u.pos.y)) <= radius).size()
+		parts.append("%s  {army_form} %d" % [aura_text(def["aura"]) if def.has("aura") else "{supply} {range} %d" % radius, near])
+	elif data.is_military(u.kind):
+		var gain: Dictionary = {"attack": UnitTraits.aura(state, data, u, "attack"), "armor": UnitTraits.aura(state, data, u, "armor")}
+		if gain["attack"] + gain["armor"] > 0:
+			parts.append(aura_text(gain))
+		if not u.flying and Frontier.of(state, data, u.owner).hostile(state, u.owner, u.pos) and Territory.supplied(state, data, u):
+			parts.append("{supply}")
+	return "  ".join(parts)
+
+
+static func aura_text(gain: Dictionary) -> String:
+	var out: String = "{general}"
+	for stat: String in ["attack", "armor"]:
+		if int(gain.get(stat, 0)) > 0:
+			out += " +%d {%s}" % [int(gain[stat]), stat]
 	return out
 
 
