@@ -578,6 +578,8 @@ func _on_order_pressed(id: String) -> void:
 			attack_move_requested.emit()
 		"stance":
 			session.set_stance(selected_ids, parts[1])
+		"retreat":
+			session.set_retreat(selected_ids, int(parts[1]))
 		"guard":
 			session.set_guard(selected_ids, parts[1])
 		"army":

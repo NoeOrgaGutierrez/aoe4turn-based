@@ -139,7 +139,12 @@ static func _place_support(ai: RivalAI) -> void:
 			at = _behind(ai, RivalAIGuerra._front(ai, out))
 	elif not ai._threats().is_empty() and not men.is_empty():
 		at = _behind(ai, men)
+	var ids: Array[int] = []
+	ids.assign(team.map(func(u: Unit) -> int: return u.id))
+	ai._s.set_retreat(ids, ai._data.retreat_steps().max(), ai.who) # valen más vivos
 	for u in team:
+		if u.retreat > 0 and u.hp * 100 < u.max_hp * u.retreat and at != ai._rally_pos():
+			continue # herido: sigue yendo a casa
 		if at != Pathfinder.NO_CELL and (RivalAI._cheb(u.pos, at) > 1 or _in_danger(ai, u.pos)):
 			ai._s.order_move([u.id] as Array[int], at, ai.who)
 

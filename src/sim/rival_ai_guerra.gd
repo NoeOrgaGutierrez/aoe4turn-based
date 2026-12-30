@@ -34,12 +34,15 @@ static func run(ai: RivalAI) -> void:
 	_defend(ai, home, threats)
 
 
-## Los de casa, a la defensiva: no salen detrás del primero que pase. Los que están fuera, agresivos.
+## Los de casa, emboscados o a la defensiva: no salen detrás del primero que pase. Los que están fuera, agresivos.
 static func _stances(ai: RivalAI, soldiers: Array[Unit], home: Array[Unit]) -> void:
 	if ai._p("focus") <= 0:
 		return
 	var away: Array[Unit] = soldiers.filter(func(u: Unit) -> bool: return not home.has(u))
-	ai._s.set_stance(_ids(home), Unit.STANCE_DEFENSIVE, ai.who)
+	# Sin nadie a la vista, los de cuerpo a cuerpo esperan emboscados: el primero que se acerque recibe un golpe más fuerte.
+	var hidden: Array[Unit] = home.filter(func(u: Unit) -> bool: return ai._threats().is_empty() and ai._data.unit_range(u) <= 1)
+	ai._s.set_stance(_ids(hidden), Unit.STANCE_AMBUSH, ai.who)
+	ai._s.set_stance(_ids(home.filter(func(u: Unit) -> bool: return not hidden.has(u))), Unit.STANCE_DEFENSIVE, ai.who)
 	ai._s.set_stance(_ids(away), Unit.STANCE_AGGRESSIVE, ai.who)
 
 

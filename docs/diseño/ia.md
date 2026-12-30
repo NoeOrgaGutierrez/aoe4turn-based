@@ -164,6 +164,8 @@ fuerzas** (`ratio`: 100 = igualados): vida y daño de cada lado, con las ventaja
 - **General y suministros** (`RivalAICivs._place_support`): los entrena en el centro urbano cuando ya tiene `support_min_men` tropas. El general no
   cuenta como tropa que lucha: él y los carros van con el centro de la vanguardia, en la casilla de una tropa que ningún enemigo alcance, o al
   punto de reunión. El kan sí lucha, porque dispara.
+- **Órdenes con condición** (normal y difícil): en casa, sin amenazas a la vista, los de cuerpo a cuerpo esperan emboscados y los que disparan, a
+  la defensiva. El general y los carros de suministros se retiran al 50 % de su vida (`combate.md`).
 - **Incursiones** (difícil): con `raid_size` (3) jinetes en casa, salen a por el comerciante que el enemigo tenga en un recurso raro (si lo ha
   visto allí) o, si no, a por los aldeanos que ha visto, y huyen si les superan.
 - **Golpes que sobran** (`RivalAIGuerra.share_spare`, con `focus`): dadas todas las órdenes, cada escuadra a la que le sobran manda los suyos a
