@@ -444,6 +444,9 @@ func _on_troops_acted(events: Array[Dictionary]) -> void:
 var _at_once: bool = false
 ## Lo que se anima es una orden recién dada, no un turno.
 var _acting: bool = false
+## La animación acaba de empezar: su primer fotograma no cuenta lo que se ha tardado en calcular el turno, que se saltaría.
+var _fresh: bool = false
+const FIRST_STEP := 1.0 / 30.0
 
 
 ## ¿Hay alguien andando por una orden recién dada? Antes de acabar el turno se le deja llegar; los golpes no se esperan.
@@ -521,6 +524,7 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 			_finish_next_frame()
 	else:
 		_animating = true
+		_fresh = true
 
 
 ## Escenas del turno que enseñará la cámara; ninguna si no hay cámara o el jugador la ha quitado.
@@ -861,6 +865,9 @@ func _process(delta: float) -> void:
 	if frozen:
 		drawer.queue_redraw()
 		return
+	if _fresh:
+		_fresh = false
+		delta = minf(delta, FIRST_STEP)
 	var step: float = delta * ((animator as TurnShow).pace() if animator is TurnShow else 1.0)
 	_gesture_clock += step
 	animator.advance(step)
