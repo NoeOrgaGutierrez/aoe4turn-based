@@ -169,7 +169,7 @@ func unit_cost(kind: String) -> Dictionary:
 ## Figuras de un grupo de `kind` (`Squads`). En `data/units.json`, la vida, el ataque, el coste, los turnos, la carga y lo que recoge
 ## son los de una figura.
 func squad(kind: String) -> int:
-	return int(units[kind].get("squad", 1))
+	return int(units.get(kind, {}).get("squad", 1))
 
 
 ## Las figuras de una escuadra se entrenan juntas: cada una de más alarga el encargo solo `squad_extra_turns` de lo que tarda una.
