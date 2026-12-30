@@ -99,7 +99,7 @@ func test_samurai_desvia_solo_el_primer_golpe() -> void:
 	var samurai := _unit(s, data, "samurai", Vector2i(5, 5))
 	samurai.hp = 60
 	samurai.stance = Unit.STANCE_HOLD
-	for pos in [Vector2i(4, 5), Vector2i(6, 5)]:
+	for pos in [Vector2i(4, 5), Vector2i(5, 4)]: # en lados vecinos: si fueran opuestos lo rodearían
 		var foe := _unit(s, data, "swordsman", pos, "rival")
 		var o := Order.new()
 		o.type = Order.TYPE_ATTACK
