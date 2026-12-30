@@ -33,7 +33,7 @@ En un mercado propio (`MarketPanel`). Se pone al día con cada orden y al pasar 
 
 - Arriba, cuántos comerciantes tiene, el oro por turno que dan entre todos (aproximado: cuenta en línea recta) y el que viene de camino.
 - **Destinos**, primero el que más renta: comerciantes que van a él, oro por viaje, turnos de ida y vuelta y oro por turno de cada uno.
-  Un aviso si la línea recta cruza la frontera conocida de un enemigo. «Todos» manda allí a todos, también a los futuros.
+  Un aviso si la línea recta cruza la base conocida de un enemigo. «Todos» manda allí a todos, también a los futuros.
 - **Comerciantes**, uno por fila: adónde va, turnos que le faltan, qué lleva y su vida si está herido. Un desplegable le da un destino
   propio («Auto» es el del mercado). «Ver» lo selecciona y lleva la cámara a él.
 - Botones: entrenar otro, repetir, repartirlos por igual entre los destinos, parar o reanudar el comercio y enviar a un aliado.
@@ -44,7 +44,7 @@ En un mercado propio (`MarketPanel`). Se pone al día con cada orden y al pasar 
   las bases y en sitios a los que se llega andando.
 - Sirven a todos, no son de nadie y no se pueden atacar. Los comerciantes que van y vienen, sí.
 - Hay que descubrirlos. En el minimapa salen en dorado.
-- No dan frontera. El mercado sí la amplía, como los demás edificios (`fronteras.md`), y los comerciantes cruzan las de cualquiera.
+- Los comerciantes pueden pasar por la base de un enemigo.
 
 ## Intercambiar oro por recursos
 

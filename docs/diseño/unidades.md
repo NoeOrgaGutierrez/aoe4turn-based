@@ -87,7 +87,7 @@ Es solo dibujo: no cambia ninguna regla ni la casilla de nadie.
 - Las órdenes son persistentes: siguen turno tras turno hasta completarse o cambiarse.
 - **Encolar órdenes con Mayús** (Noe, 29 dic 2026: «encolar ordenes en los turnos a las unidades manteniendo pulsado el shift al
   clickar»; `GameSession.order_next`, `Unit.queue`): con `Mayús` pulsado, el clic derecho no cambia la orden, sino que pone otra detrás. Vale
-  para mover, atacar a una tropa o edificio, avanzar atacando (`A` y clics izquierdos con `Mayús`) y el botón de exploración automática.
+  para mover, atacar a una tropa o edificio y el botón de exploración automática.
   - La siguiente empieza sola al acabar la anterior. Entre destinos **no se para**: si le queda movimiento ese turno, sigue
     hacia el siguiente. Un ataque encolado empieza el turno después de llegar.
   - Si un objetivo encolado ya ha caído, se salta; si no se ve, va a donde se vio por última vez.
@@ -112,7 +112,7 @@ Es solo dibujo: no cambia ninguna regla ni la casilla de nadie.
 
 - Con dos o más tropas seleccionadas, «Formar ejército» las junta (`Unit.army`, `GameSession.set_army`). Desde entonces
   un clic en una **selecciona a todas** (con `Mayús` se quita o se añade una sola) y con una orden se mueven todas.
-- Al mover o avanzar atacando van al **paso de la más lenta** de las que reciben la orden (`Order.pace`), para llegar
+- Al mover van al **paso de la más lenta** de las que reciben la orden (`Order.pace`), para llegar
   juntas. Al atacar a un objetivo concreto, cada una va a su velocidad.
 - Para sumar tropas se seleccionan junto al ejército y se vuelve a formar; «Deshacer ejército» las suelta. Aldeanos y
   exploradores no entran.
@@ -185,7 +185,7 @@ ver `edificios.md`, Construcción).
 - **#243 (diseño, pendiente):** el movimiento se resuelve **paso a paso y a la vez** para todas las unidades (ver
   `turnos.md`); entrar en una casilla vecina a un soldado enemigo **detiene** a la unidad ese turno (zona de control; los aldeanos y
   exploradores no la crean); la regla de «fin del turno en casilla llena» alterna qué bando tiene prioridad cada turno (en vez de
-  «id menor»); los soldados tienen **postura** (agresiva, defensiva, quieta; ver `combate.md`) y la orden **avanzar atacando**.
+  «id menor»); los soldados tienen **postura** (agresiva, defensiva, quieta; ver `combate.md`).
   Las unidades propias se siguen atravesando.
 
 ## Plan del turno siguiente (#205)

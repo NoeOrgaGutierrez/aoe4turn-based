@@ -146,11 +146,10 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
   a la que llegará el turno siguiente (con la casilla final marcada) y, atenuado, el resto de su ruta. Desaparece al deseleccionar.
   La unidad anda su parte de este turno en cuanto recibe la orden (ver `turnos.md`); el rastro es lo que le queda.
 - **Órdenes encoladas** (`Mayús` al ordenar, reglas en `unidades.md`): lo seleccionado enseña una línea a rayas de cada destino al siguiente,
-  con su número (dorado; rojo si es atacar). Con `Mayús` pulsado, otra línea blanca va del último destino al ratón. Con «Mover» o
-  «Avanzar atacando», el modo sigue hasta soltar `Mayús`. En Firefox, `Mayús`+clic derecho abre además el menú del navegador:
+  con su número (dorado; rojo si es atacar). Con `Mayús` pulsado, otra línea blanca va del último destino al ratón. Con «Mover»,
+  el modo sigue hasta soltar `Mayús`. En Firefox, `Mayús`+clic derecho abre además el menú del navegador:
   ahí conviene «Mover» y clics izquierdos.
-- **Posturas y avanzar atacando (#243, diseño)**: botones de postura de las unidades militares en el panel de selección y botón/tecla **A**
-  «Avanzar atacando» en las órdenes (detalle en `combate.md`).
+- **Posturas (#243)**: botones de postura de las unidades militares en el panel de selección (detalle en `combate.md`).
 - Descripción emergente: al pasar el ratón sale un cuadro con el nombre (dorado), la descripción, el coste con icono (en rojo lo
   que falta) y, si el botón está desactivado, el motivo (faltan recursos, cola llena, población al máximo, resolviendo turno). Nombres,
   iconos y descripciones salen de `data/`: `description` en `units.json` y `buildings.json`, y `data/orders.json` para las órdenes
@@ -245,7 +244,7 @@ Con un menú abierto las teclas no llegan al juego y `Esc` cierra el de más arr
   selecciona en amarillo y pone «(aliado)». Cada
   jugador se llama como su pueblo («Franceses», «Franceses 2»), y así se nombra lo suyo («Arquero de los franceses»).
 - **Pausa** (`PauseMenu`, `Esc` en partida): Seguir jugando, Guardar, Cargar, Opciones y Salir al menú. Si algo usa `Esc`
-  antes (colocar un edificio, mover, avanzar atacando, la confirmación de rendirse), cancela eso y no abre la pausa. No
+  antes (colocar un edificio, mover, la confirmación de rendirse), cancela eso y no abre la pausa. No
   se abre mientras se resuelve el turno. Con la partida acabada, Guardar está desactivado.
   Un botón del HUD bajo el ratón con ayuda emergente abierta se come el primer `Esc` (Godot cierra la ayuda): se vuelve a pulsar.
 - **Ranuras** (`SaveSlotsPanel`, modos Guardar y Cargar): 5 manuales y 1 automática. Cada fila muestra nombre, fecha y

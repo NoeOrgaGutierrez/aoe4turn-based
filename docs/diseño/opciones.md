@@ -25,7 +25,7 @@ tesoros no cambian.
 | Rápido | 150 % | 67 % |
 | Muy rápido | 200 % | 50 % |
 
-Los tiempos se redondean y nunca bajan de 1 turno. Los costes, el movimiento, el combate y el oro del comercio y de las fronteras no
+Los tiempos se redondean y nunca bajan de 1 turno. Los costes, el movimiento, el combate y el oro del comercio no
 cambian.
 
 - **Era inicial** (1 a 6): todos empiezan en ella, con las mejoras y evoluciones de las eras anteriores ya hechas (las de esa era se
