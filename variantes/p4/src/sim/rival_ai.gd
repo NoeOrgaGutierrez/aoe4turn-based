@@ -282,7 +282,7 @@ func _target_age() -> int:
 	if next > _last_age() or Progress.monument_in_progress(_state, who) \
 			or RivalAITrabajo.count(self) < _p("age_min_villagers") + 2 * (next - 2):
 		return 0
-	if next > 2 and _p("plan_ahead") > 0 and _too_weak_to_age() and _state.turn < _age_turn(next) + _paced("age_patience"):
+	if next > 2 and _p("plan_ahead") > 0 and _too_weak_to_age():
 		return 0 # antes, las tropas: avanzar sin ejército es regalar la base
 	return next if _state.turn >= _age_turn(next) else 0
 
@@ -302,7 +302,7 @@ func _advance_age() -> void:
 			return
 		_place("monument:" + _best_option(options, target), _tc.origin + _tc.size / 2, false)
 	elif r["reason"] == "no_resources" and _threats().is_empty() \
-			and (target == 2 or _state.turn >= _age_turn(target) + _paced("age_patience") or not (_too_weak_to_age() if _p("plan_ahead") > 0 else _army_short())):
+			and (target == 2 or not (_too_weak_to_age() if _p("plan_ahead") > 0 else _army_short())):
 		# Solo cuando ya tiene buena parte (`age_reserve_pct`): si guardase desde cero, dejaría de crecer muchos turnos.
 		# Pasados `age_patience` turnos de su plan, guarda igualmente para no quedarse atascado en la edad.
 		var cost: Dictionary = _data.age_cost(target)
