@@ -18,6 +18,7 @@
   "outmatched_pct": 60,
   "age_army_pct": 60,
   "surrender_turns": 8,
+  "surrender_crushed_turns": 15,
   "surrender_workers_pct": 50,
   "surrender_from": 60,
   "surrender_pct": 15,
