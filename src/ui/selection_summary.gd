@@ -157,16 +157,11 @@ static func rare_text(state: GameState, data: GameData, b: Building, viewer: Str
 ## Cuántos comerciantes salen de este mercado, adónde van y lo que espera para los aliados.
 static func _market_text(state: GameState, b: Building, data: GameData) -> String:
 	var parts: Array[String] = []
-	var men: Array[Unit] = Trade.traders(state, data, b.owner, b.id)
-	parts.append("{trader} %d" % men.size())
-	var away: int = men.filter(func(u: Unit) -> bool: return Rares.site_of(state, data, u) != null).size()
-	if away > 0:
-		parts.append("%d en recursos raros" % away)
-	# Los de un recurso raro no hacen ruta: lo del puesto comercial solo va con los demás.
-	if away == 0 or away < men.size():
-		var to: Building = Trade.route_of(state, data, b)
-		parts.append("comercio parado" if b.trade_paused else "sin destino: descubre un puesto comercial" if to == null else
-			"{trade} +%d {gold}" % Trade.gold_for(data, b, to))
+	var count: int = Trade.traders(state, data, b.owner, b.id).size()
+	parts.append("{trader} %d" % count)
+	var to: Building = Trade.route_of(state, data, b)
+	parts.append("comercio parado" if b.trade_paused else "sin destino: descubre un puesto comercial" if to == null else
+		"{trade} +%d {gold}" % Trade.gold_for(data, b, to))
 	var waiting: int = 0
 	for s in state.shipments:
 		if s["market"] == b.id:

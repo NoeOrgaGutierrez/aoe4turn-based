@@ -210,15 +210,3 @@ func test_market_window_lists_them_apart() -> void:
 	assert_eq(MarketPanel.destination_rows(s.state, s.data, m).map(func(r: Dictionary) -> int: return r["id"]), [post.id])
 	assert_eq(int(MarketPanel.destination_rows(s.state, s.data, m)[0]["count"]), 1, "el instalado no cuenta en la ruta")
 	assert_true(not MarketPanel.spread(s.state, s.data, m).get(post.id, []).has(sent.id), "ni se reparte")
-
-
-func test_market_panel_counts_the_settled_apart() -> void:
-	var s := _world()
-	var m := _market(s)
-	var b := _rare(s)
-	var none: String = "sin destino: descubre un puesto comercial"
-	assert_eq(SelectionSummary._market_text(s.state, m, s.data), "{trader} 0 · " + none)
-	_send(s, _trader(s), b)
-	assert_eq(SelectionSummary._market_text(s.state, m, s.data), "{trader} 1 · 1 en recursos raros", "el instalado tiene destino")
-	_trader(s)
-	assert_eq(SelectionSummary._market_text(s.state, m, s.data), "{trader} 2 · 1 en recursos raros · " + none, "al otro sí le falta")
