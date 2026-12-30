@@ -87,6 +87,7 @@ static func create(unit_id: int, unit_kind: String, at: Vector2i, data: GameData
 	u.armor = data.armor(unit_kind)
 	u.attack = data.attack(unit_kind)
 	u.flying = data.is_flying(unit_kind)
+	u.stance = data.first_stance(unit_kind)
 	for t in GameData.RESOURCE_TYPES:
 		u.gather_rate[t] = data.gather_rate(unit_kind, t)
 	return u

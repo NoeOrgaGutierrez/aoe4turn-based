@@ -37,6 +37,6 @@ static func alto(clave: String) -> float:
 static func unidad(clave: String) -> float:
 	if clave.contains("/fighter_"):
 		return CAZA
-	if clave.contains("/tank_") or clave.contains("/rocket_launcher_") or (clave.contains("/scout_") and clave.ends_with("_age6")):
+	if clave.contains("/tank_") or clave.contains("/rocket_launcher_") or ((clave.contains("/scout_") or clave.contains("/general_")) and clave.ends_with("_age6")):
 		return VEHICULO
 	return 1.35 if clave.contains("_camion_") else 1.0

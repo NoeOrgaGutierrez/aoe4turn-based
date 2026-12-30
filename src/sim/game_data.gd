@@ -364,6 +364,11 @@ func available_to(kind: String, civ: String) -> bool:
 	return true
 
 
+## Postura con la que nace una tropa: la agresiva, salvo las que no conviene que persigan solas (el general).
+func first_stance(kind: String) -> String:
+	return String(units.get(kind, {}).get("stance", Unit.STANCE_AGGRESSIVE))
+
+
 ## Cuántos de este tipo puede tener a la vez un jugador, contando los que están en marcha (0 = sin límite).
 func max_owned(kind: String) -> int:
 	return int(units.get(kind, buildings.get(kind, {})).get("max_owned", 0))
@@ -1634,7 +1639,7 @@ func _validate() -> void:
 			"farm_after_turn", "farm_wait_turns", "max_farms", "gold_after_villagers", "barracks_after_pop",
 			"max_barracks", "second_barracks_villagers", "barracks_queue", "archery_after_pop", "max_archery_ranges", "archery_queue", "stable_after_pop", "max_stables", "stable_queue", "stable_min_soldiers", "defend_radius", "rally_distance",
 			"mill_max_distance", "army_pct", "max_soldiers", "army_food", "age_min_villagers", "age_reserve_pct", "age_patience", "hoard_limit",
-			"support_after_villagers", "max_prelates", "max_lodges", "double_min_stock", "relic_party", "relic_max_distance"]:
+			"support_after_villagers", "max_prelates", "support_min_men", "max_wagons", "max_lodges", "double_min_stock", "relic_party", "relic_max_distance"]:
 		if not ai.has(k) or not _is_num(ai[k]):
 			errors.append("ai.json: falta el número '%s'" % k)
 	var diffs: Variant = ai.get("difficulties")

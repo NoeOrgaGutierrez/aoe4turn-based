@@ -765,13 +765,14 @@ func _explore() -> void:
 
 # --- 8. Cuartel y soldados (parte 3) ---
 
+## Las tropas con las que cuenta para luchar. Un general que pelea cuerpo a cuerpo no: va con ellas (`RivalAICivs`), no de los primeros.
 func _soldiers() -> Array[Unit]:
 	var out: Array[Unit] = []
 	var ids: Array = _state.units.keys()
 	ids.sort()
 	for id in ids:
 		var u: Unit = _state.units[id]
-		if u.owner == who and not u.dead and u.attack > 0 and _data.is_military(u.kind):
+		if u.owner == who and not u.dead and u.attack > 0 and _data.is_military(u.kind) and not RivalAICivs.is_leader(_data, u.kind):
 			out.append(u)
 	return out
 

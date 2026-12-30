@@ -12,7 +12,7 @@ const SILLA := Vector3(0, 0.555, -0.03)
 var T: Taller
 
 
-## `m`: pelo (color), crin (color), barda ("", "manta", "gualdrapa", "placas"), bota (color de las patas, o transparente).
+## `m`: pelo (color), crin (color), barda ("", "manta", "gualdrapa", "placas"), bota (color de las patas, o transparente), base (dónde va; por defecto, en el centro).
 func construir(taller: Taller, m: Dictionary, anim: String, i: int, n: int) -> float:
 	T = taller
 	var f := float(i) / n
@@ -30,7 +30,7 @@ func construir(taller: Taller, m: Dictionary, anim: String, i: int, n: int) -> f
 	if anim == "die":
 		var k := float(i) / (n - 1)
 		T.postura = Transform3D(Basis(Z, [0.05, 0.35, 0.95, 1.42, 1.48][mini(i, 4)]), Vector3(0.10 * k, 0.13 * smoothstep(0.3, 1.0, k), 0))
-	var b := Transform3D(Basis(X, -enc), Vector3(0, 0.47 + alza + enc * 0.18 + aire * 0.008, 0))
+	var b := Transform3D(Basis(X, -enc), m.get("base", Vector3.ZERO) + Vector3(0, 0.47 + alza + enc * 0.18 + aire * 0.008, 0))
 	# cuerpo
 	T.torno("cuero", b * Transform3D(Basis(X, PI / 2), Vector3.ZERO), [[-0.31, 0.02, 0.03], [-0.29, 0.085, 0.095], [-0.20, 0.115, 0.125], [-0.05, 0.108, 0.112], [0.10, 0.108, 0.118], [0.20, 0.100, 0.122], [0.27, 0.062, 0.085], [0.30, 0.01, 0.02]], c, 16)
 	# cuello y cabeza
@@ -62,7 +62,7 @@ func construir(taller: Taller, m: Dictionary, anim: String, i: int, n: int) -> f
 		var del: float = q[1]
 		var cad := b * Vector3(0.062 * s, -0.05, 0.19 if del > 0 else -0.21)
 		var p := fposmod(f + float(q[2]), 1.0)
-		var pie := Vector3(cad.x, 0.03, (0.20 if del > 0 else -0.235))
+		var pie := Vector3(cad.x, 0.03, (0.20 if del > 0 else -0.235) + (m.get("base", Vector3.ZERO) as Vector3).z)
 		if anda:
 			if p < 0.5:
 				pie.z += lerpf(0.15, -0.15, p * 2.0)
