@@ -4,10 +4,10 @@ extends "res://tests/base_test.gd"
 
 func _session() -> GameSession:
 	var s := GameSession.new()
+	listen(s)
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
-	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(48, 48)
 	s.state.vision = Vision.create(48, 48)
 	return s
@@ -23,19 +23,20 @@ func _add(s: GameSession, kind: String, at: Vector2i, owner: String = "player") 
 
 func _tick(s: GameSession, turns: int = 1) -> void:
 	for i in turns:
-		TurnResolver.resolve(s.state, s.data)
+		tick(s)
 
 
 func test_queued_moves_run_in_order_without_stopping() -> void:
 	var s := _session()
 	var u := _add(s, "spearman", Vector2i(10, 10))
-	assert_true(s.order_next([u.id], "move", Vector2i(12, 10))["ok"], "la primera se da ya")
-	assert_true(u.queue.is_empty())
-	assert_true(s.order_next([u.id], "move", Vector2i(12, 14))["ok"])
+	later(s, func() -> void:
+		assert_true(s.order_next([u.id], "move", Vector2i(12, 10))["ok"], "la primera se da ya")
+		assert_true(u.queue.is_empty())
+		assert_true(s.order_next([u.id], "move", Vector2i(12, 14))["ok"]))
 	assert_eq(u.order.target_pos, Vector2i(12, 10), "la que tenía no cambia")
 	assert_eq(u.queue.size(), 1)
 	var plan: Dictionary = TurnResolver.preview_unit(s.state, s.data, u.id)
-	var events: Array[Dictionary] = TurnResolver.resolve(s.state, s.data)
+	var events: Array[Dictionary] = tick(s)
 	assert_eq(u.pos, Vector2i(12, 12), "gasta en el segundo destino lo que le queda de movimiento")
 	assert_eq(plan["turn"].back(), u.pos, "el plan enseña lo mismo")
 	var moved: Array = events.filter(func(e: Dictionary) -> bool: return e["type"] == "moved")
@@ -82,7 +83,7 @@ func test_queued_attacks_follow_and_skip_the_fallen() -> void:
 	for foe in [a, b, c]:
 		foe.attack = 0
 		foe.hp = 1
-		assert_true(s.order_next([u.id], "attack", foe.pos, foe.id)["ok"])
+		later(s, func() -> void: assert_true(s.order_next([u.id], "attack", foe.pos, foe.id)["ok"]))
 	assert_eq(u.queue.size(), 2)
 	b.hp = 0
 	b.dead = true
@@ -131,20 +132,20 @@ func test_nothing_waits_behind_exploring() -> void:
 
 func test_save_and_network() -> void:
 	var s := _session()
-	s.log_owner = "player"
-	s._begin_turn_log()
+	var log := sent(s)
 	var u := _add(s, "spearman", Vector2i(10, 10))
 	var before: Dictionary = s.state.to_dict()
 	s.order_next([u.id], "move", Vector2i(12, 10))
 	s.order_next([u.id], "move", Vector2i(12, 20))
-	assert_eq(s.order_log.entries.size(), 2, "solo se apunta la orden de fuera")
+	assert_eq(log.entries.size(), 2, "solo se apunta la orden de fuera")
 	var other := GameSession.new()
 	other.data = s.data
 	other.state = GameState.from_dict(before, s.data)
-	OrderLog.from_variant(s.order_log.to_text()).apply(other, "player")
+	OrderLog.from_variant(log.to_text()).apply(other, "player")
 	assert_eq(other.checksum(), s.checksum(), "en el otro navegador, lo mismo")
+	s.net = false
 	var loaded := GameState.from_dict(JSON.parse_string(JSON.stringify(s.state.to_dict())), s.data)
 	for i in 3:
-		TurnResolver.resolve(loaded, s.data)
+		play(loaded, s.data)
 		_tick(s)
 	assert_eq(OrderLog.checksum(loaded), s.checksum(), "guardar y cargar no cambia el resultado")

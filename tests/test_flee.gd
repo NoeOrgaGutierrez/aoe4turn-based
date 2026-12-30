@@ -5,6 +5,7 @@ extends "res://tests/base_test.gd"
 
 func _session() -> GameSession:
 	var s := GameSession.new()
+	listen(s)
 	s.rival_ai_enabled = false
 	s.new_game(7, "normal")
 	s.state.stocks["wood"] = 1000
@@ -22,7 +23,7 @@ func _center(s: GameSession) -> Building:
 func _foe(s: GameSession, kind: String, at: Vector2i) -> Unit:
 	var u: Unit = Unit.create(s.state.new_id(), kind, at, s.data)
 	u.owner = "rival"
-	u.stance = Unit.STANCE_HOLD # no persigue: las distancias son las de la huida
+	s.state.ai.clear() # no persigue: las distancias son las de la huida
 	s.state.units[u.id] = u
 	s.state.update_visions(s.data)
 	return u

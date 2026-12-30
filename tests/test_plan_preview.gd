@@ -4,10 +4,10 @@ extends "res://tests/base_test.gd"
 
 func _session(at: Vector2i, kind: String = "villager") -> GameSession:
 	var s := GameSession.new()
+	listen(s)
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
-	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(40, 40)
 	s.state.vision = Vision.create(40, 40)
 	var id: int = s.state.new_id()
@@ -17,11 +17,11 @@ func _session(at: Vector2i, kind: String = "villager") -> GameSession:
 
 func test_move_preview_matches_resolution_and_keeps_state() -> void:
 	var s := _session(Vector2i(2, 2))
-	s.order_move([1], Vector2i(20, 2))
+	later(s, func() -> void: s.order_move([1], Vector2i(20, 2)))
 	var before: Dictionary = s.state.to_dict()
 	var plan: Dictionary = TurnResolver.preview_unit(s.state, s.data, 1)
 	assert_eq(s.state.to_dict(), before, "la previsualización no toca el estado")
-	assert_eq(s.state.units[1].pos, Vector2i(2, 2), "la unidad no se mueve al dar la orden")
+	assert_eq(s.state.units[1].pos, Vector2i(2, 2), "fuera de su turno no se mueve al dar la orden")
 	var turn: Array = plan["turn"]
 	assert_true(not turn.is_empty(), "hay tramo de este turno")
 	assert_true(not (plan["rest"] as Array).is_empty(), "queda ruta para los turnos siguientes")
@@ -39,11 +39,10 @@ func test_build_preview_walks_to_the_site() -> void:
 	s.state.rebuild_occupancy()
 	s.state.stocks["wood"] = 1000
 	s.state.vision.explored.fill(1)
-	var r: Dictionary = s.order_build([1], "house", Vector2i(15, 2))
-	assert_true(r["ok"], "obra ordenada")
+	later(s, func() -> void: assert_true(s.order_build([1], "house", Vector2i(15, 2))["ok"], "obra ordenada"))
 	var plan: Dictionary = TurnResolver.preview_unit(s.state, s.data, 1)
 	assert_true(not (plan["turn"] as Array).is_empty(), "se ve su rastro hacia la obra")
-	assert_eq(s.state.units[1].pos, Vector2i(2, 2), "sigue donde estaba hasta terminar el turno")
+	assert_eq(s.state.units[1].pos, Vector2i(2, 2), "sigue donde estaba hasta que le toque")
 
 
 func test_no_order_no_preview() -> void:

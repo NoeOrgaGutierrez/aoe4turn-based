@@ -26,19 +26,21 @@ static func run(ai: RivalAI) -> void:
 	var threats: Array[Unit] = _threats(ai)
 	var home: Array[Unit] = _wave(ai, soldiers, threats)
 	home = _raid(ai, home, threats)
-	_stances(ai, soldiers, home)
+	_posts(ai, soldiers, home)
 	if not _reacts(ai, threats):
 		return
 	_defend(ai, home, threats)
 
 
-## Los de casa, a la defensiva: no salen detrás del primero que pase. Los que están fuera, agresivos.
-static func _stances(ai: RivalAI, soldiers: Array[Unit], home: Array[Unit]) -> void:
+## Los de casa guardan el sitio donde están: no salen detrás del primero que pase. Los que están fuera, sin puesto.
+static func _posts(ai: RivalAI, soldiers: Array[Unit], home: Array[Unit]) -> void:
 	if ai._p("focus") <= 0:
 		return
-	var away: Array[Unit] = soldiers.filter(func(u: Unit) -> bool: return not home.has(u))
-	ai._s.set_stance(_ids(home), Unit.STANCE_DEFENSIVE, ai.who)
-	ai._s.set_stance(_ids(away), Unit.STANCE_AGGRESSIVE, ai.who)
+	for u in soldiers:
+		if not home.has(u):
+			u.post = Unit.NO_POST
+		elif u.is_idle() and u.post == Unit.NO_POST:
+			u.post = u.pos
 
 
 ## Los que están en forma para salir: con el `heal_pct` de su vida o más, o sin nadie que los cure donde están.

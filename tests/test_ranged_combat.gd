@@ -5,10 +5,10 @@ extends "res://tests/base_test.gd"
 
 func _session() -> GameSession:
 	var s := GameSession.new()
+	listen(s)
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
-	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(48, 48)
 	s.state.vision = Vision.create(48, 48)
 	return s
@@ -22,7 +22,7 @@ func _add(s: GameSession, kind: String, at: Vector2i, owner: String = "player") 
 
 
 func _tick(s: GameSession) -> Array[Dictionary]:
-	return TurnResolver.resolve(s.state, s.data)
+	return tick(s)
 
 
 func _attacks(events: Array[Dictionary]) -> Array[Dictionary]:
@@ -56,12 +56,13 @@ func test_dispara_a_cuatro_casillas_sin_acercarse() -> void:
 	var ev: Array[Dictionary] = _tick(s)
 	assert_eq((d[1] as Unit).pos, Vector2i(10, 10), "no se mueve")
 	var at: Array[Dictionary] = _attacks(ev)
-	assert_eq(at.size(), 2, "el arquero dispara y el garrotero (que no llega) no")
+	assert_eq(at.filter(func(e: Dictionary) -> bool: return e["attacker_id"] == d[2].id and e["order"] == at[0]["order"]).size(), 0,
+		"el garrotero, que no llega, no responde")
 	assert_eq(at[0]["attacker_id"], (d[1] as Unit).id)
 	assert_eq(at[0]["victim_id"], (d[2] as Unit).id)
 	assert_eq(at[0]["damage"], 4 * 5, "ataque 5 − armadura 0")
 	assert_true(bool(at[0]["ranged"]), "el evento lleva proyectil")
-	assert_eq((d[2] as Unit).hp, (d[2] as Unit).max_hp - 4 * 5)
+	assert_eq(at[0]["hp"], (d[2] as Unit).max_hp - 4 * 5)
 
 
 func test_a_cinco_casillas_se_acerca_lo_justo_y_dispara() -> void:
@@ -72,8 +73,7 @@ func test_a_cinco_casillas_se_acerca_lo_justo_y_dispara() -> void:
 	var gap: int = maxi(absi((d[1] as Unit).pos.x - 15), absi((d[1] as Unit).pos.y - 10)) # el garrotero se mueve
 	assert_eq(gap, 4, "avanza solo hasta tener alcance (una casilla)")
 	assert_eq((d[1] as Unit).pos.x, 11)
-	assert_eq(_attacks(ev).size() > 0, true, "y dispara en el mismo turno")
-	assert_eq((d[2] as Unit).hp, (d[2] as Unit).max_hp - 4 * 5)
+	assert_eq(_attacks(ev)[0]["hp"], (d[2] as Unit).max_hp - 4 * 5, "y dispara en el mismo turno")
 
 
 func test_lejos_camina_y_se_para_a_alcance_no_pegado() -> void:
@@ -153,26 +153,7 @@ func test_arquero_pegado_dispara_igual() -> void:
 	var ev: Array[Dictionary] = _tick(s)
 	assert_eq((d[1] as Unit).pos, Vector2i(10, 10))
 	assert_true(not _attacks(ev).is_empty())
-	assert_eq((d[2] as Unit).hp, (d[2] as Unit).max_hp - 4 * 5, "sin alcance mínimo")
-
-
-func test_dano_simultaneo_arquero_y_lancero() -> void:
-	var s := _session()
-	var a := _add(s, "archer", Vector2i(10, 10))
-	var sp := _add(s, "spearman", Vector2i(14, 10), "rival")
-	a.hp = 6
-	sp.hp = 8
-	a.order = Order.new()
-	a.order.type = Order.TYPE_ATTACK
-	a.order.target_unit_id = sp.id
-	s.state.vision.update(s.state, s.data)
-	sp.order = Order.new()
-	sp.order.type = Order.TYPE_ATTACK
-	sp.order.target_unit_id = a.id
-	_tick(s)
-	# Arquero → lancero: floor(5 × 1,5) − 1 = 6 (bonus del triángulo, parte 6); el lancero avanza 3 casillas y queda a 1: golpea 8 − 0 = 8 ≥ 6.
-	assert_eq(sp.hp, 2, "recibe 6")
-	assert_true(a.dead, "murió pero disparó en el mismo turno")
+	assert_eq(_attacks(ev)[0]["damage"], 4 * 5, "sin alcance mínimo")
 
 
 func test_arquero_ataca_edificio_a_distancia() -> void:
@@ -198,17 +179,6 @@ func test_arquero_ataca_edificio_a_distancia() -> void:
 	assert_true(b.hp < b.max_hp, "el edificio recibe daño")
 
 
-func test_ataque_automatico_se_para_al_tener_alcance() -> void:
-	var s := _session()
-	var a := _add(s, "archer", Vector2i(10, 10))
-	var r := _add(s, "clubman", Vector2i(15, 10), "rival")
-	var ev: Array[Dictionary] = _tick(s)
-	assert_eq(a.pos.x, 11, "se acerca solo lo justo (una casilla)")
-	assert_eq(maxi(absi(a.pos.x - 15), absi(a.pos.y - 10)), 4)
-	assert_true(not _attacks(ev).is_empty())
-	assert_true(r.hp < r.max_hp)
-
-
 func test_determinismo_y_guardado_a_mitad() -> void:
 	var d: Array = _duel(9)
 	var s: GameSession = d[0]
@@ -216,14 +186,14 @@ func test_determinismo_y_guardado_a_mitad() -> void:
 	_tick(s)
 	var copy: GameState = GameState.from_dict(s.state.to_dict(), s.data)
 	_tick(s)
-	TurnResolver.resolve(copy, s.data)
+	play(copy, s.data)
 	assert_eq(copy.to_dict(), s.state.to_dict(), "guardar y cargar a mitad no cambia el resultado")
 
 
 func test_plan_del_turno_incluye_el_alcance_y_si_dispara() -> void:
 	var d: Array = _duel(6)
 	var s: GameSession = d[0]
-	assert_true(s.order_attack([d[1].id], d[2].id)["ok"])
+	later(s, func() -> void: assert_true(s.order_attack([d[1].id], d[2].id)["ok"]))
 	var plan: Dictionary = TurnResolver.preview_unit(s.state, s.data, d[1].id)
 	assert_eq(plan["target"]["range"], 4)
 	assert_true(plan["target"]["hits"], "se coloca a su alcance con movimiento de sobra y dispara este turno")

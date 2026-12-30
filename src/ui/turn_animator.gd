@@ -256,7 +256,7 @@ static func blow_groups(events: Array[Dictionary]) -> Array[Array]:
 	return out
 
 
-## Con las tropas por orden (`TroopTurns`): los golpes, en el orden en que se dan, cada uno a la vez que su respuesta; las torres, al final.
+## Los golpes, en el orden en que se dan, cada uno a la vez que su respuesta; las torres, al final.
 static func _by_order(events: Array[Dictionary]) -> Array[Array]:
 	var out: Array[Array] = []
 	var at: Dictionary = {} # `order` del golpe, o a quién dispara la torre -> su grupo

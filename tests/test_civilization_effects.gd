@@ -9,7 +9,6 @@ func _data() -> GameData:
 
 func _state(data: GameData, width: int = 32, height: int = 24) -> GameState:
 	var state := GameState.new()
-	state.options = TroopTurns.TOGETHER.duplicate()
 	state.map = GameMap.create(width, height)
 	return state
 
@@ -91,14 +90,14 @@ func test_charge_multiplica_el_golpe_si_recorrio_cuatro_casillas() -> void:
 	order.target_pos = target.pos
 	horseman.order = order
 
-	var events: Array[Dictionary] = TurnResolver.resolve(state, data)
+	var events: Array[Dictionary] = play(state, data)
 
 	var charge_hit: Dictionary = {}
 	for event in events:
 		if event.get("type") == "attacked" and int(event.get("attacker_id", -1)) == horseman.id:
 			charge_hit = event
 	assert_eq(charge_hit.get("damage", 0), 22, "9 de ataque × 1,25 por cada uno de los dos jinetes tras recorrer 4 casillas")
-	assert_eq(horseman.steps_moved_this_turn, 4)
+	assert_eq(horseman.pos.x, 9)
 
 
 func test_hunt_bounty_entrega_oro_al_agotar_un_bisonte() -> void:
@@ -121,7 +120,7 @@ func test_hunt_bounty_entrega_oro_al_agotar_un_bisonte() -> void:
 	order.resource_type = "food"
 	villager.order = order
 
-	var events: Array[Dictionary] = TurnResolver.resolve(state, data)
+	var events: Array[Dictionary] = play(state, data)
 
 	assert_eq(state.stocks["gold"], 60)
 	assert_eq(state.hunt_points["player"], 60, "suma al contador de recompensa")
@@ -143,7 +142,7 @@ func test_trade_route_genera_oro_con_tope_de_diez_aldeanos() -> void:
 		_unit(state, data, "villager", Vector2i(5 + i, 12))
 	state.rebuild_occupancy()
 
-	var events: Array[Dictionary] = TurnResolver.resolve(state, data)
+	var events: Array[Dictionary] = play(state, data)
 
 	assert_eq(state.stocks["gold"], 10)
 	var route_events: Array[Dictionary] = []
@@ -174,7 +173,7 @@ func test_relocate_reubica_campamento_en_un_turno_por_un_cuarto_del_coste() -> v
 	assert_true(session.can_relocate(camp.id, destination)["ok"])
 	assert_true(session.relocate_building(camp.id, destination))
 	assert_eq(session.state.stocks["wood"], 175)
-	var events: Array[Dictionary] = TurnResolver.resolve(session.state, data)
+	var events: Array[Dictionary] = play(session.state, data)
 
 	assert_eq(camp.origin, destination)
 	var relocation_found: bool = false

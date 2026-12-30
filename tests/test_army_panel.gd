@@ -13,7 +13,7 @@ func test_counts_own_military_by_kind() -> void:
 		state.units[u.id] = u
 		made.append(u)
 	made[1].hp = made[1].max_hp / 2
-	made[2].guard = "hold"
+	made[2].guard = true
 	made[5].owner = "rival"
 	var b := Building.new()
 	b.id = state.new_id()

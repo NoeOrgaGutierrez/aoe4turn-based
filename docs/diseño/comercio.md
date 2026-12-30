@@ -84,7 +84,7 @@ Con un mercado propio en pie, **«Intercambiar»** compra comida, madera o piedr
 
 ## Decisiones
 
-- Los precios son de cada jugador, y no de la partida como en Age of Empires IV, porque los turnos son a la vez: con precios comunes, lo que
+- Los precios son de cada jugador, y no de la partida como en Age of Empires IV, porque la base de todos va a la vez: con precios comunes, lo que
   compra otro cambiaría lo que ya has pagado.
 - El envío viaja de verdad, con comerciantes, porque Noe pidió que no fuera instantáneo y que pasara por el Mercado.
 - Se cobra al ordenarlo, y no al salir, para que nadie prometa lo que luego gasta.

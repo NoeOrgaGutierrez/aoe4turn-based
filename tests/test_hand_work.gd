@@ -225,10 +225,8 @@ func test_orders_travel_by_network() -> void:
 	var a := GameSession.new()
 	a.rival_ai_enabled = false
 	a.new_game(7, "normal")
-	a.state.options = TroopTurns.TOGETHER.duplicate()
 	var start: Dictionary = a.state.to_dict()
-	a.log_owner = "player"
-	a._begin_turn_log()
+	var log := sent(a)
 	var center: Building = a.state.buildings.values().filter(func(b: Building) -> bool: return b.owner == "player")[0]
 	var all := _ids(a)
 	var placed: int = 0
@@ -240,8 +238,7 @@ func test_orders_travel_by_network() -> void:
 	b.rival_ai_enabled = false
 	b.new_game(7, "normal")
 	b.state = GameState.from_dict(start, b.data)
-	b.resolve_with_orders(a.order_log.to_text(), "[]")
-	a.end_turn()
+	OrderLog.from_variant(log.to_text()).apply(b, "player")
 	assert_eq(b.checksum(), a.checksum())
 
 

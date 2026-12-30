@@ -4,10 +4,10 @@ extends "res://tests/base_test.gd"
 
 func _session() -> GameSession:
 	var s := GameSession.new()
+	listen(s)
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
-	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(70, 30)
 	_building(s, "town_center", "player", Vector2i(5, 13))
 	return s
@@ -114,17 +114,17 @@ func _siege(s: GameSession, at: Vector2i) -> Building:
 func test_un_centro_urbano_se_destruye_como_cualquier_edificio() -> void:
 	var s := _session()
 	var b := _siege(s, Vector2i(39, 14))
-	var events := TurnResolver.resolve(s.state, s.data)
+	var events := tick(s)
 	assert_eq([b.owner, b.is_ruined()], ["rival", true], "en ruinas y de quien era, aunque tenga una tropa al lado")
 	assert_eq(events.filter(func(e: Dictionary) -> bool: return e["type"] == "ruined").size(), 1)
-	TurnResolver.resolve(s.state, s.data)
+	tick(s)
 	assert_eq(b.owner, "rival", "tampoco cambia de dueño después")
 	assert_eq(s.state.winner, "", "le queda un aldeano")
 	for u: Unit in s.state.units.values():
 		if u.owner == "rival":
 			u.hp = 0
 			u.dead = true
-	TurnResolver.resolve(s.state, s.data)
+	tick(s)
 	assert_eq(s.state.winner, "player", "sin centro ni aldeanos pierde")
 
 
@@ -162,7 +162,7 @@ func test_las_tropas_ni_se_curan_ni_se_desgastan_solas() -> void:
 	var away := _unit(s, "spearman", "player", Vector2i(46, 4))
 	home.hp = 5
 	var gold: int = int(s.state.stocks["gold"])
-	TurnResolver.resolve(s.state, s.data)
+	tick(s)
 	assert_eq([home.hp, away.hp, int(s.state.stocks["gold"])], [5, away.max_hp, gold])
 
 

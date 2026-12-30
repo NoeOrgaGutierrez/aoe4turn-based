@@ -67,17 +67,17 @@ func test_step_cells_match_simulation() -> void:
 			assert_eq(a.position_of(uid), _w(path[k]), "unidad %d en la casilla del paso %d" % [uid, k + 1])
 	a.skip()
 	for u: Unit in s.state.units.values():
-		if a.has_unit(u.id) and not u.dead:
+		if a.has_unit(u.id) and not u.dead and a.position_of(u.id) != Vector2.INF:
 			assert_eq(a.position_of(u.id), _w(u.pos), "acaba donde la simulación")
 
 
-## Lancero propio y garrotero a 4 casillas que se persiguen (orden de atacar y ataque automático) por pasos.
+## Lancero propio que va a por un garrotero a 4 casillas y le pega.
 func _chase_duel() -> Array:
 	var s := GameSession.new()
+	listen(s)
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
-	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(48, 48)
 	s.state.vision = Vision.create(48, 48)
 	var sp := Unit.create(s.state.new_id(), "spearman", Vector2i(10, 10), s.data)
@@ -87,8 +87,7 @@ func _chase_duel() -> Array:
 	s.state.units[r.id] = r
 	s.state.vision.update(s.state, s.data)
 	assert_true(s.order_attack([sp.id], r.id)["ok"])
-	var events: Array[Dictionary] = TurnResolver.resolve(s.state, s.data)
-	return [s, events, sp, r]
+	return [s, _seen_of(s), sp, r]
 
 
 func test_attacked_event_carries_the_step_it_was_aimed() -> void:
@@ -100,12 +99,12 @@ func test_attacked_event_carries_the_step_it_was_aimed() -> void:
 			walked[int(ev["unit_id"])] = (ev["path"] as Array).size()
 	var hits: int = 0
 	for ev in events:
-		if String(ev["type"]) == "attacked":
+		if String(ev["type"]) == "attacked" and not ev.has("counter"):
 			hits += 1
 			assert_eq(int(ev["step"]), int(walked.get(int(ev["attacker_id"]), 0)),
 				"golpe apuntado en el paso en que llegó (%d)" % int(ev["attacker_id"]))
 			assert_true(int(ev["step"]) > 0 and int(ev["step"]) < 4, "antes de gastar todo el movimiento")
-	assert_eq(hits, 2, "los dos se alcanzan y golpean")
+	assert_eq(hits, 1, "llega y golpea")
 
 
 func test_strike_plays_on_its_step() -> void:
@@ -169,13 +168,13 @@ func test_the_fallen_do_not_finish_their_walk() -> void:
 
 
 ## Turno resuelto de verdad: cada unidad es `[bando, tipo, casilla, vida, orden]`; la orden es una casilla (mover) o el número de la
-## unidad a la que ataca.
-func _battle(units: Array) -> Array[Dictionary]:
+## unidad a la que ataca. Devuelve los sucesos de cada parte del turno, que se enseñan por separado.
+func _battle(units: Array) -> Array:
 	var s := GameSession.new()
+	listen(s)
 	s.data = GameData.new()
 	s.data.load_all()
 	s.state = GameState.new()
-	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(48, 48)
 	s.state.vision = Vision.create(48, 48)
 	for d: Array in units:
@@ -184,16 +183,22 @@ func _battle(units: Array) -> Array[Dictionary]:
 		u.hp = d[3]
 		s.state.units[u.id] = u
 	s.state.vision.update(s.state, s.data)
+	var parts: Array = []
+	var keep := func(ev: Array[Dictionary]) -> void:
+		if not ev.is_empty():
+			for i in ev.size():
+				ev[i]["n"] = i
+			parts.append(TurnAnimator.halt_fallen(ev))
+	s.troops_acted.connect(keep)
+	s.turn_resolved.connect(keep)
 	var ids: Array = s.state.units.keys()
 	for i in units.size():
 		if units[i].size() > 4 and units[i][4] is Vector2i:
 			s.order_move([ids[i]] as Array[int], units[i][4])
 		elif units[i].size() > 4:
-			assert_true(s.order_attack([ids[i]] as Array[int], ids[units[i][4]])["ok"])
-	var events: Array[Dictionary] = TurnResolver.resolve(s.state, s.data)
-	for i in events.size():
-		events[i]["n"] = i
-	return TurnAnimator.halt_fallen(events)
+			s.order_attack([ids[i]] as Array[int], ids[units[i][4]])
+	s.end_turn()
+	return parts
 
 
 ## Todas las mezclas de andar, pegar y morir: cada golpe se ve, dado y recibido en la casilla en que ocurrió, y quien cae no vuelve
@@ -206,55 +211,60 @@ func test_every_mix_of_walking_striking_and_dying_is_shown() -> void:
 		"los dos andan, pegan y mueren": [["player", "spearman", p, 1, 1], ["rival", "clubman", p + Vector2i(4, 0), 1]],
 		"ya pegados, mueren los dos": [["player", "spearman", p, 1, 1], ["rival", "clubman", p + Vector2i(1, 0), 1]],
 		"anda, pega y muere por la respuesta": [["player", "spearman", p, 1, 1], ["rival", "spearman", p + Vector2i(2, 0), 40]],
-		"huye y lo matan al salir": [["player", "scout", p, 1, p + Vector2i(-6, 0)], ["rival", "clubman", p + Vector2i(1, 0), 40]],
-		"huye herido y sobrevive": [["player", "scout", p, 16, p + Vector2i(-6, 0)], ["rival", "clubman", p + Vector2i(1, 0), 40]],
-		"huye de dos y muere": [["player", "scout", p, 8, p + Vector2i(-6, 0)], ["rival", "clubman", p + Vector2i(1, 0), 40],
-			["rival", "clubman", p + Vector2i(-6, 1), 40]],
+		"se aparta y lo matan luego": [["player", "scout", p, 1, p + Vector2i(1, 1)], ["rival", "clubman", p + Vector2i(3, 0), 40]],
+		"dos contra uno que se ha movido": [["player", "scout", p, 8, p + Vector2i(1, 1)], ["rival", "clubman", p + Vector2i(4, 0), 40],
+			["rival", "clubman", p + Vector2i(4, 2), 40]],
 		"varios contra uno que muere": [["player", "spearman", p, 40, 2], ["player", "spearman", p + Vector2i(0, 3), 40, 2],
 			["rival", "clubman", p + Vector2i(4, 0), 9]],
 		"dispara y muere": [["player", "archer", p, 1, 1], ["rival", "clubman", p + Vector2i(6, 0), 40]],
 	}
 	for title: String in mixes:
-		var events: Array[Dictionary] = _battle(mixes[title])
-		var blows: Array = events.filter(func(ev: Dictionary) -> bool: return String(ev["type"]) == "attacked")
-		assert_true(not blows.is_empty(), title + ": hay golpes")
-		for one_by_one: bool in [true, false]:
-			var a := TurnAnimator.build(events, _w, "normal", 12.0 if one_by_one else 3.0, {}, one_by_one)
-			var seen: Dictionary = {} # unidad -> animaciones, en orden
-			var fell_at: Dictionary = {}
-			var landed: Dictionary = {}
-			while not a.is_finished():
-				a.advance(STEP)
-				for ev: Dictionary in blows:
-					var now: bool = a.landed(IsoMapView._hit_of(ev))
-					assert_true(now or not landed.has(ev["n"]), title + ": la vida no vuelve a subir")
-					if now:
-						landed[ev["n"]] = true
-				for st in a.steps:
-					var uid: int = st["unit_id"]
-					var anim: String = a.anim_of(uid)
-					(seen.get_or_add(uid, []) as Array).append(anim)
-					if anim == "die":
-						assert_eq(a.position_of(uid), fell_at.get_or_add(uid, a.position_of(uid)), title + ": el caído no se mueve")
-			assert_eq(landed.size(), blows.size(), title + ": llegan todos los golpes")
+		var parts: Array = _battle(mixes[title])
+		assert_true(parts.any(func(part: Array) -> bool: return part.any(func(ev: Dictionary) -> bool: return ev["type"] == "attacked")),
+			title + ": hay golpes")
+		for events: Array[Dictionary] in parts:
+			_shown_whole(title, events)
+
+
+func _shown_whole(title: String, events: Array[Dictionary]) -> void:
+	var blows: Array = events.filter(func(ev: Dictionary) -> bool: return String(ev["type"]) == "attacked")
+	for one_by_one: bool in [true, false]:
+		var a := TurnAnimator.build(events, _w, "normal", 12.0 if one_by_one else 3.0, {}, one_by_one)
+		var seen: Dictionary = {} # unidad -> animaciones, en orden
+		var fell_at: Dictionary = {}
+		var landed: Dictionary = {}
+		while not a.is_finished():
+			a.advance(STEP)
 			for ev: Dictionary in blows:
-				var by: int = ev["attacker_id"]
-				if ev.has("counter") and not one_by_one:
-					continue
-				assert_true((seen[by] as Array).count("attack") >= 30, "%s (%s): se ve el golpe de %d" % [title, one_by_one, by])
-				if ev.has("counter") or not one_by_one:
-					continue
-				a.time = a.blow_start(ev)
-				a.advance(0.01)
-				assert_eq(a.anim_of(by) if a.step_of(by)["blows"].size() == 1 else "attack", "attack", title)
-				if a.position_of(by) != Vector2.INF:
-					assert_eq(a.position_of(by), _w(ev["from"]), title + ": pega desde donde pegó")
-			for ev in events:
-				if String(ev["type"]) == "died":
-					assert_eq((seen[int(ev["victim_id"])] as Array)[-1], "die", title + ": cae")
-				elif String(ev["type"]) == "moved" and a.is_finished() == false:
-					a.skip()
-					assert_eq(a.position_of(ev["unit_id"]), _w(ev["to"]), title + ": acaba donde la simulación")
+				var now: bool = a.landed(IsoMapView._hit_of(ev))
+				assert_true(now or not landed.has(ev["n"]), title + ": la vida no vuelve a subir")
+				if now:
+					landed[ev["n"]] = true
+			for st in a.steps:
+				var uid: int = st["unit_id"]
+				var anim: String = a.anim_of(uid)
+				(seen.get_or_add(uid, []) as Array).append(anim)
+				if anim == "die":
+					assert_eq(a.position_of(uid), fell_at.get_or_add(uid, a.position_of(uid)), title + ": el caído no se mueve")
+		assert_eq(landed.size(), blows.size(), title + ": llegan todos los golpes")
+		for ev: Dictionary in blows:
+			var by: int = ev["attacker_id"]
+			if ev.has("counter") and not one_by_one:
+				continue
+			assert_true((seen[by] as Array).count("attack") >= 30, "%s (%s): se ve el golpe de %d" % [title, one_by_one, by])
+			if ev.has("counter") or not one_by_one:
+				continue
+			a.time = a.blow_start(ev)
+			a.advance(0.01)
+			assert_eq(a.anim_of(by) if a.step_of(by)["blows"].size() == 1 else "attack", "attack", title)
+			if a.position_of(by) != Vector2.INF:
+				assert_eq(a.position_of(by), _w(ev["from"]), title + ": pega desde donde pegó")
+		for ev in events:
+			if String(ev["type"]) == "died":
+				assert_eq((seen[int(ev["victim_id"])] as Array)[-1], "die", title + ": cae")
+			elif String(ev["type"]) == "moved" and a.is_finished() == false:
+				a.skip()
+				assert_eq(a.position_of(ev["unit_id"]), _w(ev["to"]), title + ": acaba donde la simulación")
 
 
 func test_killed_before_leaving_stays_put() -> void:
@@ -377,7 +387,6 @@ func test_game_state_identical_after_any_speed() -> void:
 	for speed in TurnAnimator.SPEEDS:
 		var s := GameSession.new()
 		s.new_game(1234)
-		s.state.options = TroopTurns.TOGETHER.duplicate()
 		var ids: Array[int] = []
 		for id: int in s.state.units.keys():
 			ids.append(id)

@@ -74,6 +74,7 @@ hay ventaja que compensar. Golpe y respuesta a la vez es lo que lo iguala.
 
 ## Decisiones
 
+- Claude (30 dic 2026), sin confirmar: el samurái desvía solo el primer ataque de cada turno, como dice su ficha, y no uno por atacante.
 - Noe (30 dic 2026): probarlo con los detalles a elección de Claude; respuesta a la vez que el golpe; si dos aliados quieren mover, el
   otro ve ya lo que has movido y manda quien mueve antes.
 - Noe (30 dic 2026): es la forma de jugar, no una opción; una unidad recién creada se puede mover en ese mismo turno.

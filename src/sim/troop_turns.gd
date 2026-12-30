@@ -5,14 +5,6 @@ extends RefCounted
 ## Una tropa hace su orden en cuanto se le da: anda y pega una vez, y quien recibe el golpe responde a la vez
 ## si lo tiene a tiro, los dos con las figuras de antes del choque: pueden caer los dos.
 
-## Las partidas en línea llevan esta opción mientras los turnos por bandos no lleguen a ellas: todo a la vez. No se puede elegir.
-const TOGETHER := {"turns": "together"}
-
-
-static func on(state: GameState) -> bool:
-	return state.options.get("turns", "") != TOGETHER["turns"]
-
-
 ## ¿Va con las tropas? Todos menos los aldeanos y los comerciantes, que trabajan a la vez que los del rival.
 static func is_troop(data: GameData, u: Unit) -> bool:
 	return not data.can_work(u.kind) and not Trade.is_trader(data, u.kind)
@@ -25,6 +17,7 @@ static func begin(state: GameState, data: GameData, who: String) -> void:
 			u.spent = 0
 			u.acted = Unit.ACT_FREE
 			u.steps_moved_this_turn = 0
+			u.parried = false
 
 
 ## Los que se mueven al cerrar la ronda: aldeanos y comerciantes. Nunca vacío, que para `_move_phase` sería «todos».
@@ -50,6 +43,7 @@ static func act(state: GameState, data: GameData, ids: Array[int]) -> Array[Dict
 		if u == null or u.acted == Unit.ACT_STRUCK or u.is_idle():
 			continue
 		u.defending = false
+		u.guard = false
 		if not is_troop(data, u) and u.order.type != Order.TYPE_MOVE:
 			workers.append(id)
 			continue
@@ -171,7 +165,7 @@ static func _blows(state: GameState, data: GameData, men: Array[Unit], out: Arra
 			struck.append(u)
 	if not struck.is_empty():
 		var order: int = out.size()
-		for ev in TurnResolver._combat(state, data, true):
+		for ev in TurnResolver._combat(state, data):
 			if String(ev["type"]) == "attacked":
 				ev["order"] = order
 				if halted and not ev.has("counter"):

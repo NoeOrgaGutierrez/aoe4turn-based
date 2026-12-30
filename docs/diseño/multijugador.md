@@ -208,7 +208,7 @@ Nombres de hasta 20 caracteres (vacío = «Jugador 1» / «Jugador 2»).
 - **Hacer ya lo propio y deshacerlo si hace falta**, en vez de esperar al servidor en cada clic: con mala conexión se sigue jugando igual.
 - **En directo y por correspondencia con el mismo diseño**: el servidor guarda la lista; no hay avisos fuera del juego.
 - **Registro de llamadas en vez de copiar órdenes de unidades**: cubre todas las órdenes (colas, puntos de reunión,
-  cancelar obra, posturas) sin una lista aparte, y aplica las mismas validaciones que la pantalla y la IA.
+  cancelar obra) sin una lista aparte, y aplica las mismas validaciones que la pantalla y la IA.
 - **Las opciones de la partida** (`opciones.md`) van en `mesa.opciones`; una sala sin ellas juega como siempre.
 - **El servidor no sabe jugar**: guarda la mesa sin mirarla y reparte jugadas.
 - **Servidor**: Cloudflare Worker + Durable Object (#230). Descartados Supabase (pausa a los 7 días), Firebase (sin SDK

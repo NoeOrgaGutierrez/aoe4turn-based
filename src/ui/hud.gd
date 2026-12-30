@@ -681,12 +681,8 @@ func _on_order_pressed(id: String) -> void:
 				else session.order_explore(selected_ids)
 			if given:
 				Enganches.al_dar_orden_de_seleccion(selected_ids, session.state, session.data)
-		"stance":
-			session.set_stance(selected_ids, parts[1])
 		"defend":
-			session.set_guard(selected_ids, Unit.GUARD)
-		"guard":
-			session.set_guard(selected_ids, parts[1])
+			session.defend(selected_ids)
 		"army":
 			session.set_army(selected_ids, int(parts[1] == "form"))
 		"build":
@@ -952,9 +948,9 @@ func _refresh_turn() -> void:
 	turn_label.show_text("{turn} %d%s" % [session.state.turn, _whose_turn()], ACCENT_COLOR)
 
 
-## Con las tropas por orden, a quién le toca mover: « · Tus tropas», « · Tropas de Francia» o « · La base de todos».
+## A quién le toca mover: « · Tus tropas», « · Tropas de Francia» o « · La base de todos».
 func _whose_turn() -> String:
-	if not TroopTurns.on(session.state) or session.is_over():
+	if session.is_over():
 		return ""
 	if session.my_turn() or (session.is_resolving and session.moving.has(session.me)):
 		return " · Tus tropas" if not session.watching or session.is_resolving else ""

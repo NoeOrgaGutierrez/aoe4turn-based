@@ -1,16 +1,14 @@
 extends "res://tests/base_test.gd"
-## Resolución por pasos simultáneos (#243, parte 1): persecución sin ventaja de id, golpe al primer alcance
-## (huir cuesta), sin «golpea solo si le sobra movimiento», empate de casilla llena alterno y plan del turno.
-## Todas las unidades andan en los pasos y la economía va después (sin cambiar el ritmo de recolección); el arquero
-## dispara con la visión del final del paso anterior.
+## Movimiento por pasos (#243): las que se mueven a la vez avanzan una casilla cada una, el golpe sale al primer alcance, la zona de
+## control para, quien persigue solo sabe lo que ve y los aldeanos recogen al ritmo de siempre.
 
 
 func _session() -> GameSession:
 	var s := GameSession.new()
+	listen(s)
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
-	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(48, 48)
 	s.state.vision = Vision.create(48, 48)
 	return s
@@ -24,27 +22,7 @@ func _add(s: GameSession, kind: String, at: Vector2i, owner: String = "player") 
 
 
 func _tick(s: GameSession) -> Array[Dictionary]:
-	return TurnResolver.resolve(s.state, s.data)
-
-
-## Dos lanceros de bandos distintos que se persiguen; `swap` intercambia qué bando tiene el id menor.
-func _chase_duel(swap: bool) -> Array:
-	var s := _session()
-	var a: Unit
-	var b: Unit
-	if swap:
-		b = _add(s, "spearman", Vector2i(22, 10), "rival")
-		a = _add(s, "spearman", Vector2i(10, 10))
-	else:
-		a = _add(s, "spearman", Vector2i(10, 10))
-		b = _add(s, "spearman", Vector2i(22, 10), "rival")
-	s.state.vision.update(s.state, s.data)
-	s.state.vision.visible.fill(1)
-	s.state.vision.explored.fill(1)
-	s.order_attack([a.id], b.id)
-	s.state.units[b.id].order = _attack_order(a.id)
-	s.state.units[b.id].order.target_pos = a.pos
-	return [s, a, b]
+	return tick(s)
 
 
 func _attack_order(target_id: int) -> Order:
@@ -54,75 +32,16 @@ func _attack_order(target_id: int) -> Order:
 	return o
 
 
-func test_chase_result_does_not_depend_on_ids() -> void:
-	var r1: Array = _chase_duel(false)
-	var r2: Array = _chase_duel(true)
-	for i in 3:
-		_tick(r1[0])
-		_tick(r2[0])
-		assert_eq((r1[1] as Unit).pos, (r2[1] as Unit).pos, "turno %d: mismo sitio del bando player" % i)
-		assert_eq((r1[2] as Unit).pos, (r2[2] as Unit).pos, "turno %d: mismo sitio del bando rival" % i)
-		assert_eq((r1[1] as Unit).hp, (r2[1] as Unit).hp, "turno %d: misma vida player" % i)
-		assert_eq((r1[2] as Unit).hp, (r2[2] as Unit).hp, "turno %d: misma vida rival" % i)
-
-
-func test_simultaneous_chasers_meet_in_the_middle() -> void:
-	var d: Array = _chase_duel(false)
-	_tick(d[0])
-	# Distancia 12, 4 casillas cada uno a la vez: se quedan a 4 el uno del otro, ninguno ha ido «hasta donde estaba».
-	assert_eq((d[1] as Unit).pos.x, 14)
-	assert_eq((d[2] as Unit).pos.x, 18)
-
-
-func test_faster_chaser_strikes_fleeing_target_on_entering_reach() -> void:
-	var s := _session()
-	var h := _add(s, "horseman", Vector2i(10, 10))
-	var v := _add(s, "villager", Vector2i(14, 10), "rival")
-	s.state.vision.update(s.state, s.data)
-	s.state.vision.visible.fill(1)
-	s.state.vision.explored.fill(1)
-	assert_true(s.order_attack([h.id], v.id)["ok"])
-	v.order = Order.new()
-	v.order.type = Order.TYPE_MOVE
-	v.order.target_pos = Vector2i(30, 10)
-	var before: int = v.hp
-	_tick(s)
-	assert_eq(h.pos.x, 17, "gasta sus 7 casillas")
-	assert_eq(v.pos.x, 18, "y el aldeano ha huido 4")
-	assert_true(v.hp < before, "le golpea en el turno en que entra a alcance, aunque gaste todo su movimiento")
-
-
-func test_fleeing_from_an_adjacent_enemy_costs_the_hit() -> void:
-	var s := _session()
-	var sp := _add(s, "spearman", Vector2i(10, 10))
-	var v := _add(s, "villager", Vector2i(11, 10), "rival")
-	s.state.vision.update(s.state, s.data)
-	assert_true(s.order_attack([sp.id], v.id)["ok"])
-	v.order = Order.new()
-	v.order.type = Order.TYPE_MOVE
-	v.order.target_pos = Vector2i(20, 10)
-	var before: int = v.hp
-	var ev: Array[Dictionary] = _tick(s)
-	assert_eq(v.pos, Vector2i(15, 10), "el aldeano huye alejándose (salir de la zona de control no para)")
-	assert_eq(sp.pos, Vector2i(10, 10), "el lancero ya tenía alcance (paso 0): no se mueve")
-	assert_true(v.hp < before, "recibe el golpe del paso 0")
-	var hit: Dictionary = {}
-	for e in ev:
-		if e["type"] == "attacked":
-			hit = e
-	assert_eq(hit["from"], Vector2i(10, 10), "el golpe sale de donde se apuntó")
-
-
 func test_arriving_with_all_movement_spent_hits_like_with_movement_left() -> void:
 	for dist in [4, 5]: # 4 de 4 casillas y 3 de 4
 		var s := _session()
 		var sp := _add(s, "spearman", Vector2i(10, 10))
 		var r := _add(s, "villager", Vector2i(10 + dist, 10), "rival")
 		s.state.vision.update(s.state, s.data)
-		s.order_attack([sp.id], r.id)
 		var before: int = r.hp
+		s.order_attack([sp.id], r.id)
 		_tick(s)
-		assert_true(r.hp < before, "distancia %d: golpea el mismo turno" % dist)
+		assert_true(r.hp < before or not s.state.units.has(r.id), "distancia %d: golpea el mismo turno" % dist)
 
 
 func test_free_tile_tie_alternates_between_sides() -> void:
@@ -133,8 +52,9 @@ func test_free_tile_tie_alternates_between_sides() -> void:
 		var target := Vector2i(20, 20)
 		var p := _add(s, "villager", Vector2i(18, 20))
 		var r := _add(s, "villager", Vector2i(22, 20), "rival")
-		s.order_move([p.id] as Array[int], target)
-		s.order_move([r.id] as Array[int], target, "rival")
+		later(s, func() -> void:
+			s.order_move([p.id] as Array[int], target)
+			s.order_move([r.id] as Array[int], target, "rival"))
 		_tick(s)
 		var in_cell: Array[String] = []
 		for u: Unit in [p, r]:
@@ -153,7 +73,7 @@ func test_preview_matches_resolution_for_a_chaser() -> void:
 	s.state.vision.update(s.state, s.data)
 	s.state.vision.visible.fill(1)
 	s.state.vision.explored.fill(1)
-	s.order_attack([sp.id], r.id)
+	later(s, func() -> void: s.order_attack([sp.id], r.id))
 	var plan: Dictionary = TurnResolver.preview_unit(s.state, s.data, sp.id)
 	assert_eq((plan["turn"] as Array).size(), 4)
 	assert_true(plan["target"]["hits"] == false, "a 6 casillas no llega a golpear este turno")
@@ -163,18 +83,18 @@ func test_preview_matches_resolution_for_a_chaser() -> void:
 	s2.state.vision.update(s2.state, s2.data)
 	s2.state.vision.visible.fill(1)
 	s2.state.vision.explored.fill(1)
-	s2.order_attack([sp2.id], r2.id)
+	later(s2, func() -> void: s2.order_attack([sp2.id], r2.id))
 	var plan2: Dictionary = TurnResolver.preview_unit(s2.state, s2.data, sp2.id)
 	assert_true(plan2["target"]["hits"], "a 5 casillas: llega con 4 de 4 y golpea (como el turno real)")
 	assert_eq((plan2["turn"] as Array).back().x, 14)
 
 
 ## Partida de verdad (semilla 42): los aldeanos de los dos jugadores recolectan madera y comida
-## (el recurso más cercano a su centro urbano) y los exploradores exploran.
+## (el recurso más cercano a su centro urbano).
 func _economy_game() -> GameSession:
 	var s := GameSession.new()
+	listen(s)
 	s.new_game(42)
-	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.treasures.clear() # la referencia solo recolecta
 	var ids: Array = s.state.units.keys()
 	ids.sort()
@@ -182,11 +102,11 @@ func _economy_game() -> GameSession:
 	var n: int = 0
 	for id: int in ids:
 		var u: Unit = s.state.units[id]
+		if not s.data.can_work(u.kind):
+			s.state.units.erase(id) # las tropas van por orden: aquí solo cuenta lo que se cierra con la ronda
+			continue
 		var o := Order.new()
 		u.order = o
-		if u.kind == "scout":
-			o.type = Order.TYPE_EXPLORE
-			continue
 		var tc: Building = ScoutExplorer.town_center(s.state, u.owner)
 		var best: ResourceNode = null
 		var rids: Array = s.state.resources.keys()
@@ -234,26 +154,6 @@ func test_gathering_rhythm_does_not_change_with_steps() -> void:
 			assert_eq(ua.carry_amount, ub.carry_amount, "turno %d: aldeano %d con la misma carga" % [t, id])
 	for type in ["wood", "food"]:
 		assert_true(int(a.state.stocks[type]) > int(start[type]), "se ha recolectado %s" % type)
-
-
-func test_villager_walks_in_the_steps_and_is_hit_while_passing() -> void:
-	var s := _session()
-	var v := _add(s, "villager", Vector2i(10, 10), "rival")
-	var sp := _add(s, "spearman", Vector2i(14, 12))
-	s.state.vision.update(s.state, s.data)
-	s.state.vision.visible.fill(1)
-	assert_true(s.order_attack([sp.id], v.id)["ok"])
-	v.order = Order.new()
-	v.order.type = Order.TYPE_MOVE
-	v.order.target_pos = Vector2i(30, 10)
-	var before: int = v.hp
-	var ev: Array[Dictionary] = _tick(s)
-	assert_eq(v.pos, Vector2i(12, 10), "zona de control (parte 3): se para al entrar junto al lancero")
-	assert_true(v.hp < before, "le golpean al pasar")
-	for e in ev:
-		if e["type"] == "attacked":
-			assert_eq(int(e["step"]), 2, "en el paso en que el aldeano pasa a su lado (paso 2)")
-			assert_true(TurnResolver._unit_reach(e["from"], Vector2i(12, 10)), "junto a la casilla del aldeano en ese paso")
 
 
 func test_villager_stopped_in_the_steps_only_does_what_it_walked() -> void:
@@ -356,20 +256,6 @@ func test_zone_of_control_counts_the_same_tile() -> void:
 	assert_eq(sp.pos, Vector2i(12, 10))
 
 
-func test_armies_marching_into_each_other_stop_on_contact() -> void:
-	var s := _session()
-	s.data.units["spearman"]["vision"] = 0 # sin ataque automático: solo andan
-	var a := _add(s, "spearman", Vector2i(10, 10))
-	var b := _add(s, "spearman", Vector2i(16, 10), "rival")
-	_move(a, Vector2i(20, 10))
-	_move(b, Vector2i(6, 10))
-	_tick(s)
-	assert_true(a.pos.x <= b.pos.x, "no se cruzan: ninguno acaba detrás del otro")
-	assert_true(TurnResolver._cheb(a.pos, b.pos) <= 1, "se paran al contactar (una escuadra por casilla)")
-	assert_true(a.pos != b.pos, "nunca en la misma")
-	assert_true(a.pos.x in [12, 13])
-
-
 # --- Persecución sin información oculta (#243, parte 4) ---
 
 func test_chaser_goes_to_last_seen_tile_and_gives_up_if_not_there() -> void:
@@ -406,28 +292,16 @@ func test_preview_does_not_use_or_reveal_hidden_units() -> void:
 	assert_eq(hidden.pos, Vector2i(13, 11))
 
 
-# --- Posturas y contraataque (#243, parte 5) ---
+# --- Tropas de la máquina que guardan su casa ---
 
-func test_hold_stance_never_moves_and_hits_whoever_comes_into_reach() -> void:
+func test_a_machine_troop_with_a_post_chases_only_near_it_and_returns() -> void:
 	var s := _session()
+	s.state.ai = {"player": "normal"}
 	var sp := _add(s, "spearman", Vector2i(10, 10))
-	var r := _add(s, "clubman", Vector2i(14, 10), "rival")
-	assert_true(s.set_stance([sp.id], Unit.STANCE_HOLD))
-	sp.order = null
-	var hp0: int = r.hp
-	_tick(s)
-	assert_eq(sp.pos, Vector2i(10, 10), "quieta: no sale a por él")
-	assert_true(r.hp < hp0, "pero golpea cuando entra a su alcance")
-
-
-func test_defensive_stance_chases_only_near_its_post_and_returns() -> void:
-	var s := _session()
-	var sp := _add(s, "spearman", Vector2i(10, 10))
-	s.set_stance([sp.id], Unit.STANCE_DEFENSIVE)
+	sp.post = sp.pos
 	var far := _add(s, "villager", Vector2i(15, 10), "rival")
 	_tick(s)
 	assert_eq(sp.pos, Vector2i(10, 10), "un enemigo a 5 de su puesto: no lo persigue (correa 3)")
-	assert_eq(sp.post, Vector2i(10, 10), "su puesto es donde quedó inactiva")
 	far.pos = Vector2i(12, 10)
 	_tick(s)
 	assert_true(sp.pos != Vector2i(10, 10), "a 2 de su puesto sí va a por él")
@@ -437,41 +311,6 @@ func test_defensive_stance_chases_only_near_its_post_and_returns() -> void:
 		_tick(s)
 	assert_eq(sp.pos, Vector2i(10, 10), "sin enemigos vuelve a su puesto")
 
-
-func test_counterattack_hits_back_once_and_not_for_hold() -> void:
-	for st in [Unit.STANCE_AGGRESSIVE, Unit.STANCE_HOLD]:
-		var s := _session()
-		var a := _add(s, "spearman", Vector2i(10, 10))
-		var b := _add(s, "spearman", Vector2i(11, 10), "rival")
-		s.state.vision.visible.fill(1)
-		assert_true(s.order_attack([a.id], b.id)["ok"])
-		b.stance = st
-		_move(b, Vector2i(11, 11)) # b tiene orden de mover (no apunta): le golpean al irse
-		b.order.target_pos = Vector2i(11, 10)
-		var hp_a: int = a.hp
-		var ev: Array[Dictionary] = _tick(s)
-		var counters: int = 0
-		for e in ev:
-			if e["type"] == "attacked" and e.get("counter", false):
-				counters += 1
-		if st == Unit.STANCE_AGGRESSIVE:
-			assert_eq(counters, 1, "la agresiva devuelve un golpe")
-			assert_true(a.hp < hp_a, "al que le golpeó")
-		else:
-			assert_eq(counters, 0, "la quieta no contraataca")
-			assert_eq(a.hp, hp_a)
-
-
-func test_stance_is_saved() -> void:
-	var s := _session()
-	var sp := _add(s, "spearman", Vector2i(10, 10))
-	s.set_stance([sp.id], Unit.STANCE_DEFENSIVE)
-	var v := _add(s, "villager", Vector2i(12, 10))
-	assert_true(not s.set_stance([v.id], Unit.STANCE_HOLD), "un aldeano no tiene postura")
-	var back: Unit = Unit.from_dict(sp.to_dict())
-	assert_eq(back.stance, Unit.STANCE_DEFENSIVE)
-
-
 func test_an_old_save_with_attack_move_just_moves() -> void:
 	var o := Order.new()
 	o.type = "attack_move"
@@ -480,4 +319,5 @@ func test_an_old_save_with_attack_move_just_moves() -> void:
 	assert_eq([back.type, back.target_pos], [Order.TYPE_MOVE, Vector2i(20, 10)])
 	var u: Dictionary = _add(_session(), "spearman", Vector2i(10, 10)).to_dict()
 	u["stance"] = "ambush"
-	assert_eq(Unit.from_dict(u).stance, Unit.STANCE_AGGRESSIVE)
+	u["guard"] = "rest"
+	assert_true(not Unit.from_dict(u).guard, "y las posturas y el descanso se olvidan")

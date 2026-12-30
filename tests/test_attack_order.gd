@@ -5,11 +5,11 @@ extends "res://tests/base_test.gd"
 
 func _session() -> GameSession:
 	var s := GameSession.new()
+	listen(s)
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
 	single_villagers(s.data)
 	s.state = GameState.new()
-	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(48, 48)
 	s.state.vision = Vision.create(48, 48)
 	return s
@@ -32,12 +32,13 @@ func _duel(gap: int) -> Array:
 
 
 func _tick(s: GameSession) -> Array[Dictionary]:
-	return TurnResolver.resolve(s.state, s.data)
+	return tick(s)
 
 
 func test_order_attack_sets_a_persistent_order() -> void:
-	var d: Array = _duel(3)
+	var d: Array = _duel(9)
 	var s: GameSession = d[0]
+	s.state.vision.visible.fill(1)
 	var res: Dictionary = s.order_attack([d[1].id], d[2].id)
 	assert_true(res["ok"])
 	var o: Order = (d[1] as Unit).order
@@ -94,17 +95,18 @@ func test_villager_can_be_ordered_to_attack() -> void:
 	var v := _add(s, "villager", Vector2i(10, 10))
 	var r := _add(s, "clubman", Vector2i(11, 10), "rival")
 	s.state.vision.update(s.state, s.data)
+	r.attack = 0
 	assert_true(s.order_attack([v.id], r.id)["ok"])
-	_tick(s)
-	assert_eq(r.hp, r.max_hp - 3, "el aldeano golpea con su ataque (3)")
+	var ev: Array[Dictionary] = _tick(s)
+	assert_true(ev.any(func(e: Dictionary) -> bool: return e["type"] == "attacked" and e["attacker_id"] == v.id and e["damage"] == 2),
+		"el aldeano golpea al cerrar la ronda con su ataque (3), y el otro se defiende")
 
 
 func test_walks_and_strikes_in_the_same_turn_when_movement_is_left() -> void:
 	var d: Array = _duel(4) # distancia 4: 3 pasos y le sobra 1
 	var s: GameSession = d[0]
 	s.order_attack([d[1].id], d[2].id)
-	_tick(s)
-	assert_true(TurnResolver._cheb((d[1] as Unit).pos, (d[2] as Unit).pos) <= 1, "quedan a alcance (se acercan los dos)")
+	assert_true(TurnResolver._cheb((d[1] as Unit).pos, (d[2] as Unit).pos) <= 1, "quedan a alcance")
 	assert_eq((d[2] as Unit).hp, (d[2] as Unit).max_hp - 4 * 8, "4 lanceros: 8 − armadura 0 cada uno")
 
 
@@ -134,10 +136,12 @@ func test_chases_far_target_over_several_turns() -> void:
 	_tick(s)
 	assert_eq(sp.pos.x, 14)
 	assert_eq(r.hp, r.max_hp)
-	for i in 4:
+	for i in 3:
 		_tick(s)
+	assert_eq(r.hp, r.max_hp)
+	_tick(s)
 	assert_true(r.hp < r.max_hp, "tras acercarse, golpea")
-	assert_true(sp.order.is_active(), "sigue con la orden")
+	assert_true(not sp.order.is_active(), "tras pegar se decide otra vez a quién atacar")
 
 
 func test_attacks_until_the_target_dies_then_goes_idle() -> void:
@@ -145,18 +149,21 @@ func test_attacks_until_the_target_dies_then_goes_idle() -> void:
 	var s: GameSession = d[0]
 	var sp: Unit = d[1]
 	var r: Unit = d[2]
-	s.order_attack([sp.id], r.id)
+	r.attack = 0
 	var turns: int = 0
 	while not r.dead and turns < 10:
-		_tick(s)
+		s.order_attack([sp.id], r.id)
 		turns += 1
+		if not r.dead:
+			assert_true(not sp.order.is_active(), "cada turno se decide otra vez")
+			_tick(s)
 	assert_true(r.dead, "el garrotero muere")
-	assert_eq(turns, 3, "18 de vida a 8 por turno")
+	assert_eq(turns, 3, "80 de vida: 32 y luego, defendiéndose, 24")
 	assert_true(not sp.order.is_active(), "la orden se da por cumplida en cuanto muere")
 	_tick(s)
 	assert_true(not sp.order.is_active(), "orden completada")
 	assert_eq(sp.state, Unit.State.IDLE)
-	assert_true(not s.state.units.has(r.id), "el muerto desaparece al empezar el turno siguiente")
+	assert_true(not s.state.units.has(r.id), "el muerto desaparece")
 
 
 func test_another_order_stops_the_attack() -> void:
@@ -165,10 +172,10 @@ func test_another_order_stops_the_attack() -> void:
 	var sp: Unit = d[1]
 	var r: Unit = d[2]
 	s.order_attack([sp.id], r.id)
-	_tick(s)
 	assert_eq(r.hp, r.max_hp - 4 * 8)
-	s.order_move([sp.id], Vector2i(10, 20))
+	r.attack = 0
 	_tick(s)
+	s.order_move([sp.id], Vector2i(10, 20))
 	assert_eq(sp.order.type, Order.TYPE_MOVE)
 	assert_true(sp.pos.y > 10, "se va")
 
@@ -196,15 +203,15 @@ func test_attack_resolution_is_deterministic_and_survives_save_and_load() -> voi
 	assert_true(loaded != null)
 	assert_eq((loaded.units[d[1].id] as Unit).order.target_unit_id, d[2].id, "el objetivo se guarda")
 	for i in 3:
-		TurnResolver.resolve(s.state, s.data)
-		TurnResolver.resolve(loaded, s.data)
+		tick(s)
+		play(loaded, s.data)
 	assert_eq(loaded.to_dict(), s.state.to_dict(), "cargar a mitad no cambia el resultado")
 
 
 func test_plan_shows_target_and_whether_it_hits() -> void:
 	var d: Array = _duel(4)
 	var s: GameSession = d[0]
-	s.order_attack([d[1].id], d[2].id)
+	later(s, func() -> void: s.order_attack([d[1].id], d[2].id))
 	var before: Dictionary = s.state.to_dict()
 	var plan: Dictionary = TurnResolver.preview_unit(s.state, s.data, d[1].id)
 	assert_eq(s.state.to_dict(), before, "el plan no toca el estado")
@@ -220,7 +227,7 @@ func test_plan_target_far_away_does_not_hit_yet() -> void:
 	var r := _add(s, "clubman", Vector2i(30, 10), "rival")
 	s.state.vision.update(s.state, s.data)
 	s.state.vision.visible.fill(1)
-	s.order_attack([sp.id], r.id)
+	later(s, func() -> void: s.order_attack([sp.id], r.id))
 	var plan: Dictionary = TurnResolver.preview_unit(s.state, s.data, sp.id)
 	assert_true(plan["target"] != null)
 	assert_true(not plan["target"]["hits"])
@@ -245,8 +252,6 @@ func test_died_event_carries_owner_and_kind() -> void:
 	assert_eq(died[0]["kind"], "clubman")
 	assert_eq(died[0]["owner"], "rival")
 	assert_true((d[2] as Unit).dead, "muere en el turno en que llega a cero")
-	assert_true(s.state.units.has((d[2] as Unit).id), "se conserva hasta que termina la animación")
-	_tick(s)
 	assert_true(not s.state.units.has((d[2] as Unit).id), "se retira al empezar el turno siguiente")
 
 

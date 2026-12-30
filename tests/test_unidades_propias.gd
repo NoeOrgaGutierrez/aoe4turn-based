@@ -10,7 +10,6 @@ func _data() -> GameData:
 
 func _state(civ: String) -> GameState:
 	var s := GameState.new()
-	s.options = TroopTurns.TOGETHER.duplicate()
 	s.map = GameMap.create(40, 40)
 	s.civs = {"player": civ, "rival": "inglaterra"}
 	return s
@@ -61,8 +60,10 @@ func test_quietos_el_paves_protege_y_el_strelets_pega_mas() -> void:
 	var s := _state("francia")
 	var u := _unit(s, data, "pavise_crossbowman", Vector2i(5, 5))
 	assert_eq(UnitTraits.armor_of(s, data, u), 3)
-	_order(u, Order.TYPE_MOVE, Vector2i(8, 5))
-	TurnResolver.resolve(s, data)
+	var g := GameSession.new()
+	g.data = data
+	g.state = s
+	g.order_move([u.id] as Array[int], Vector2i(8, 5))
 	assert_eq(UnitTraits.armor_of(s, data, u), 1, "se ha movido")
 	var st := _unit(s, data, "strelets", Vector2i(20, 20))
 	assert_eq(UnitTraits.attack_of(s, data, st), 18)
@@ -101,7 +102,7 @@ func test_nido_de_abejas_hiere_alrededor_y_no_a_los_suyos() -> void:
 	var c := _dummy(s, data, Vector2i(12, 5))
 	var mine := _unit(s, data, "villager", Vector2i(10, 6))
 	_order(u, Order.TYPE_ATTACK, a.pos, a.id)
-	TurnResolver.resolve(s, data)
+	play(s, data)
 	assert_eq([a.hp, b.hp, c.hp, mine.hp], [465, 472, 500, mine.max_hp])
 
 
@@ -112,6 +113,6 @@ func test_mangudai_dispara_sin_pararse() -> void:
 	var a := _dummy(s, data, Vector2i(9, 9))
 	var b := _dummy(s, data, Vector2i(12, 8))
 	_order(u, Order.TYPE_MOVE, Vector2i(12, 5))
-	TurnResolver.resolve(s, data)
+	play(s, data)
 	assert_eq(u.pos, Vector2i(12, 5), "llega a su destino")
 	assert_eq([a.hp, b.hp], [486, 500], "un solo disparo, al primero que tuvo a alcance")

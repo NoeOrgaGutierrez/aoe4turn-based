@@ -8,7 +8,7 @@ const Lienzo := preload("res://art/codigo/lib/lienzo.gd")
 const TAMANO := Vector2i(24, 24)
 const HOJA := {"fotogramas": 1, "fps": 1.0, "bucle": false, "direcciones": 1, "tamano": TAMANO, "ancla": Vector2i(12, 12)}
 const CLAVES := ["ui/food", "ui/wood", "ui/gold", "ui/stone", "ui/population", "ui/cancel", "ui/rally", "ui/move", "ui/explore",
-	"ui/stance_aggressive", "ui/stance_defensive", "ui/stance_hold", "ui/attack_move", "ui/guard", "ui/rest",
+	"ui/stance_defensive", "ui/attack_move",
 	"ui/army_form", "ui/army_split", "ui/repeat", "ui/relocate", "ui/shelter",
 	"ui/market", "ui/trading_post", "ui/trader", "ui/trade", "ui/send", "ui/repair", "ui/advance_age",
 	"ui/attack", "ui/armor", "ui/range", "ui/life", "ui/speed", "ui/turn", "ui/alert", "ui/death", "ui/age", "ui/techs", "ui/surrender",
@@ -63,18 +63,9 @@ func fotograma(clave: String, _d: int, _i: int) -> Lienzo:
 		"ui/attack_move":
 			l.escala = 0.85
 			_avanzar_atacando(l)
-		"ui/stance_aggressive":
-			l.escala = 0.88
-			_espada(l)
 		"ui/stance_defensive":
 			l.escala = 0.88
 			_escudo(l)
-		"ui/stance_hold":
-			l.escala = 0.88
-			_estaca(l)
-		"ui/guard":
-			l.escala = 0.88
-			_atalaya(l)
 		"ui/army_form":
 			l.escala = 0.88
 			_estandarte(l)
@@ -154,9 +145,6 @@ func fotograma(clave: String, _d: int, _i: int) -> Lienzo:
 			l.escala = 0.8
 			_aldeano(l, Vector3(-1.6, 0, 0), 1.25)
 			_tachado(l)
-		"ui/rest":
-			l.escala = 0.88
-			_hoguera(l)
 		_:
 			l.escala = 0.88
 			_reunion(l)
@@ -239,13 +227,6 @@ func _brujula(l: Lienzo) -> void:
 	l.cara([Vector3(2.8, 5.0, -2.8), Vector3(-2.8, 5.0, 2.8), Vector3(-7.4, 5.0, -7.4)], _m["azul"], "sur")
 
 
-## Postura agresiva (#243): espada en diagonal con la punta arriba a la derecha y gavilán dorado.
-func _espada(l: Lienzo) -> void:
-	l.capsula(Vector3(-3.0, 0, -3.0), Vector3(9.0, 0, 9.0), 1.6, 0.6, _m["roca"], "hoja")
-	l.capsula(Vector3(-6.4, 0, 0.4), Vector3(0.4, 0, -6.4), 1.3, 1.3, _m["oro"], "gavilan")
-	l.capsula(Vector3(-4.0, 0, -4.0), Vector3(-9.0, 0, -9.0), 1.4, 1.4, _m["rojo"], "puno")
-
-
 ## Postura defensiva (#243): escudo azul alargado con borde dorado, cruz clara y umbo dorado delante.
 func _escudo(l: Lienzo) -> void:
 	l.elipsoide(Vector3(0, -0.6, 0.4), Basis(Vector3(8.6, 0, 0), Vector3(0, 2.0, 0), Vector3(0, 0, 11.0)), _m["oro"], "borde")
@@ -253,13 +234,6 @@ func _escudo(l: Lienzo) -> void:
 	l.capsula(Vector3(0, 2.6, -7.0), Vector3(0, 2.6, 8.0), 1.0, 1.0, _m["roca"], "cruz")
 	l.capsula(Vector3(-5.8, 2.6, 1.6), Vector3(5.8, 2.6, 1.6), 1.0, 1.0, _m["roca"], "cruz")
 	_esfera(l, Vector3(0, 3.4, 1.6), 2.4, "oro", "umbo")
-
-
-## Postura quieta (#243): estaca de madera clavada en un montón de piedras.
-func _estaca(l: Lienzo) -> void:
-	l.elipsoide(Vector3(0, 1.0, -8.0), Basis(Vector3(8.0, 0, 0), Vector3(0, 4.0, 0), Vector3(0, 0, 3.0)), _m["roca"], "base")
-	l.capsula(Vector3(0, 0, -7.0), Vector3(0, 0, 9.0), 2.6, 2.6, _m["madera"], "estaca")
-	l.elipsoide(Vector3(0, 0.6, 4.0), Basis(Vector3(3.2, 0, 0), Vector3(0, 3.2, 0), Vector3(0, 0, 1.3)), _m["rojo"], "cinta")
 
 
 ## Avanzar atacando (#243): la flecha de Mover en rojo con una lanza encima, las dos hacia la derecha.
@@ -332,24 +306,6 @@ func _avanzar_de_era(l: Lienzo) -> void:
 		l.caja(Vector3(x, 1.0, 3.4), Basis(Vector3(2.7, 0, 0), Vector3(0, 2.4, 0), Vector3(0, 0, 1.4)), _m["azul"], "capitel%d" % int(x))
 	l.caja(Vector3(0, 5.0, -1.6), Basis(Vector3(2.5, 0, 0), Vector3(0, 1.0, 0), Vector3(0, 0, 6.4)), _m["oro"], "asta")
 	l.cara([Vector3(-7.6, 6.0, 4.4), Vector3(0, 6.0, 13.0), Vector3(7.6, 6.0, 4.4)], _m["oro"], "punta")
-
-
-## Montar guardia: atalaya de piedra con almenas y ventana.
-func _atalaya(l: Lienzo) -> void:
-	l.caja(Vector3(0, 0, -3.0), Basis(Vector3(5.0, 0, 0), Vector3(0, 3.0, 0), Vector3(0, 0, 8.0)), _m["roca"], "torre")
-	l.caja(Vector3(0, 0, 5.6), Basis(Vector3(7.4, 0, 0), Vector3(0, 3.6, 0), Vector3(0, 0, 2.0)), _m["roca"], "adarve")
-	for x: float in [-5.8, 0.0, 5.8]:
-		l.caja(Vector3(x, 0, 9.6), Basis(Vector3(1.7, 0, 0), Vector3(0, 3.6, 0), Vector3(0, 0, 2.0)), _m["roca"], "almena")
-	l.caja(Vector3(0, 3.4, -1.0), Basis(Vector3(1.5, 0, 0), Vector3(0, 0.6, 0), Vector3(0, 0, 2.8)), _m["azul"], "ventana")
-
-
-## Descansar: hoguera de dos leños cruzados.
-func _hoguera(l: Lienzo) -> void:
-	l.elipsoide(Vector3(0, 0, 0.5), Basis(Vector3(6.0, 0, 0), Vector3(0, 2.4, 0), Vector3(0, 0, 6.6)), _m["rojo"], "llama")
-	l.cara([Vector3(-5.4, 1.0, 3.0), Vector3(1.0, 1.0, 12.0), Vector3(5.4, 1.0, 3.0)], _m["rojo"], "llama")
-	l.elipsoide(Vector3(0, 2.0, -1.0), Basis(Vector3(3.4, 0, 0), Vector3(0, 2.0, 0), Vector3(0, 0, 5.0)), _m["oro"], "brasa")
-	l.capsula(Vector3(-9.0, 3.0, -9.0), Vector3(9.0, 3.0, -5.0), 2.0, 2.0, _m["madera"], "leno")
-	l.capsula(Vector3(9.0, 4.0, -9.0), Vector3(-9.0, 4.0, -5.0), 2.0, 2.0, _m["madera"], "leno2")
 
 
 ## Mercado: puesto con toldo azul y blanco y fruta en el mostrador.

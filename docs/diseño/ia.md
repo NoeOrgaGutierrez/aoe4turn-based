@@ -51,8 +51,7 @@ ve, deposita en lo suyo). Las unidades del rival y las del jugador se atacan por
 ## Cómo piensa la IA
 
 - **Con qué**: con lo que se veía al empezar el turno, no con lo que el jugador ya ha andado en él (ver `turnos.md`).
-- **Cuándo**: cuando el jugador pulsa "Terminar turno", y **antes** de resolver, la IA da sus órdenes y después se
-  resuelve todo a la vez (ver `turnos.md`). Las órdenes del rival se aplican como las del jugador, y no se ven antes.
+- **Cuándo**: al llegar el turno de su bando (`turnos_por_orden.md`) da todas sus órdenes y se hacen seguidas, como las del jugador.
 - **Dónde vive**: `src/sim/` (constitución II), sin escenas. Es una función del estado: `(estado del rival, su
   visión, semilla, turno) → lista de órdenes`. Solo emite órdenes con las **mismas funciones que usa la interfaz**
   (`order_move`, `order_gather`, `order_build`, `queue_unit`, `order_attack`...), así que las reglas (costes,
@@ -132,8 +131,8 @@ base de un enemigo (`EnemyBase`, ver `economia.md`).
   atacado y puede salvar (`help_allies`), mandar al más rápido a por tesoros a `loot_distance`, y volver a la reunión.
 - **Curarse**: solo salen los que tienen el `heal_pct` de su vida; los demás esperan si tienen al lado quien los cure (prelado).
   De una oleada, los que bajan del `hurt_pct` y no tienen a nadie encima vuelven a casa si allí hay uno.
-- **Posturas** (solo suyas; el jugador no tiene): los de casa, a la defensiva, para no salir detrás del primero que pase; los que atacan, agresivos (en fácil, todos
-  agresivos). Atacar o quedarse a defenderse lo decide `brave_pct` (`turnos_por_orden.md`).
+- **Puesto** (`Unit.post`): los de casa guardan el sitio donde están y no salen detrás del primero que pase; los que atacan no tienen (en fácil,
+  ninguno). Atacar o quedarse a defenderse lo decide `brave_pct` (`turnos_por_orden.md`).
 - **En apuros** (`rival_ai_apuros.gd`): cancela las obras sin empezar que tienen enemigos a `site_danger` (6) si no puede echarlos, y no pone otras
   ahí. Si va perdiendo y no puede pagar ni una tropa, cancela una mejora en cola para recuperar lo pagado.
 - **A salvo**: si la mitad de sus aldeanos huye y sus tropas no pueden, los mete en el centro urbano, `shelter_turns` (6) turnos como mucho.
@@ -292,7 +291,7 @@ iniciales. Pruebas: `tests/test_rival_ai_defensas.gd`.
   y las reservas iniciales iguales a las del jugador.
 - Dados dos jugadores, entonces recursos, población, visión y niebla son propios de cada uno: lo que ve uno no lo ve el otro,
   y gastar o depositar de uno no cambia al otro.
-- Dado el fin de turno del jugador, entonces la IA da sus órdenes antes de resolver y todas se resuelven a la vez.
+- Dado el fin de turno del jugador, entonces la IA da y hace sus órdenes en el turno de su bando.
 - Dada la IA sin jugador (solo turnos), cuando pasan 30 turnos, entonces tiene más aldeanos, casas, depósito, granjas o
   recolecta (parte 2, probado en `tests/test_rival_ai.gd`) y ha construido un cuartel (parte 3).
   La oleada de la parte 4 se prueba en `tests/test_rival_attack.gd` (118 turnos sin jugador: llega a dañar el centro urbano).

@@ -4,10 +4,10 @@ extends "res://tests/base_test.gd"
 
 func _session() -> GameSession:
 	var s := GameSession.new()
+	listen(s)
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
-	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(48, 48)
 	s.state.vision = Vision.create(48, 48)
 	return s
@@ -21,7 +21,7 @@ func _add(s: GameSession, kind: String, at: Vector2i, owner: String = "player") 
 
 
 func _tick(s: GameSession) -> Array[Dictionary]:
-	return TurnResolver.resolve(s.state, s.data)
+	return tick(s)
 
 
 func _attack(u: Unit, t: Unit) -> void:
@@ -91,7 +91,7 @@ func test_se_puede_pasar_por_encima_de_las_propias() -> void:
 		if y != 10:
 			s.state.map.blocked[Vector2i(12, y)] = true # un paso de una casilla
 	s.state.map.version += 1
-	_add(s, "clubman", Vector2i(12, 10)).stance = Unit.STANCE_HOLD
+	_add(s, "clubman", Vector2i(12, 10))
 	var u := _add(s, "spearman", Vector2i(10, 10))
 	s.order_move([u.id] as Array[int], Vector2i(16, 10))
 	for i in 3:
@@ -182,7 +182,7 @@ func test_la_prevision_cuenta_las_figuras_que_caen() -> void:
 	assert_eq([f["damage"], f["received"], f["lost_turn"], f["losses"]], [4 * 7, 2 * 7, -1, 0], "dos en pie: pegan la mitad")
 	t.hp = t.max_hp * 3 / 4
 	f = CombatForecast.fight(s.state, s.data, [u.id] as Array[int], t.id, -1, "player")
-	assert_eq([f["turns"], f["losses"], f["lost_turn"]], [3, 1, -1], "gana y pierde una figura")
+	assert_eq([f["turns"], f["losses"], f["lost_turn"]], [2, 1, -1], "gana y pierde una figura")
 
 
 func test_un_combate_grande_respeta_la_casilla() -> void:
@@ -253,34 +253,34 @@ func _surplus(s: GameSession) -> Array[Unit]:
 func test_el_jugador_elige_a_quien_van_los_golpes_que_sobran() -> void:
 	var s := _session()
 	var u: Array[Unit] = _surplus(s)
-	assert_true(s.order_attack([u[0].id] as Array[int], u[1].id)["ok"])
+	later(s, func() -> void: s.order_attack([u[0].id] as Array[int], u[1].id))
 	var plan: Dictionary = TurnResolver.preview_side(s.state, s.data, "player")
 	assert_eq([plan["spare"][u[0].id]["need"], plan["spare"][u[0].id]["men"]], [1, 3])
 	var able: Array = plan["spare"][u[0].id]["targets"].keys()
 	able.sort()
 	assert_eq(able, [u[2].id, u[3].id], "solo a los que tiene a su alcance")
 	assert_eq(plan["units"], {u[1].id: 8, u[2].id: 24}, "sin elegir van al que menos vida le queda, y la previsión lo dice")
-	assert_true(s.order_spare(u[0].id, u[3].id)["ok"])
+	later(s, func() -> void: assert_true(s.order_spare(u[0].id, u[3].id)["ok"]))
 	plan = TurnResolver.preview_side(s.state, s.data, "player")
 	assert_eq([plan["spare"][u[0].id]["men"], plan["units"]], [0, {u[1].id: 8, u[3].id: 24}])
 	assert_eq(Order.from_dict(u[0].order.to_dict()).spare, [u[3].id] as Array[int], "se guarda con la partida")
-	assert_eq(_blows_of(_tick(s), u[0]), [[u[1].id, 1], [u[3].id, 3]])
+	assert_eq(_blows_of(TroopTurns.finish(s.state, s.data, "player"), u[0]), [[u[1].id, 1], [u[3].id, 3]])
 
 
 func test_los_golpes_se_pueden_repartir_entre_varios_o_dar_todos_al_mismo() -> void:
 	var s := _session()
 	var u: Array[Unit] = _surplus(s)
 	u[3].hp = 6
-	s.order_attack([u[0].id] as Array[int], u[1].id)
-	assert_true(s.order_spare(u[0].id, u[3].id)["ok"])
+	later(s, func() -> void: s.order_attack([u[0].id] as Array[int], u[1].id))
+	later(s, func() -> void: assert_true(s.order_spare(u[0].id, u[3].id)["ok"]))
 	assert_eq(TurnResolver.preview_side(s.state, s.data, "player")["spare"][u[0].id]["men"], 2, "con uno cae: quedan dos por repartir")
-	assert_true(s.order_spare(u[0].id, u[2].id)["ok"])
-	assert_eq(_blows_of(_tick(s), u[0]), [[u[1].id, 1], [u[3].id, 1], [u[2].id, 2]])
+	later(s, func() -> void: assert_true(s.order_spare(u[0].id, u[2].id)["ok"]))
+	assert_eq(_blows_of(TroopTurns.finish(s.state, s.data, "player"), u[0]), [[u[1].id, 1], [u[3].id, 1], [u[2].id, 2]])
 	s = _session()
 	u = _surplus(s)
-	s.order_attack([u[0].id] as Array[int], u[1].id)
-	assert_true(s.order_spare(u[0].id, u[1].id)["ok"])
-	assert_eq(_blows_of(_tick(s), u[0]), [[u[1].id, 4]], "todos al mismo")
+	later(s, func() -> void: s.order_attack([u[0].id] as Array[int], u[1].id))
+	later(s, func() -> void: assert_true(s.order_spare(u[0].id, u[1].id)["ok"]))
+	assert_eq(_blows_of(TroopTurns.finish(s.state, s.data, "player"), u[0]), [[u[1].id, 4]], "todos al mismo")
 
 
 func test_solo_se_reparten_golpes_de_un_ataque_y_a_enemigos() -> void:
@@ -288,11 +288,11 @@ func test_solo_se_reparten_golpes_de_un_ataque_y_a_enemigos() -> void:
 	var u: Array[Unit] = _surplus(s)
 	var mate := _add(s, "spearman", Vector2i(10, 9))
 	assert_true(not s.order_spare(u[0].id, u[2].id)["ok"], "sin atacar a nadie no sobra nada")
-	s.order_attack([u[0].id] as Array[int], u[1].id)
+	later(s, func() -> void: s.order_attack([u[0].id] as Array[int], u[1].id))
 	assert_true(not s.order_spare(u[0].id, mate.id)["ok"])
 	assert_true(not s.order_spare(u[1].id, u[0].id)["ok"], "las del rival no se mandan")
 	s.order_spare(u[0].id, u[4].id) # demasiado lejos
-	assert_eq(_blows_of(_tick(s), u[0]), [[u[1].id, 1], [u[2].id, 3]], "a quien no se llega no se le pega: se reparten solos")
+	assert_eq(_blows_of(TroopTurns.finish(s.state, s.data, "player"), u[0]), [[u[1].id, 1], [u[2].id, 3]], "a quien no se llega no se le pega: se reparten solos")
 
 
 func test_la_maquina_reparte_los_golpes_que_sobran_donde_mas_tumban() -> void:
@@ -307,7 +307,7 @@ func test_la_maquina_reparte_los_golpes_que_sobran_donde_mas_tumban() -> void:
 	ai._state = s.state
 	ai._data = s.data
 	ai.who = "player"
-	s.order_attack([u[0].id] as Array[int], u[1].id)
+	later(s, func() -> void: s.order_attack([u[0].id] as Array[int], u[1].id))
 	RivalAIGuerra.share_spare(ai)
 	assert_eq(u[0].order.spare, [jinetes.id] as Array[int])
 

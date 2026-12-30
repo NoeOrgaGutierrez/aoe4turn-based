@@ -46,16 +46,17 @@ var squad: int = 1
 ## Objetivo golpeado este turno (id de unidad o de edificio; -1 = ninguno). Lo fija el movimiento y lo usa el combate.
 var attack_unit_id: int = -1
 var attack_building_id: int = -1
-## Postura de una unidad militar (#243, parte 5): qué hace cuando está inactiva. `post` es el puesto de una defensiva
-## (donde quedó inactiva; NO_POST = aún sin fijar): persigue como mucho `defensive_leash` casillas de él y vuelve.
-var stance: String = STANCE_AGGRESSIVE
+## Puesto de una tropa de la máquina que guarda su casa (NO_POST = ninguno): sin órdenes persigue como mucho `defensive_leash` casillas
+## de él y vuelve.
 var post: Vector2i = NO_POST
-## Quieta a propósito: "" = no; GUARD = de guardia hasta que reciba una orden; REST = descansa solo este turno.
-var guard: String = ""
+## Quieta a propósito («Defenderse»): no se señala como pendiente hasta que reciba una orden.
+var guard: bool = false
 ## Ejército del que forma parte (0 = ninguno): se selecciona entero y avanza al paso del más lento.
 var army: int = 0
 ## Se defiende: no hizo nada en su último turno. Hasta que vuelva a hacer algo recibe menos daño y responde más fuerte (`GameData.defend_rules`).
 var defending: bool = false
+## Ya ha desviado su golpe de este turno (`deflect`, samurái).
+var parried: bool = false
 ## Comerciante (`Trade`): mercado del que sale (-1 = ninguno) y aliado al que lleva lo que carga ("" = la carga es de su dueño).
 var market: int = -1
 ## Destino propio de un comerciante (`Trade.route_for`); -1 = el de su mercado.
@@ -72,13 +73,6 @@ const NO_POST := Vector2i(-1, -1)
 const ACT_FREE := 0
 const ACT_HALTED := 1
 const ACT_STRUCK := 2
-const GUARD := "guard"
-const REST := "rest"
-const GUARDS := [GUARD, REST]
-const STANCE_AGGRESSIVE := "aggressive"
-const STANCE_DEFENSIVE := "defensive"
-const STANCE_HOLD := "hold"
-const STANCES := [STANCE_AGGRESSIVE, STANCE_DEFENSIVE, STANCE_HOLD]
 
 
 static func create(unit_id: int, unit_kind: String, at: Vector2i, data: GameData) -> Unit:
@@ -133,7 +127,6 @@ func to_dict() -> Dictionary:
 		"dead": dead,
 		"attack_unit_id": attack_unit_id,
 		"attack_building_id": attack_building_id,
-		"stance": stance,
 		"post": [post.x, post.y],
 	}
 	if squad != 1:
@@ -146,8 +139,8 @@ func to_dict() -> Dictionary:
 		out["vision_bonus"] = vision_bonus
 	if flying:
 		out["flying"] = true
-	if guard != "":
-		out["guard"] = guard
+	if guard:
+		out["guard"] = true
 	if army != 0:
 		out["army"] = army
 	if market >= 0:
@@ -162,6 +155,8 @@ func to_dict() -> Dictionary:
 		out["acted"] = acted
 	if defending:
 		out["defending"] = true
+	if parried:
+		out["parried"] = true
 	return out
 
 
@@ -195,12 +190,9 @@ static func from_dict(d: Dictionary) -> Unit:
 	u.dead = bool(d["dead"])
 	u.attack_unit_id = int(d["attack_unit_id"])
 	u.attack_building_id = int(d["attack_building_id"])
-	u.stance = String(d.get("stance", STANCE_AGGRESSIVE))
-	if not STANCES.has(u.stance): # emboscar, de partidas anteriores: ya no existe
-		u.stance = STANCE_AGGRESSIVE
 	var ps: Array = d.get("post", [-1, -1])
 	u.post = Vector2i(int(ps[0]), int(ps[1]))
-	u.guard = String(d.get("guard", ""))
+	u.guard = str(d.get("guard", "")) in ["true", "guard"] # "guard": partidas anteriores
 	u.army = int(d.get("army", 0))
 	u.market = int(d.get("market", -1))
 	u.route = int(d.get("route", -1))
@@ -208,6 +200,7 @@ static func from_dict(d: Dictionary) -> Unit:
 	u.spent = int(d.get("spent", 0))
 	u.acted = int(d.get("acted", ACT_FREE))
 	u.defending = bool(d.get("defending", false))
+	u.parried = bool(d.get("parried", false))
 	return u
 
 

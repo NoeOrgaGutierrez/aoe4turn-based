@@ -7,10 +7,10 @@ const ROW := 3
 
 func _session(kind: String = "scout") -> GameSession:
 	var s := GameSession.new()
+	listen(s)
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
-	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(40, 40)
 	s.state.vision = Vision.create(40, 40)
 	s.state.rival_vision = Vision.create(40, 40, Unit.OWNER_RIVAL)
@@ -105,7 +105,7 @@ func test_el_plan_de_una_unidad_no_usa_edificios_ni_arboles_ocultos() -> void:
 	var s := _session()
 	_hidden_rival_tc(s, Vector2i(5, ROW - 1))
 	_tree(s, Vector2i(9, ROW))
-	s.order_move([1], Vector2i(30, ROW))
+	later(s, func() -> void: s.order_move([1], Vector2i(30, ROW)))
 	var before: Dictionary = s.state.to_dict()
 	var plan: Dictionary = TurnResolver.preview_unit(s.state, s.data, 1)
 	assert_eq(s.state.to_dict(), before, "la previsualización no toca el estado")
@@ -121,7 +121,7 @@ func test_el_plan_si_usa_lo_recordado() -> void:
 	s.state.vision.explored.fill(1)
 	s.state.vision.seen_buildings[tc.id] = {"kind": tc.kind, "owner": tc.owner, "origin": tc.origin, "size": tc.size,
 		"complete": true, "progress": 0, "effort": 0, "ruined": false}
-	s.order_move([1], Vector2i(30, ROW))
+	later(s, func() -> void: s.order_move([1], Vector2i(30, ROW)))
 	var plan: Dictionary = TurnResolver.preview_unit(s.state, s.data, 1)
 	var turn: Array = plan["turn"]
 	assert_true(not turn.is_empty(), "hay tramo de este turno")
@@ -151,7 +151,6 @@ func test_el_mapa_conocido_y_su_cache() -> void:
 func test_el_resaltado_del_raton_no_delata_lo_oculto() -> void:
 	var session := GameSession.new()
 	session.new_game(11)
-	session.state.options = TroopTurns.TOGETHER.duplicate()
 	var v := IsoMapView.new()
 	v._ready()
 	v.session = session

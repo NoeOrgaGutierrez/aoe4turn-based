@@ -3,8 +3,7 @@
 (Diseño de #220; se marca por partes. Es la base de todo lo militar.)
 
 **Estado de implementación**
-- ✅ Parte 1: `hp`/`armor`/`attack` en `data/`, bando (`owner`), daño simultáneo, muerte, ruinas, ataque automático
-  de las unidades militares, barras de vida y vida en el panel de selección.
+- ✅ Parte 1: `hp`/`armor`/`attack` en `data/`, bando (`owner`), daño, muerte, ruinas, barras de vida y vida en el panel de selección.
 - ✅ Parte 2: cuartel con fases de obra y vida. ✅ Parte 3: lancero (`spearman`, arte quieto y andando) y cola de
   producción del cuartel con punto de reunión. Un soldado nacido con el punto de reunión sobre un recurso va a su
   casilla (no recolecta).
@@ -17,13 +16,13 @@
 - ✅ #221 parte 3: arquero atacando a distancia (`range`, solo lo que ve, colocación a su alcance también en grupos mixtos,
   flecha y animación de disparo y de caída). 
 - ✅ #221 parte 6: `class`/`bonus` (triángulo lancero > jinete > arquero > lancero), jinete atacando y cayendo, tooltips «fuerte contra…»
-  y la IA que elige composición y contraataca según lo que ve (ver «Triángulo (parte 6, hecho)»).
+  y la IA que elige composición y a quién ataca según lo que ve (ver «Triángulo (parte 6, hecho)»).
 - ✅ #227: torres con disparo automático, murallas y puertas que afectan a las rutas, ataques a barreras que cierran
   el paso y su retirada al destruirse. La IA construye defensas según dificultad.
 
 Unidades y edificios tienen **vida**. Las unidades con ataque pueden golpear cuerpo a cuerpo a las de otro bando
-(los otros jugadores que no son aliados). El combate se resuelve dentro del turno, de forma determinista y
-simultánea. La victoria y la derrota (#223) están en `turnos.md`. Las ventajas entre tropas (arqueros y jinetes) están diseñadas en este archivo (#221).
+(los otros jugadores que no son aliados). El combate es determinista: cada tropa pega en el turno de su bando y
+quien recibe el golpe responde a la vez (`turnos_por_orden.md`). La victoria y la derrota (#223) están en `turnos.md`. Las ventajas entre tropas (arqueros y jinetes) están diseñadas en este archivo (#221).
 
 ## Datos (constitución IV: todo en `data/`)
 
@@ -65,11 +64,11 @@ tirar un centro urbano; para eso están los cañones.
   armadura por separado. `splash` hiere también a los enemigos cercanos al objetivo, nunca a los propios. `charge` es una
   carga propia que multiplica la de la civilización. `shoots_moving` apunta al primer enemigo que entra a su alcance
   mientras cumple la orden de mover, una vez por turno, y sigue su camino. `pair` suma junto a otra unidad igual. `deflect`
-  reduce el primer golpe que recibe cada turno (el del paso más temprano; empate, el atacante de id menor); los disparos
-  de torre y el contraataque no cuentan. Los demás valen también en el contraataque.
+  reduce el primer ataque que recibe cada turno (`Unit.parried`); los disparos de torre y las respuestas no cuentan. Los demás valen
+  también en la respuesta.
 - **Orden `attack`** (objetivo: unidad o edificio enemigo): la unidad se acerca por la ruta más corta hasta una
-  casilla de alcance y ataca **en el turno en que lo tiene a alcance** (#243, parte 1: por pasos simultáneos, aunque gaste todo su movimiento; el golpe se aplica aunque el objetivo se aleje después). Es persistente: sigue turno tras turno
-  hasta que el objetivo muere (queda inactiva) o se le da otra orden. Si el objetivo deja de verse (niebla) o se
+  casilla de alcance y ataca **en el turno en que lo tiene a alcance** (aunque gaste todo su movimiento). Si aún no llega, sigue hacia él turno tras turno;
+  tras pegar a una unidad la orden acaba y al turno siguiente se decide otra vez. Contra un edificio sigue hasta que cae. Si el objetivo deja de verse (niebla) o se
   aleja, sigue hacia su última casilla conocida. Los aldeanos pueden recibir la orden pero solo si se les manda.
   Un explorador la rechaza con un motivo (`attack` 0). En un grupo mixto solo la reciben los que atacan.
   Implementada en la parte 4 (`GameSession.order_attack`, `TurnResolver._attack_unit`) solo contra **unidades**
@@ -77,28 +76,25 @@ tirar un centro urbano; para eso están los cañones.
   los edificios enemigos se atacan con `GameSession.order_attack_building` (#222, parte 4: la unidad camina a una casilla adyacente a la huella y la orden se completa cuando el edificio queda en ruinas; solo contra edificios que el que ordena ve o recuerda). Persecución sin trampas (#243, parte 4): la unidad va
   hacia el objetivo mientras su bando lo ve (`TurnResolver._sees`, con las posiciones del final del paso anterior) y, si
   lo pierde, a la **última casilla donde se vio** (`Order.target_pos`, ya guardada); si al llegar a ella (o al lado) no lo
-  ve, la orden se completa y queda inactiva. Al matar al objetivo (en la fase de ataque) la
+  ve, la orden se completa y queda inactiva. Al matar al objetivo la
   orden se completa y la unidad queda inactiva en ese mismo momento; si el objetivo desaparece, también.
-- **Resolución simultánea** (ver `turnos.md`): 1) todas las unidades se mueven (por id); 2) todas las que están en
-  alcance de su objetivo atacan **calculando el daño con la vida del inicio de la fase de ataque** y se aplica de
-  golpe; así dos unidades pueden matarse a la vez y el orden por id no da ventaja. Una unidad que muere en este
-  turno **sí** ataca en él.
+- **Golpe y respuesta a la vez** (`TurnResolver._combat`): se calculan con las figuras que tenían los dos antes del choque, así que pueden
+  caer los dos. Reglas de quién responde y de «Defenderse» en `turnos_por_orden.md`. Los aldeanos y exploradores no responden.
 - **Atacar es quedarse**: la unidad que ataca no gasta movimiento en otra cosa; una unidad que recibe daño no
   cambia de orden sola (los aldeanos con un enemigo a la vista cerca se van a trabajar a otro sitio al acabar el turno).
-- **Ataque automático**: una unidad con `attack` > 0, de tipo militar (lancero, garrotero; no el aldeano) e
-  **inactiva** ataca sola al enemigo más cercano (por ruta; empate: id menor) que esté dentro de su visión;
-  a los edificios solo con una orden. No cambia las órdenes que ya tenga.
+- **Nadie ataca solo**: una tropa sin órdenes se defiende. La máquina sí decide atacar a quien ve si le compensa (`TroopTurns.finish`): al
+  más cercano por ruta (empate, id menor) y a los edificios solo con una orden. Sus tropas de casa tienen un **puesto** (`Unit.post`) y no
+  persiguen a más de `defensive_leash` (3) casillas de él.
 - **Torres (#227) y centros urbanos**: el edificio completo y no arruinado elige una unidad viva enemiga dentro de `defense.range` (6),
   usando distancia Chebyshev hasta la huella y desempate por id; dispara una vez por turno con el daño de
-  `defense.attack` (6) y la armadura del objetivo. El objetivo se elige con las posiciones finales del movimiento y
-  todos los disparos se planean antes de aplicarlos, así que una torre destruida durante el turno también dispara.
+  `defense.attack` (6) y la armadura del objetivo. Dispara al acabar el turno de su bando, después de sus tropas.
   La resolución emite `defense_shot`; el daño cuenta para muertes y estadísticas. Los valores salen de
   `data/buildings.json`. La visibilidad del rival no limita el disparo. Se ve volar una flecha desde el edificio y suena.
 - **Murallas y puertas (#227)**: bloquean rutas; las unidades propias pueden atravesar una puerta terminada, las
   enemigas no, y una puerta en obra no se abre. Si una orden de ataque no encuentra ruta por una
   barrera enemiga, la unidad golpea la barrera que cierra el camino; mover normalmente no da esa orden. Al quedar
   destruidas, muralla y puerta desaparecen inmediatamente y se recalculan las rutas.
-- **Muerte**: con vida ≤ 0 la unidad queda **muerta** al acabar la fase de ataque: ya no cuenta para casillas,
+- **Muerte**: con vida ≤ 0 la unidad queda **muerta** en el acto: ya no cuenta para casillas,
   población, visión ni objetivos, y suelta lo que lleve. Su animación de muerte se reproduce en ese mismo turno;
   al empezar el siguiente desaparece (se elimina del estado en esa resolución). Un edificio con vida 0 pasa a **ruinas**: deja
   de funcionar (sin población, depósito ni producción; la cola queda parada y se pierde) y sigue ocupando su huella
@@ -106,7 +102,7 @@ tirar un centro urbano; para eso están los cañones.
 - No hay curación en este pedido. La vida se guarda con la partida.
 - `charge` (#273, parte 2): la caballería francesa que recorre al menos 4 casillas antes de golpear multiplica el daño
   final del golpe por 1,25 (redondeo hacia abajo, respetando `min_damage`). Sin ese recorrido no recibe el bono; no se
-  aplica al contraataque.
+  aplica a la respuesta.
 - Guardado: `hp`, `owner`, objetivo de ataque, estado muerto y campamento de origen; sube la versión (los guardados
   anteriores se cargan con vida al máximo, si es factible, o no se cargan).
 
@@ -115,17 +111,11 @@ tirar un centro urbano; para eso están los cañones.
 (Qué es una escuadra: `unidades.md`.) Los números de ataque y armadura son de **una figura**, y en pantalla el ataque sale «8×4».
 
 - Cada figura en pie da su golpe: daño = (ataque con sus ventajas − armadura, mínimo 1) × figuras. A media vida pega la mitad.
-- Todos los golpes de una segunda oleada (las respuestas) salen de las figuras que queden tras la primera.
 - **Golpes sobrantes** (`TurnResolver._spread_blows`): el reparto es por figuras. Si dos bastan para acabar con el enemigo, las otras dos
   pegan a otro que tengan a su alcance (y, si no hay ninguno, a un edificio enemigo a su alcance).
-- **Elegir a quién van los que sobran** (Noe, 29 dic 2026; `Order.spare`, `GameSession.order_spare`): al mandar atacar a una sola escuadra a
-  la que le sobran golpes, el juego lo dice («Con 1 basta. Te sobran 3 golpes») y marca en amarillo a quién alcanza desde donde pegará.
-  Otro clic le manda los que hagan falta para tumbarlo; si aún quedan, se sigue eligiendo. El cuadro del ratón dice cuánto le quitarían.
-  - Clic otra vez en el mismo enemigo: pegan todos a ese. Con todo repartido, un clic en un enemigo vuelve a ser atacar con todos.
-  - Lo que no se elige se reparte solo, como arriba. También si, al resolver, el elegido ya no está a su alcance.
-  - Con varias tropas elegidas no se pregunta: se reparten solos. Se puede elegir luego seleccionando la escuadra sola.
-  - La previsión («−24», «Cae») ya cuenta el reparto. La IA normal y la difícil mandan los suyos a donde más ataque enemigo tumban
-    (`RivalAIGuerra.share_spare`); la fácil deja que se repartan solos.
+- **A quién van los que sobran**: se reparten solos, al que menos vida le queda. La IA normal y la difícil mandan los suyos a donde más
+  ataque enemigo tumban (`Order.spare`, `RivalAIGuerra.share_spare`). El jugador puede elegirlo solo al dar la orden mientras mueven otros,
+  en línea: el golpe aún no ha salido, el juego dice cuántos sobran y marca en amarillo a quién alcanza. En su turno, el golpe sale al darlo.
 - El daño alrededor (`splash`) hiere también a otras figuras de la escuadra atacada, y en las de al lado a varias: como mucho las que
   dice `splash.figures`.
 - Una torre o un centro urbano tiran una flecha: hacen caer como mucho las figuras que quepan en ese daño, no pegan a las cuatro.
@@ -134,28 +124,13 @@ tirar un centro urbano; para eso están los cañones.
   esperan detrás. Los tiradores disparan por encima.
 - La previsión y el registro del combate cuentan figuras: «Pierdes: 2» son dos de los tuyos, no dos escuadras.
 
-## Golpes simultáneos
+## Atacar con varias tropas
 
-Reglas iguales para personas y máquina, y para cualquier número de bandos (Noe, 26 dic 2026):
-
-- Al ordenar atacar se ve la silueta de la unidad donde acabará (ver "Silueta en el destino" en `turnos.md`), y **los golpes de
-  todos salen a la vez al terminar el turno**. No importa quién dio antes la orden ni quién terminó antes. Si dos se matan a la
-  vez, caen los dos.
-- Hasta entonces hay una **previsión** (`TurnResolver.preview_side`): sobre cada enemigo atacado sale el daño que le harán los
-  ataques ya ordenados («−16» o «Cae») y su trozo de barra en claro, contando con que se quede donde está.
-- **Atacan solo las que hacen falta** (`CombatForecast.enough`): si unas pocas tumban este turno al enemigo, van las más
-  cercanas y las demás siguen seleccionadas y libres para otra orden, con un aviso. Repetir el clic las manda también.
-- **Los movimientos se cruzan paso a paso**: dos ejércitos que se buscan se paran donde se
-  encuentran y luchan. A quien se retira solo se le pega si se le alcanza; irse cuando ya lo tenían pegado al empezar el turno
-  cuesta el golpe.
-- **Los golpes no se desperdician** (`TurnResolver._spread_blows`): cuando los primeros golpes que llegan ya tumban a una unidad,
-  los demás van a otro enemigo a su alcance, al que menos vida le quede, y solo si no hay ninguno, a un edificio enemigo a su alcance. Quien no llega a su objetivo pega al enemigo que
-  tenga a mano (el que le ha cortado el paso), y si su objetivo viene hasta él, le pega.
-- **Las tropas sin orden buscan a otro**: no van a por el enemigo que este turno ya tumban las que tienen orden de atacarle
-  (`TurnResolver._find_covered`), salvo que no vean a nadie más.
-- En la repetición, **todos los que atacan al mismo edificio pegan a la vez** (`TurnAnimator.blow_groups`); los golpes entre unidades
-  se cuentan uno a uno.
-- Los ataques de varios turnos siguen solos, y el ataque automático de las tropas sin órdenes también.
+- Van de una en una, primero las de más alcance, y paran cuando cae el enemigo: las que no han hecho falta siguen elegidas y libres.
+- **Los golpes no se desperdician** (`TurnResolver._spread_blows`): los que ya no hacen falta para tumbar a una unidad van a otro enemigo a
+  su alcance, al que menos vida le quede, y solo si no hay ninguno, a un edificio enemigo a su alcance.
+- Lo que se manda **mientras mueven otros** (en línea) se queda dado y sale en `TurnResolver.preview_side` como previsión: la silueta anda y
+  pega, y sobre el enemigo se ve el daño («−16» o «Cae»).
 
 ## Ver el resultado antes de atacar
 
@@ -278,8 +253,7 @@ arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Co
 - **Alcance a distancia**: una unidad con `range` > 1 puede atacar a un objetivo a distancia de Chebyshev ≤ `range`
   (para un edificio, a su casilla de huella más cercana). Con `range` 1 sigue valiendo la regla de arriba.
 - **Solo lo que ve**: un ataque a distancia exige que el objetivo esté en una casilla **visible** para su bando en
-  ese momento (visión de la fase de movimiento ya resuelta; con pasos simultáneos, la del inicio del turno en el paso 0 y
-  la de las posiciones del paso anterior en los demás: ver `turnos.md`). No dispara a ciegas contra la niebla ni contra recuerdos.
+  ese momento (mientras anda, con lo que veía en el paso anterior: ver `turnos.md`). No dispara a ciegas contra la niebla ni contra recuerdos.
   No hay línea de visión por obstáculos (árboles, edificios no tapan): simple y fiable.
 - **Sin azar**: el arquero nunca falla ni se desvía (decisión propuesta en el issue), para que el plan del turno sea fiable.
 - **Sin castigo cuerpo a cuerpo**: un arquero con un enemigo pegado dispara con normalidad (sin alcance mínimo).
@@ -287,10 +261,6 @@ arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Co
   alcanza al objetivo** (a `range` casillas como mucho), no a una adyacente. En un **grupo mixto**, cada uno se para
   donde le toca: los lanceros y jinetes se meten en el cuerpo a cuerpo y los arqueros se quedan detrás. Cabe la regla
   de una escuadra por casilla (si está ocupada, la más cercana con hueco que siga a su alcance).
-- **Resolución**: igual que el resto (ver Resolución simultánea): mover, y luego todos los que están en alcance golpean
-  con la vida del inicio de la fase. El arquero que muere en este turno también dispara.
-- **Ataque automático**: una unidad inactiva con `attack` > 0 elige al enemigo más cercano dentro de su **visión** y se
-  acerca solo lo justo para alcanzarlo (los arqueros dejan de avanzar al tener alcance).
 - **Rival**: el rival con IA (`ia.md`) ya produce las tropas nuevas.
 - Guardado: sin campos nuevos de estado (`class`, `range`, `bonus` son datos); no sube la versión.
 
@@ -316,71 +286,23 @@ arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Co
   y los arqueros a su alcance sin pegarse (si pueden).
 - Dados lancero, jinete y arquero, entonces el daño es: lancero→jinete 11, jinete→arquero 13, arquero→lancero 6;
   y sin ventaja: arquero→jinete 4, jinete→lancero 8, lancero→arquero 7.
-- Dado un arquero y un lancero con vida suficiente, entonces ambos se golpean con la vida del inicio de la fase.
 - Dado el mismo estado y semilla, entonces el combate con arqueros y jinetes da el mismo resultado; guardar y cargar
   a mitad no lo cambia.
 - Dada una unidad de caballería francesa, cuando recorre 4 casillas antes de golpear, entonces hace ×1,25 de daño;
   con menos de 4 casillas aplica el daño normal.
 - Dada una unidad nueva con `range`, `class` y `bonus` en `data/` y sin código, entonces funciona (constitución IV).
 
-## Pasos simultáneos, zona de control y posturas (diseño de #243; pendiente, por partes)
+## Lo que se quitó
 
-**Estado:** ⏳ diseño (la parte 1, pasos y golpe al primer alcance, ya está hecha: ver `turnos.md`). Cómo se resuelve el turno (pasos, golpe al primer alcance, zona de control, plan) está en `turnos.md`.
-Aquí, lo propio del combate. Al hacerse cada parte, se actualizan las reglas de arriba y se borra de aquí. Cambia respecto a
-lo de arriba: «en el mismo turno si le sobra movimiento» y «sigue hacia su última casilla conocida / persigue la posición
-real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los golpes a la vez».
-
-- **Alcance y golpe**: se golpea desde el paso en que el objetivo entra a alcance (`range`, con vista si es a distancia),
-  llegues con el movimiento que llegues. El golpe apuntado se aplica aunque el objetivo se aleje después.
-- **Perseguir sin hacer trampa** (✅ hecha, parte 4; ver arriba): la unidad con `attack` persigue lo que **ve su bando**. Si el objetivo entra en la niebla,
-  va a la **última casilla donde se vio**; si al llegar no lo ve, **queda inactiva** (una orden `attack` sobre unidad
-  se da por terminada). Los edificios no se mueven: sin cambios.
-- **Posturas** (ya no se usan: las sustituye «Defenderse», `turnos_por_orden.md`) (✅ hecha, parte 5; `Unit.stance`, `GameSession.set_stance`) (solo unidades militares; en el panel de selección; se guardan; por defecto **agresiva**). Solo gobiernan lo que
-  hace una unidad **inactiva** (sin orden); una orden explícita siempre manda:
-  - **Agresiva**: ataque automático como hoy: persigue al enemigo más cercano que ve (por ruta; empate id menor).
-  - **Defensiva**: persigue **poco**: solo a enemigos a `defensive_leash` (3, `data/game_config.json`) casillas o menos de su
-    **puesto** (`Unit.post`: la casilla donde quedó inactiva tras ponerle la postura o acabar su última orden), igual que la
-    correa; contraataca y, sin enemigos cerca, vuelve a su puesto. (Decisión: sin esa correa corta sería
-    igual que la quieta.)
-  - **Quieta**: no se mueve nunca por sí misma ni vuelve a un puesto; golpea solo a lo que tenga a alcance (en el paso 0 o
-    en el paso en que un enemigo entra a su alcance; el de id menor).
-  El rival con IA usa las posturas con las mismas órdenes que el jugador.
-- **Contraataque** (✅ hecho, parte 5; `TurnResolver._counterattack`, eventos `attacked` con `counter: true`) (segunda ola, tras el daño de la primera): un soldado **superviviente** que ha recibido daño, no ha
-  apuntado golpe este turno y tiene postura agresiva o defensiva (con cualquier orden menos `attack`) devuelve **un golpe** al
-  atacante que más daño le hizo (empate: id menor) **si lo tiene a alcance** (con vista si es a distancia) sin moverse ni
-  cambiar de orden. Es simultáneo entre los que contraatacan; los muertos en la primera ola no contraatacan; un
-  contraataque no provoca otro. Los aldeanos y exploradores no contraatacan.
-- **Avanzar atacando** se quitó (Noe, 30 dic 2026: «tampoco me cuadra mucho»). Quien se mueve no ataca por el camino; al
-  llegar manda su postura.
-- Guardado: `stance` y `post` en cada unidad (con valores por defecto si faltan: no hace falta subir la versión); la última
-  casilla vista es `Order.target_pos`, que ya se guardaba.
-
-### Qué ve el jugador (#243)
-
-- **Panel de órdenes** (✅ parte 5; unidades militares): tres botones de postura (iconos `ui/stance_*`: espada, escudo, estaca) (agresiva por defecto, defensiva, quieta) con la
-  activa resaltada y tooltip con una frase; en una selección mixta se aplica a las que son militares. Sin postura en
-  aldeanos ni exploradores.
-- **Plan del turno**: marcador de «aquí te paras» en la casilla de zona de control; sin información de la niebla.
-- **Animación**: golpe en el paso en que se apunta (✅ parte 2, ver `turnos.md`); el contraataque, tras los golpes.
-
-### Criterios de aceptación (#243)
-
-- Dada una unidad con orden de atacar cuyo objetivo entra en la niebla, entonces va a la última casilla en que lo vio y, si
-  al llegar no lo ve, queda inactiva.
-- Dada una unidad militar, entonces tiene postura (agresiva por defecto), se cambia en el panel y se guarda; con
-  defensiva no persigue y vuelve a su puesto; con quieta no se mueve sola.
-- Dado un soldado golpeado, vivo, sin golpe apuntado y con postura agresiva o defensiva, cuando tiene al atacante a
-  alcance, entonces devuelve el golpe en el mismo turno; con quieta, solo si ya lo tenía a alcance para apuntarle en el paso 0 (no hay
-  contraataque aparte).
-- Dado un contraataque que mata, entonces el muerto no contraataca; no hay cadenas de contraataques.
+- **Posturas** (agresiva, defensiva y quieta), guardia y descanso: las sustituye «Defenderse» (Noe, 30 dic 2026).
+- **Todo a la vez** (golpes y movimientos de todos los bandos al terminar el turno): sustituido por las tropas por orden (Noe, 30 dic 2026).
+- **Avanzar atacando** (Noe, 30 dic 2026: «tampoco me cuadra mucho»). Quien se mueve no ataca por el camino.
 
 ## Decisiones (propuestas de #220, a confirmar por Noe)
 
-- Daño simultáneo con la vida del inicio de la fase (todo el combate, sin ventaja por id).
 - Aldeanos atacados: al acabar el turno se van a un sitio sin enemigos cerca (`economia.md`); también se pueden refugiar en el
   centro urbano con «Poner a salvo». No atacan.
-- Parte 1: el ataque automático filtra por distancia euclídea a la visión de la unidad y no por la niebla del jugador;
-  los muertos solo se dibujan mientras se anima el turno en que caen y las
+- Los muertos solo se dibujan mientras se anima el turno en que caen y las
   ruinas de un edificio que aún tiene el dibujo antiguo se ven oscurecidas, sin escombros.
 - Parte 4: el golpe se anima tras caminar (como las demás acciones); desde #243 (parte 1) golpea el mismo turno aunque
   llegue con todo el movimiento gastado (una unidad que ya estaba en alcance golpea siempre). Los muertos de otro
