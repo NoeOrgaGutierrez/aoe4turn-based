@@ -335,3 +335,59 @@ test("a quien ha perdido su base ya no se le espera, lo diga quien lo diga", () 
   assert.deepEqual(s.manejar(1, { t: "eliminado", plaza: 2 }, ctx()).respuestas, []);
   assert.equal(uno(s.manejar(1, { t: "eliminado", plaza: 9 }, ctx()), "error").msg.motivo, "mensaje_invalido");
 });
+
+// --- Salas por bandos: el servidor numera las jugadas y las reparte ---
+
+function salaPorBandos() {
+  const s = new Sala(null);
+  const a = s.manejar(-1, { t: "crear", nombre: "Ana", version: "v1", semilla: 42, modo: "bandos" }, ctx());
+  const b = s.manejar(-1, { t: "unirse", nombre: "Luis", version: "v1", modo: "bandos" }, ctx({ conectados: [true, false] }));
+  return { s, fichaA: uno(a, "creada").msg.ficha, fichaB: uno(b, "unido").msg.ficha };
+}
+const orden = (n) => ({ f: "order_explore", a: [[n]], v: 0 });
+
+test("por bandos: cada jugada recibe su número y le llega a todos al momento, también a quien la manda", () => {
+  const { s } = salaPorBandos();
+  const r1 = s.manejar(1, { t: "jugada", id: 1, j: orden(1) }, ctx());
+  assert.deepEqual(uno(r1, "jugadas"), { para: "todos", msg: { t: "jugadas", desde: 0, lista: [[1, 1, orden(1)]], total: 1 } });
+  const r2 = s.manejar(0, { t: "jugada", id: 1, j: orden(2) }, ctx());
+  assert.equal(uno(r2, "jugadas").msg.desde, 1);
+  assert.ok(r2.cambiado);
+});
+
+test("por bandos: una jugada repetida no entra dos veces", () => {
+  const { s } = salaPorBandos();
+  s.manejar(0, { t: "jugada", id: 1, j: orden(1) }, ctx());
+  const r = s.manejar(0, { t: "jugada", id: 1, j: orden(1) }, ctx());
+  assert.deepEqual(r.respuestas, []);
+  assert.equal(s.datos.jugadas.length, 1);
+  assert.equal(new Sala(structuredClone(s.datos)).ultimaDe(0), 1, "tras dormir también lo sabe");
+});
+
+test("por bandos: volver da solo las jugadas que faltan, en trozos", () => {
+  const { s, fichaA } = salaPorBandos();
+  for (let i = 1; i <= 1100; i++) s.manejar(1, { t: "jugada", id: i, j: orden(i) }, ctx());
+  const r = s.manejar(-1, { t: "volver", ficha: fichaA, desde: 50 }, ctx());
+  assert.equal(uno(r, "sala").msg.bandos, true);
+  assert.equal(uno(r, "sala").msg.ultima, 0);
+  const trozos = de(r, "jugadas").map((x) => x.msg);
+  assert.deepEqual(trozos.map((t) => [t.desde, t.lista.length]), [[50, 500], [550, 500], [1050, 50]]);
+  assert.equal(de(s.manejar(-1, { t: "volver", ficha: fichaA, desde: 1100 }, ctx()), "jugadas")[0].msg.lista.length, 0);
+  assert.equal(de(s.manejar(-1, { t: "volver", ficha: fichaA, desde: 9999 }, ctx()), "jugadas")[0].msg.desde, 0, "una copia que no cuadra: desde el principio");
+});
+
+test("por bandos: lo que no vale se rechaza, y no se mezcla con las salas de antes", () => {
+  const { s } = salaPorBandos();
+  const motivo = (r) => uno(r, "error").msg.motivo;
+  assert.equal(motivo(s.manejar(-1, { t: "jugada", id: 1, j: orden(1) }, ctx())), "sin_plaza");
+  for (const m of [{ id: 0, j: {} }, { id: 1.5, j: {} }, { id: 1, j: [] }, { id: 1, j: null }, { id: "1", j: {} }]) {
+    assert.equal(motivo(s.manejar(0, { t: "jugada", ...m }, ctx())), "jugada_invalida");
+  }
+  assert.equal(motivo(s.manejar(0, { t: "jugada", id: 1, j: { f: "x".repeat(6000) } }, ctx())), "jugada_grande");
+  assert.equal(motivo(s.manejar(0, { t: "ordenes", turno: 1, ordenes: [], suma: "x" }, ctx())), "otra_version");
+  assert.equal(motivo(salaConDos().s.manejar(0, { t: "jugada", id: 1, j: orden(1) }, ctx())), "otra_version");
+  const nueva = new Sala(null);
+  nueva.manejar(-1, { t: "crear", nombre: "Ana", semilla: 1, modo: "bandos" }, ctx());
+  assert.equal(motivo(nueva.manejar(0, { t: "jugada", id: 1, j: orden(1) }, ctx())), "esperando_rival");
+  assert.equal(motivo(nueva.manejar(-1, { t: "unirse", nombre: "Luis" }, ctx())), "otra_version");
+});
