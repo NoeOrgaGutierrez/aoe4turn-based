@@ -1710,7 +1710,7 @@ func _validate_world() -> void:
 			errors.append("world.json: %s.age debe estar entre 2 y %d" % [id, age_count()])
 		if not _is_int(event.get("count", 0)) or int(event.get("count", 0)) < 1:
 			errors.append("world.json: %s.count debe ser un entero > 0" % id)
-		if not resource_defs.has(String(event.get("resource", ""))):
+		if not resource_defs.has(String(event.get("resource", ""))) and not RESOURCE_TYPES.has(String(event.get("resource", ""))):
 			errors.append("world.json: %s.resource no existe" % id)
 		var types: Variant = event.get("resource_types", [])
 		if typeof(types) != TYPE_ARRAY:

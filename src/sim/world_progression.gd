@@ -28,6 +28,8 @@ static func _spawn_event(state: GameState, data: GameData, event: Dictionary) ->
 	var staged: Array[Vector2i] = []
 	var resource_types: Array[String] = []
 	var options: Array = event.get("resource_types", [])
+	# Un hallazgo (`ruins`, `cache`) o un recurso normal (`gold`: minas como las demás, sin `kind`).
+	var resource: String = String(event["resource"])
 	var occupied_units: Dictionary = {}
 	for unit: Unit in state.units.values():
 		occupied_units[unit.pos] = true
@@ -38,17 +40,17 @@ static func _spawn_event(state: GameState, data: GameData, event: Dictionary) ->
 			if not _valid_cell(state, data, p, staged, occupied_units) or not _spaced_from_specials(state, p, staged):
 				continue
 			staged.append(p)
-			var choices: Array = options if not options.is_empty() else [data.world_resources()[String(event["resource"])]["type"]]
+			var choices: Array = options if not options.is_empty() else [data.world_resources().get(resource, {"type": resource})["type"]]
 			resource_types.append(String(choices[rng.randi_range(0, choices.size() - 1)]))
 			found = true
 			break
 		if not found:
 			return false
-	var kind: String = String(event["resource"])
+	var kind: String = resource if data.world_resources().has(resource) else ""
 	for i in count:
 		var node := ResourceNode.new()
 		node.id = state.new_id()
-		node.type = resource_types[i] if kind == "cache" else String(data.world_resources()[kind]["type"])
+		node.type = resource_types[i]
 		node.kind = kind
 		node.pos = staged[i]
 		node.remaining = data.resource_amount(node.type, kind)

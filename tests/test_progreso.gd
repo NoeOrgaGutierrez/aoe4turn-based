@@ -214,3 +214,27 @@ func test_avanzar_a_edad_moderno_materializa_eventos_deterministas_por_edad() ->
 
 	assert_eq(a.state.world_events.size(), 3, "se aplica una vez cada evento de las edades 2 a 6")
 	assert_eq(JSON.stringify(a.state.to_dict()), JSON.stringify(b.state.to_dict()), "misma semilla, mismo mundo por edades")
+
+
+func test_en_la_edad_3_salen_minas_de_oro_normales() -> void:
+	var session := GameSession.new()
+	session.new_game(23)
+	session.state.ages["player"] = 2
+	WorldProgression.apply(session.state, session.data)
+	var before: Dictionary = session.state.resources.duplicate()
+
+	session.state.ages["player"] = 3
+	WorldProgression.apply(session.state, session.data)
+
+	var fresh: Array = session.state.resources.values().filter(func(r: ResourceNode) -> bool: return not before.has(r.id))
+	assert_eq(fresh.size(), 6, "seis minas nuevas")
+	for r: ResourceNode in fresh:
+		assert_eq(r.type, "gold")
+		assert_eq(r.kind, "", "sin nombre ni dibujo propios")
+		assert_eq(r.remaining, session.data.resource_amount("gold"), "lo mismo que cualquier mina de oro")
+
+
+func test_las_vetas_de_hierro_guardadas_son_minas_de_oro() -> void:
+	var r: ResourceNode = ResourceNode.from_dict({"id": 7, "type": "gold", "pos": [3, 4], "remaining": 640, "kind": "iron_vein"})
+	assert_eq(r.kind, "")
+	assert_eq(r.remaining, 640, "conserva lo que le quedaba")

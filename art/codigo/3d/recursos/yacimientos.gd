@@ -3,7 +3,6 @@ extends RefCounted
 
 const Taller := preload("res://art/codigo/3d/taller.gd")
 const ORO := Color(0.86, 0.60, 0.14)
-const HIERRO := Color(0.42, 0.19, 0.11)
 const TABLA := Color(0.40, 0.26, 0.14)
 const SILLAR := Color(0.52, 0.49, 0.42)
 
@@ -12,7 +11,7 @@ var T: Taller
 
 func hojas() -> Dictionary:
 	var r := {}
-	for k: String in ["berry_bush", "gold_mine", "stone_mine", "iron_vein", "cache", "ruins"]:
+	for k: String in ["berry_bush", "gold_mine", "stone_mine", "cache", "ruins"]:
 		r["resource/" + k] = {"tamano": Vector2i(104, 88), "ancla": Vector2i(44, 62), "etapas": true, "sombra_libre": true}
 	return r
 
@@ -23,7 +22,6 @@ func construir(t: Taller, clave: String, _t: float) -> void:
 	match clave.get_file():
 		"berry_bush": _bayas()
 		"gold_mine": _mina(Color(0.40, 0.37, 0.34), ORO, "oro")
-		"iron_vein": _mina(Color(0.27, 0.25, 0.26), HIERRO, "piedra")
 		"stone_mine": _mina(Color(0.55, 0.55, 0.55), Color(0.68, 0.68, 0.67), "piedra")
 		"cache": _alijo()
 		"ruins": _ruinas()

@@ -32,7 +32,7 @@ static func tree_art_key(seed_value: int, p: Vector2i, biome: String = "meadow")
 ## Clave de catálogo del sprite de un recurso (`wood` usa una de las variantes de árbol de su bioma).
 static func resource_art_key(resource_type: String, seed_value: int, p: Vector2i, biome: String = "meadow",
 		kind: String = "") -> String:
-	if ["ruins", "iron_vein", "cache", "deer", "bison"].has(kind):
+	if ["ruins", "cache", "deer", "bison"].has(kind):
 		return "resource/" + kind
 	match resource_type:
 		"mountain":
