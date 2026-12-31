@@ -42,7 +42,7 @@ falta siguen elegidas y libres.
 
 **La IA** juega con las mismas reglas: decide con lo que ve al empezar su turno, cuando los anteriores ya han movido, y sus
 tropas atacan también con las de más alcance por delante. A las que no están en una oleada les compensa atacar a quien ven solo si, por lo
-que cuesta cada una, quitan al menos `brave_pct` de cada 100 de lo que pierden (`data/ai.json`); si no, se defienden. En fácil atacan siempre.
+que cuesta cada una, quitan al menos `brave_pct` de cada 100 de lo que pierden (`data/ai.json`); si no, se defienden.
 
 ## Órdenes que ya no valen
 
