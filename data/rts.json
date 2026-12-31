@@ -17,7 +17,6 @@
   "paths_per_tick": 8,
   "walk_checks": 30,
   "autosave_turns": 8,
-  "speeds": [0.5, 1.0, 1.5, 2.0, 3.0],
   "net": { "pulse_ms": 250, "lead_ticks": 3, "report_ticks": 40, "max_lag_ticks": 60, "save_turns": 6 },
   "ai": {
     "easy": { "think_ticks": 80, "micro_ticks": 0, "focus": 0, "kite": 0, "gather_pct": 85, "set": { "first_attack_turn": 75 } },

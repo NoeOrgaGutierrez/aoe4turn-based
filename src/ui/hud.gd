@@ -824,7 +824,7 @@ var _recent: Dictionary = {}
 const NEWS_SECONDS := 20.0
 
 
-## En tiempo real no hay turno que terminar: en su sitio van la pausa y la velocidad, y el reloj donde iba el número de turno.
+## En tiempo real no hay turno que terminar: en su sitio va la pausa, y el reloj donde iba el número de turno.
 func _build_rts() -> void:
 	var live := session as RtsSession
 	IconText.turn_seconds = live.state.rts.seconds(live.state.rts.turn_ticks())

@@ -176,7 +176,7 @@ func test_rendirse_acaba_la_partida() -> void:
 	assert_eq(s.state.rts.tick, t, "el tiempo se para")
 
 
-func test_pausa_y_velocidad() -> void:
+func test_pausa() -> void:
 	var s := _match()
 	s.advance(0.5)
 	assert_eq(s.state.rts.tick, 5)
@@ -184,8 +184,7 @@ func test_pausa_y_velocidad() -> void:
 	s.advance(0.5)
 	assert_eq(s.state.rts.tick, 5)
 	s.paused = false
-	s.speed = 2.0
-	s.advance(0.25)
+	s.advance(0.5)
 	assert_eq(s.state.rts.tick, 10)
 
 

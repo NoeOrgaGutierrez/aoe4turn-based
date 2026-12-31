@@ -7,8 +7,7 @@ extends GameSession
 ## Ha pasado un pulso, con lo que ha ocurrido en él.
 signal ticked(events: Array[Dictionary])
 
-## Tiempo de juego por segundo real, y parado.
-var speed: float = 1.0
+## El tiempo está parado.
 var paused: bool = false
 ## Fracción (0 a 1) del pulso siguiente que ya ha pasado: para dibujar entre pulso y pulso.
 var part: float = 0.0
@@ -56,7 +55,7 @@ func close() -> void:
 func advance(delta: float, most: int = 6) -> void:
 	if state == null or net or paused or is_over():
 		return
-	part += delta * speed * float(data.rts["ticks_per_second"])
+	part += delta * float(data.rts["ticks_per_second"])
 	var n: int = mini(int(part), most)
 	part -= int(part)
 	for i in n:

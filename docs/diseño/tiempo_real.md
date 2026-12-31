@@ -23,7 +23,7 @@ en nada. Se juega contra máquinas, con amigos en línea o solo mirando a las m�
 
 ## Cómo se usa
 
-- Junto al minimapa: reloj, pausa (Espacio) y velocidad (+ y −, de ×0,5 a ×3). En pausa se pueden dar órdenes. El menú también para el juego.
+- Junto al minimapa: reloj, pausa (Espacio). En pausa se pueden dar órdenes. El menú también para el juego.
 - Donde estaba «Terminar turno» queda el aviso de aldeanos parados; con Intro se va al siguiente grupo.
 - Junto a cada recurso, lo que entra por minuto. En el tablero final, «Minuto a minuto».
 - No sale la previsión del combate al apuntar: era para decidir golpe a golpe.
@@ -52,7 +52,7 @@ Se mide con `tools/equilibrio/rts.gd` (partidas entre máquinas, con las mismas 
 - Cada 4 s todas mandan una suma de control. Si no coinciden, se avisa y se puede volver a cargar. Con ella se sabe también quién va
   atrasado: el reloj lo espera, hasta 30 s.
 - La pausa vale para todos y la quita cualquiera. Si alguien se desconecta se para sola; los demás pueden seguir sin él, y al volver se pone
-  al día desde la copia de su navegador. La velocidad no se cambia en línea.
+  al día desde la copia de su navegador.
 - Cada hora de partida son unas 14 400 jugadas de reloj y 900 sumas por persona (tope del servidor: 200 000 por partida).
 
 ## Código
@@ -73,5 +73,6 @@ llevaban a medias, así que cargar ahí sigue igual que si no se hubiera cargado
 ## Decisiones
 
 - Con línea desde la primera versión (Noe, 31 dic 2026, tarjeta).
-- De Claude, sin confirmar: 8 s por turno de los datos; pausa y velocidades; tropas paradas que se defienden; «Atacar al avanzar» solo aquí;
+- Siempre a la misma velocidad: hubo un botón de ×0,5 a ×3 y Noe lo quitó (31 dic 2026).
+- De Claude, sin confirmar: 8 s por turno de los datos; pausa; tropas paradas que se defienden; «Atacar al avanzar» solo aquí;
   la pausa en línea la pone y la quita cualquiera; sin previsión de combate; los números de las máquinas.

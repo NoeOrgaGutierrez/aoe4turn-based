@@ -9,7 +9,7 @@ extends Node2D
 ## Punto activo (punta) de la flecha dibujada en `ui/cursor`; el reloj lo tiene en el centro.
 const ARROW_HOTSPOT := Vector2(5, 4)
 const WAIT_HOTSPOT := Vector2(16, 16)
-const LIVE_SHORTCUTS := "Espacio: parar el tiempo o seguir (parado también puedes dar órdenes)\n+ y -: velocidad\nIntro: ir al siguiente grupo de aldeanos parado\nInicio: centrar en el centro urbano (otra vez: en el siguiente)\nF2: ver todas las mejoras\nCtrl y clic derecho: las tropas avanzan y pelean con lo que encuentran\nClic derecho mantenido y arrastrar: poner a las tropas en formación mirando hacia allí\nMayús y clic en una tropa: añadirla a la selección o quitarla\nMayús al dar una orden o colocar un edificio: encolarlo detrás de lo que ya tiene\nSupr: cancelar orden, cola u obra, o eliminar el edificio\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar"
+const LIVE_SHORTCUTS := "Espacio: parar el tiempo o seguir (parado también puedes dar órdenes)\nIntro: ir al siguiente grupo de aldeanos parado\nInicio: centrar en el centro urbano (otra vez: en el siguiente)\nF2: ver todas las mejoras\nCtrl y clic derecho: las tropas avanzan y pelean con lo que encuentran\nClic derecho mantenido y arrastrar: poner a las tropas en formación mirando hacia allí\nMayús y clic en una tropa: añadirla a la selección o quitarla\nMayús al dar una orden o colocar un edificio: encolarlo detrás de lo que ya tiene\nSupr: cancelar orden, cola u obra, o eliminar el edificio\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar"
 
 var session: GameSession = GameSession.new()
 
@@ -600,10 +600,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		match k.keycode:
 			KEY_SPACE:
 				_toggle_pause()
-			KEY_PLUS, KEY_KP_ADD:
-				hud.rts_bar.change_speed(1)
-			KEY_MINUS, KEY_KP_SUBTRACT:
-				hud.rts_bar.change_speed(-1)
 			KEY_F1:
 				hud.show_shortcuts(LIVE_SHORTCUTS)
 			_:

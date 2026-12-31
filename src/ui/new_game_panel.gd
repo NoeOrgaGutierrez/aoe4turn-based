@@ -37,7 +37,7 @@ var options: Dictionary = {}
 ## Cómo pasa el tiempo: `turns` (por turnos) o `rts` (tiempo real). Va con las opciones, como `mode`.
 var mode: String = "turns"
 const MODES := {"turns": "Por turnos", "rts": "Tiempo real (RTS)"}
-const MODE_HINTS := {"turns": "Das las órdenes con calma y terminas el turno.", "rts": "El tiempo corre solo para todos. Contra la máquina puedes pausar y cambiar la velocidad."}
+const MODE_HINTS := {"turns": "Das las órdenes con calma y terminas el turno.", "rts": "El tiempo corre solo para todos. Contra la máquina puedes pausar."}
 var _mode_hint: Label
 var _option_selects: Dictionary = {}
 var _option_hints: Dictionary = {}
@@ -281,7 +281,7 @@ func _refresh() -> void:
 	_count_label.text = "Jugadores: %d de %d%s" % [players.size(), MAX_PLAYERS, note]
 	var civ: String = players[0]["civ"]
 	if watch:
-		_civ_hint.text = "%s y se ve todo el mapa. Puedes pausar y cambiar la velocidad." % ("La partida se juega sola" if mode == "rts" else "Los turnos pasan solos")
+		_civ_hint.text = "La partida se juega sola y se ve todo el mapa. Puedes pausar." if mode == "rts" else "Los turnos pasan solos y se ve todo el mapa. Puedes pausar y cambiar la velocidad."
 		return
 	_civ_hint.text = "Tu civilización se elige al azar." if civ == "" else "%s\n%s" % [_data.civ_description(civ), _data.civ_culture(civ, 1)]
 
