@@ -105,21 +105,6 @@ func test_ensayar_no_toca_la_partida() -> void:
 	assert_eq(JSON.stringify(s.state.to_dict()), before)
 
 
-func test_los_aldeanos_echan_a_quien_entra_solo_y_no_a_un_ejercito() -> void:
-	for enemies in [1, 8]:
-		var s := _field()
-		s.data.ai["difficulties"]["devil"]["militia_pct"] = 35
-		var at: Vector2i = _ai(s)._tc.origin + Vector2i(-6, 0)
-		for i in 5:
-			_unit(s, "villager", "rival", at + Vector2i(0, i))
-		for i in enemies:
-			_unit(s, "clubman", "player", at + Vector2i(-2, i))
-		var ai: RivalAI = _ai(s)
-		RivalAITactica.militia(ai, _side(s, "player"))
-		var up: int = _side(s, "rival").filter(func(u: Unit) -> bool: return not u.is_idle() and u.order.type == Order.TYPE_ATTACK).size()
-		assert_true(up >= 2 if enemies == 1 else up == 0, "%d grupos contra %d" % [up, enemies])
-
-
 func test_los_golpes_de_su_turno_van_numerados_sin_repetir() -> void:
 	var events: Array[Dictionary] = [{"type": "attacked", "order": 0}, {"type": "attacked", "order": 1}]
 	GameSession._add_events(events, [{"type": "attacked", "order": 0}] as Array[Dictionary])

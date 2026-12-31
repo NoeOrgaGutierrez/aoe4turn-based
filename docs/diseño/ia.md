@@ -190,11 +190,13 @@ y paga lo mismo; recoge el mismo 20 % de más que la difícil, ni un punto más.
 - **Golpe a golpe** (`RivalAITactica._strike`): da el golpe que más gana (lo que quita menos lo que le contestan, en recursos), mira lo que ha pasado y elige el
   siguiente, como una persona. Se coloca donde no le contesten y prefiere rematar. Sus golpes salen numerados en el orden en que los da (`GameSession.act_ai`).
 - **El de delante anda primero** (`look_ahead`): si descubre a alguien, los demás aún pueden decidir ese mismo turno.
-- **Crece más** : el doble de aldeanos, granjas antes (`farm_rush`, `growth_food_pct`) y menos edificios militares al principio.
-- **Alarma** (`_alarm`): deja de criar aldeanos y hace tropas si le faltan las que ya debería tener (`standing_pct` hombres por cada 100 turnos), si lo que ha visto del
-  enemigo le igualaría (`alarm_pct`) o si tiene en casa a quien no puede echar.
+- **Crece más**: más aldeanos (64, más 12 por edad), granjas desde el turno 8 y hasta 16, y menos edificios militares al principio. No defiende un sitio en
+  inferioridad: `hold_pct` 100.
 
-Se mide con batallas sin economía (`tools/equilibrio/batallas.gd`) y con partidas enteras (`tools/equilibrio/ias.gd`). MEDIDO
+Medido con partidas enteras (`tools/equilibrio/ias.gd`, 40 partidas de 1 contra 1 y 2 contra 2, cambiando los lados): gana el 78 % (±8) a la difícil, con sus
+mismas reservas. Con ejércitos iguales y sin economía (`tools/equilibrio/batallas.gd`) gana 7 de cada 10 batallas. Sin el 20 % de más pierde 6 o 7 de cada 10 con la
+difícil, que sí lo tiene; por eso lo lleva. Probado y descartado por no mejorar: crecer a toda prisa, hacer tropas según la alarma, defenderse con los aldeanos y
+adelantar el segundo centro.
 
 ### Dificultad (parte 5, hecha)
 

@@ -38,10 +38,6 @@ var _center_savings: Dictionary = {}
 var _army_savings: Dictionary = {}
 ## Lo que guarda para la granja siguiente cuando no queda comida silvestre a mano (`_build_farms`).
 var _farm_savings: Dictionary = {}
-## Grupos que cortan leña porque no hay granja para ellos (`RivalAITrabajo.run`).
-var _waiting_farms: int = 0
-## Lo que ha dicho `_alarm` este turno (-1: aún nada).
-var _alarmed: int = -1
 ## Le falta un depósito de comida o madera y aún no puede pagarlo: las demás obras esperan (las casas, solo si queda sitio).
 var _needs_depot: bool = false
 
@@ -337,18 +333,6 @@ func _under_siege() -> bool:
 	if _p("plan_ahead") > 0:
 		foes = foes.filter(func(t: Unit) -> bool: return t.attack > 0 and _data.is_military(t.kind))
 	return not foes.is_empty() and (_p("plan_ahead") <= 0 or RivalAIGuerra.ratio(self, _soldiers(), foes) < _p("siege_pct"))
-
-
-## Con `standing_pct`, ¿toca dejar de crecer y hacer tropas? Si tiene en casa a quien no puede echar, si lo que ha visto del enemigo le igualaría o si le faltan
-## las que ya debería tener: `standing_pct` hombres por cada 100 turnos.
-func _alarm() -> bool:
-	if _p("standing_pct") <= 0 or _state.turn < _paced("standing_from"):
-		return false
-	if _alarmed < 0:
-		var men: Array[Unit] = _soldiers()
-		var few: bool = Squads.men(men) < mini(_state.turn * _p("standing_pct") / 100, _army_goal())
-		_alarmed = 1 if few or _under_siege() or RivalAIGuerra.ratio(self, men, RivalAIGuerra._remembered_army(self)) < _p("alarm_pct") else 0
-	return _alarmed > 0
 
 
 ## Levanta el monumento de la edad siguiente cuando toca, con una de sus dos ventajas (fija por semilla y edad). Si solo
@@ -811,8 +795,6 @@ func _farm_goal() -> int:
 func _build_farms() -> void:
 	# Con gente sin comida que recoger, cultivar va antes que todo menos el primer cuartel.
 	var hungry: int = _short_of_patch("food") if _p("plan_ahead") > 0 and _farm_phase() else 0
-	if _p("farm_rush") > 0 and _farm_phase():
-		hungry = maxi(hungry, _waiting_farms)
 	if _saving_for_barracks() or (hungry <= 0 and (_needs_depot or _saving_for_house() or _saving_for_archery())):
 		return
 	if not _farm_phase() or _own_buildings("farm").size() >= _farm_goal():
@@ -1056,7 +1038,7 @@ func _train_soldiers() -> void:
 			if _saving_for_stable() and not (_p("plan_ahead") > 0 and _army_short()) and Squads.men(_soldiers()) >= _p("stable_min_soldiers") and int(cost.get("wood", 0)) > 0:
 				break
 			# Mientras faltan aldeanos, deja la comida de uno para el siguiente.
-			if RivalAITrabajo.count(self) < _villager_target() and not _army_short() and not _alarm() \
+			if RivalAITrabajo.count(self) < _villager_target() and not _army_short() \
 					and _stock("food") < int(cost.get("food", 0)) + int(_unit_cost("villager").get("food", 0)):
 				break
 			if not _afford(cost) or not _s.queue_unit(b.id, unit_kind, who):
