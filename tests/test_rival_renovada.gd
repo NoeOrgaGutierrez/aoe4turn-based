@@ -172,7 +172,7 @@ func test_retira_la_oleada_si_el_enemigo_es_mucho_mayor() -> void:
 			"wave_number": 0}, true)
 		s.state.update_visions(s.data)
 		RivalAI.play(s)
-		assert_eq(bool(s.state.memory_of("rival")["wave_active"]), level == "easy", "en %s" % level)
+		assert_eq(bool(s.state.memory_of("rival")["wave_active"]), false, "en %s" % level)
 
 
 func test_unas_ruinas_ya_no_son_un_objetivo() -> void:

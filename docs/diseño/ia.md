@@ -71,8 +71,8 @@ ve, deposita en lo suyo). Las unidades del rival y las del jugador se atacan por
 **Cómo está hecho**: `RivalAI.play(sesión, bando)` da las órdenes con las funciones de la interfaz, antes de resolver. Por archivos
 (`src/sim/`): `rival_ai.gd` (edades, edificios y producción), `rival_ai_trabajo.gd` (aldeanos), `rival_ai_expansion.gd` (centros
 urbanos, Mercado, ruinas, aliados), `rival_ai_guerra.gd` (tropas), `rival_ai_defensas.gd` y `rival_ai_civs.gd`. Lo poco que recuerda va en
-`GameState.memory_of(bando)` y se guarda con la partida. Todos los números, en `data/ai.json`. La mayoría de lo «listo» se apaga en
-fácil con su parámetro a 0 (`plan_ahead` en economía, `focus` en guerra).
+`GameState.memory_of(bando)` y se guarda con la partida. Todos los números, en `data/ai.json`. Las tres dificultades
+planean y pelean con cabeza (`plan_ahead` en economía, `focus` en guerra).
 
 1. **Aldeanos**: usa el reparto automático (`WorkSplit`, `economia.md`): dice cuántos grupos quiere en cada recurso y van solos al mejor sitio,
    huyen y vuelven (los del jugador no huyen solos: `economia.md`). Los umbrales de `data/ai.json` que hablan de aldeanos y de población cuentan personas (un grupo, 4). Quiere `villager_target` más `villager_per_age` por edad. Los números salen de lo que piensa gastar en los `plan_turns` (12)
@@ -81,15 +81,14 @@ fácil con su parámetro a 0 (`plan_ahead` en economía, `focus` en guerra).
    `gold_after_villagers` (12) aldeanos y a tener una mina a `gather_max_distance` (14) de un depósito, y paran con `hoard_limit` (400) guardado, o lo que pida la edad siguiente.
 2. **Depósitos**: cuando los aldeanos de un recurso no tienen bastante a `patch_radius` (3) de un depósito (`patch_workers` por
    recurso), pone otro donde más haya junto y más cerca. El de madera se adelanta y se ahorra para él: sin madera no hay nada más.
-3. **Granjas**: desde `farm_after_turn` (12; en fácil 25) o sin comida silvestre a mano; una por grupo de comida, hasta `max_farms`, y
+3. **Granjas**: desde `farm_after_turn` (12; en fácil 16) o sin comida silvestre a mano; una por grupo de comida, hasta `max_farms`, y
    `farm_sites` a la vez, junto al centro urbano, que las defiende. Un grupo que cultiva saca 20 por turno; uno que cruza el mapa a por un
    ciervo, 3 o 4. Por eso, sin comida a mano, la madera es para la granja siguiente, y los grupos que no caben cerca (`_food_room`) cortan leña mientras tanto.
 4. **Casas**: con `house_margin` (4) de sitio, más cuantos más edificios producen a la vez. Casi sin sitio, la madera es para la casa.
 5. **Edad**: desde `age<N>_turn`, con `monument_builders` (2) grupos y `age_min_villagers` (16), 2 más por edad, **guarda** lo que cuesta y manda
    gente a lo que le falte (`age_pull`). No lo hace si en casa hay enemigos con los que no puede (`siege_pct`; un explorador o unos pocos soldados no
    la paran), si no tiene de dónde sacar el oro o la piedra, con menos del `age_army_pct` de las tropas que tocan ni si ha visto un ejército bastante
-   mayor; estas dos últimas, solo hasta `age_patience` (10) turnos de retraso. En fácil, cualquier enemigo la para y solo guarda cuando ya tiene el
-   `age_reserve_pct` (70 %) de cada recurso o a los 40 turnos de retraso. De las dos ventajas elige la que va antes en `option_priority`.
+   mayor; estas dos últimas, solo hasta `age_patience` (10) turnos de retraso. De las dos ventajas elige la que va antes en `option_priority`.
 6. **Mejoras de recogida** (`eco_techs`): con `eco_after_villagers` (20) aldeanos van antes que los edificios y la edad, porque se pagan solas en unos diez turnos.
 7. **Explorador**: explora solo; si cae, encarga otro (`max_scouts`).
 
@@ -100,7 +99,7 @@ base de un enemigo (`EnemyBase`, ver `economia.md`).
 
 - **Centros urbanos**: con `center_after_villagers` (20) aldeanos pone otro junto a la mina conocida con más recursos lejos de sus edificios,
   a `center_max_distance` (45) como mucho y más cerca de él que del enemigo, hasta `max_town_centers`. Guarda
-  para él la piedra y, cuando ya la tiene, la madera (en fácil no), salvo que le falten tropas, casas o un depósito. Si pierde el último, repara las
+  para él la piedra y, cuando ya la tiene, la madera, salvo que le falten tropas, casas o un depósito. Si pierde el último, repara las
   ruinas o levanta otro.
 - **Mercado**: con `market_after_villagers` (18) aldeanos. Elige la ruta conocida que más oro da por turno sin ir a la base de un enemigo y
   mantiene hasta `max_traders` comerciantes; en difícil los reparte entre las rutas que dan al menos el `trade_split_pct` (70 %) de lo que da la
@@ -130,7 +129,7 @@ base de un enemigo (`EnemyBase`, ver `economia.md`).
   `army_pct` tropas por cada 100 aldeanos, y al menos `early_military_units` (2): mientras falten, van antes que los aldeanos y que
   ahorrar para la edad. Nunca pasa de `max_soldiers`.
 - **La primera defensa**: con menos del `army_first_pct` (50 %) de las tropas que tocan guarda para la escuadra más barata antes que para edificios y
-  mejoras (en fácil, no).
+  mejoras.
 - **Reunión**: el punto de reunión de cada cuartel está `rally_distance` (8) casillas del centro urbano hacia la zona del
   jugador.
 - **Defensa**: si un enemigo **visible** está a `defend_radius` (12) o menos de un edificio suyo, los de casa van a por él repartiéndose
@@ -138,8 +137,7 @@ base de un enemigo (`EnemyBase`, ver `economia.md`).
   atacado y puede salvar (`help_allies`), mandar al más rápido a por tesoros a `loot_distance`, y volver a la reunión.
 - **Curarse**: solo salen los que tienen el `heal_pct` de su vida; los demás esperan si tienen al lado quien los cure (prelado).
   De una oleada, los que bajan del `hurt_pct` y no tienen a nadie encima vuelven a casa si allí hay uno.
-- **Puesto** (`Unit.post`): los de casa guardan el sitio donde están y no salen detrás del primero que pase; los que atacan no tienen (en fácil,
-  ninguno). Atacar o quedarse a defenderse lo decide `brave_pct` (`turnos_por_orden.md`).
+- **Puesto** (`Unit.post`): los de casa guardan el sitio donde están y no salen detrás del primero que pase; los que atacan no tienen. Atacar o quedarse a defenderse lo decide `brave_pct` (`turnos_por_orden.md`).
 - **En apuros** (`rival_ai_apuros.gd`): cancela las obras sin empezar que tienen enemigos a `site_danger` (6) si no puede echarlos, y no pone otras
   ahí. Si va perdiendo y no puede pagar ni una tropa, cancela una mejora en cola para recuperar lo pagado.
 - **A salvo**: si la mitad de sus aldeanos huye y sus tropas no pueden, los mete en el centro urbano, `shelter_turns` (6) turnos como mucho.
@@ -155,11 +153,11 @@ fuerzas** (`ratio`: 100 = igualados): vida y daño de cada lado, con las ventaja
   `wave_patience` (25) turnos sin salir se conforma con menos.
   Nunca espera a más del `wave_goal_pct` (75 %) del ejército que quiere tener, y si le saca mucha ventaja a lo que recuerda del enemigo
   (`finish_pct`, el triple) sale con lo que tenga, desde dos `wave_size`: así remata en vez de dejar que se rehaga. Con enemigos cerca de casa no sale, salvo que les saque esa
-  misma ventaja; entonces se quedan los justos para echarlos (`_guards`). En fácil, no.
-- **Marchar**: en formación (`unidades.md`, «Formación»; en fácil, cada tropa por su lado). Cada turno manda a la primera fila a donde llega la más
+  misma ventaja; entonces se quedan los justos para echarlos (`_guards`).
+- **Marchar**: en formación (`unidades.md`, «Formación»). Cada turno manda a la primera fila a donde llega la más
   lenta, mirando hacia el objetivo. Mientras no estén juntas `together_pct` (65 %), la vanguardia espera. Van con la orden de mover: a quien se
   encuentren lo atacan al turno siguiente, y si una muralla que han visto les cierra el paso, la derriban. Los refuerzos salen de `wave_size` en `wave_size`.
-- **Escuadras a medias**: junta las que puede al empezar su turno, con la misma orden que el jugador (menos en fácil).
+- **Escuadras a medias**: junta las que puede al empezar su turno, con la misma orden que el jugador.
 - **Objetivo**: solo edificios que ha visto. Primero el centro urbano (decide la partida), luego los militares y torres, y al final
   casas, granjas y depósitos; cuentan la distancia y las torres de alrededor. Sin nada conocido, va a donde vio aldeanos por última vez, a la
   base enemiga más cercana que conoce, a lo que quede sin explorar junto a ella o, si no conoce ninguna, a buscarla.
@@ -171,7 +169,6 @@ fuerzas** (`ratio`: 100 = igualados): vida y daño de cada lado, con las ventaja
 - **Incursiones** (difícil): con `raid_size` (3) jinetes en casa, salen a por los aldeanos que ha visto y huyen si les superan.
 - **Golpes que sobran** (`RivalAIGuerra.share_spare`, con `focus`): dadas todas las órdenes, cada escuadra a la que le sobran manda los suyos a
   quien más figuras le tumban, contando lo que pegan esas figuras (ver «Golpes de una escuadra» en `combate.md`).
-- **En fácil** (`focus` 0): cada tropa va al edificio más cercano, sin comparar fuerzas, repartir golpes ni esperarse.
 - **`order_attack_building`** (`GameSession`): como `order_attack`, contra un edificio enemigo que ve o recuerda quien
   ordena y que no está en ruinas (rechazos: `not_found`, `not_enemy`, `unexplored`, `cannot_attack`). Los edificios
   se atacan desde una casilla adyacente (`TurnResolver._attack_building`). El ataque automático sigue sin hacer que las
@@ -185,34 +182,35 @@ Cambian **solo** valores de comportamiento, no las reglas ni lo que ve la IA:
 
 | Parámetro | Fácil | Normal | Difícil |
 |---|---|---|---|
-| `plan_ahead` y `focus`: planear el gasto y pelear con cabeza | no | sí | sí |
-| `villager_target` (+ `villager_per_age`) | 16 (+4) | 36 (+8) | 48 (+9) |
+| `plan_ahead` y `focus`: planear el gasto y pelear con cabeza | sí | sí | sí |
+| `villager_target` (+ `villager_per_age`) | 20 (+5) | 36 (+8) | 48 (+9) |
 | `first_attack_turn` | 60 | 30 | 30 |
 | `wave_size` (primera oleada) | 4 | 4 | 6 |
-| `wave_growth` / `wave_per_age` | 1 / 0 | 2 / 4 | 3 / 6 |
-| `attack_pct`: ventaja que pide para salir | no mira | 110 | 125 |
-| `army_pct` | 35 | 85 | 90 |
-| `age2_turn` a `age6_turn`: cuándo quiere cada edad | 50, 100, 150 | 14, 45, 75, 105, 135 | 13, 42, 70, 98, 126 |
-| `max_soldiers` | 8 | 200 | 200 |
+| `wave_growth` / `wave_per_age` | 1 / 2 | 2 / 4 | 3 / 6 |
+| `attack_pct`: ventaja que pide para salir | 130 | 110 | 125 |
+| `army_pct` | 50 | 85 | 90 |
+| `age2_turn` a `age6_turn`: cuándo quiere cada edad | 20, 60, 100, 140, 180 | 14, 45, 75, 105, 135 | 13, 42, 70, 98, 126 |
+| `max_soldiers` | 40 | 200 | 200 |
 | `max_barracks` | 1 | 2 | 3 |
-| `max_age` | 4 | 6 | 6 |
+| `max_age` | 6 | 6 | 6 |
 | `max_archery_ranges` / `max_stables` / `max_towers` | 1 / 1 / 1 | 2 / 1 / 1 | 2 / 1 / 2 |
 | `max_town_centers` | 2 | 2 | 3 |
 | `max_traders` | 2 | 6 | 12 |
 | `exchange_lots`: lotes que intercambia por turno | 1 | 2 | 4 |
 | `raid_size` | 0 | 0 | 3 |
 | `loot_distance`: tesoros | 20 | 40 | 55 |
-| `heal_pct` / `hurt_pct` | 40 / 0 | 70 / 25 | 80 / 35 |
+| `heal_pct` / `hurt_pct` | 60 / 0 | 70 / 25 | 80 / 35 |
 | `age_army_pct`: tropas que pide para avanzar | 60 | 40 | 40 |
-| `react_delay`: turnos que una amenaza debe llevar a la vista antes de defender | 3 | 0 | 0 |
+| `react_delay`: turnos que una amenaza debe llevar a la vista antes de defender | 2 | 0 | 0 |
 | `gather_pct` (recolección, %) | 100 | 100 | 120 |
 
 **Por qué se quedaban en la edad 2** (Noe, 30 dic 2026: «sigue en la edad 2, no tiene sentido»). En 2 contra 2, la normal llegaba a la 3 hacia el turno
 120: dejaba de ahorrar en cuanto veía a cualquiera cerca, nadie recogía oro y los de comida andaban hasta 35 casillas. Medido con partidas de 1 contra 1 y
 2 contra 2 (`tools/equilibrio/ias.gd`): la normal de ahora llega a la 3 hacia el turno 60, a la 4 hacia el 100 y a la 5 hacia el 145, y le gana a la de antes el 72 %.
 
-Las tres usan todas las funciones del juego (Noe, 27 dic 2026); fácil, tarde, en pequeño y sin planear. Medido con partidas entre máquinas
-cambiando los lados: normal arrasa a fácil, y difícil supera a normal en la mayoría.
+Las tres usan todas las funciones del juego (Noe, 27 dic 2026) y son competentes (Noe, 31 dic 2026: «que la IA sea competente en cualquier dificultad»):
+la fácil planea y pelea igual, pero con menos gente, más tarde y con menos prisa. Medido con partidas entre máquinas cambiando los lados: llega a la edad 3
+hacia el turno 80, le gana siempre a la fácil de antes y pierde 9 de cada 10 con la normal; la difícil supera a la normal en la mayoría.
 
 El multiplicador de recolección del rival en **difícil** (propuesta del issue) es la única diferencia de regla: el
 rival recoge un 20 % más por turno (redondeado hacia abajo: con un 15 %, de 5 en 5 no se notaba). Ve lo mismo y paga lo mismo.

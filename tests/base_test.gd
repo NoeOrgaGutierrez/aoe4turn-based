@@ -39,6 +39,12 @@ func reveal_all(state: GameState) -> void:
 			"complete": b.complete, "progress": b.progress, "effort": b.effort}
 
 
+## La máquina del nivel `easy` ataca siempre, le compense o no: para las pruebas que necesitan a alguien que pegue.
+func reckless_ai(data: GameData) -> void:
+	for key in ["focus", "attack_pct", "retreat_pct", "brave_pct", "hold_pct"]:
+		data.ai["difficulties"]["easy"][key] = 0
+
+
 ## Aldeanos de uno en uno: para los tests que cuentan lo que hace cada persona (los grupos de 4 se prueban en `test_hand_work.gd`).
 func single_villagers(data: GameData) -> void:
 	data.units["villager"]["squad"] = 1
