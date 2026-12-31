@@ -10,12 +10,15 @@ var errors: Array[String] = []
 var _textures: Dictionary = {}
 var _portraits: Dictionary = {}
 var _team_textures: Dictionary = {}
+static var _shared: ArtCatalog = null
 
 
+## El catálogo del juego. Es el mismo para todos: leerlo y teñir las hojas cuesta, y así se hace una vez.
 static func load_default() -> ArtCatalog:
-	var c := ArtCatalog.new()
-	c.load_file(PATH)
-	return c
+	if _shared == null:
+		_shared = ArtCatalog.new()
+		_shared.load_file(PATH)
+	return _shared
 
 
 func load_file(path: String) -> bool:
@@ -105,32 +108,47 @@ func team_texture(key: String, color: Color) -> Texture2D:
 		return base
 	var id := "%s|%s" % [key, color.to_html()]
 	if not _team_textures.has(id):
-		var img: Image = base.get_image().duplicate()
-		var m: Image = mask.get_image().duplicate()
-		for i: Image in [img, m]:
-			if i.is_compressed():
-				i.decompress()
-		img.convert(Image.FORMAT_RGBA8)
-		m.convert(Image.FORMAT_LA8)
-		# Byte a byte y saltando lo que no se tiñe, de cuatro en cuatro píxeles: una hoja de unidad tiene más de un millón.
-		var px: PackedByteArray = img.get_data()
-		var mp: PackedByteArray = m.get_data()
-		mp.resize(ceili(mp.size() / 8.0) * 8)
-		var fours: PackedInt64Array = mp.to_int64_array()
-		var k := [color.r * 1.6, color.g * 1.6, color.b * 1.6]
-		for q in fours.size():
-			if fours[q] == 0:
-				continue
-			for i in range(q * 4, q * 4 + 4):
-				var w: int = mp[i * 2 + 1]
-				if w == 0:
-					continue
-				for c in 3:
-					var v: int = px[i * 4 + c]
-					px[i * 4 + c] = roundi(lerpf(v, minf(v * k[c], 255.0), w / 255.0))
-		img = Image.create_from_data(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8, px)
-		_team_textures[id] = ImageTexture.create_from_image(img)
+		_team_textures[id] = ImageTexture.create_from_image(_tint(base.get_image(), mask.get_image(), color))
 	return _team_textures[id]
+
+
+## Copia de `sheet` teñida con `color` donde lo dice `mask`.
+static func _tint(sheet: Image, mask: Image, color: Color) -> Image:
+	var img: Image = sheet.duplicate()
+	var m: Image = mask.duplicate()
+	for i: Image in [img, m]:
+		if i.is_compressed():
+			i.decompress()
+		i.convert(Image.FORMAT_RGBA8)
+	m.premultiply_alpha() # lo transparente queda a cero, y así se salta
+	m.convert(Image.FORMAT_LA8)
+	# Byte a byte y saltando lo que no se tiñe, de cuatro en cuatro píxeles: una hoja de unidad tiene cientos de miles.
+	var px: PackedByteArray = img.get_data()
+	var mp: PackedByteArray = m.get_data()
+	mp.resize(ceili(mp.size() / 8.0) * 8)
+	var fours: PackedInt64Array = mp.to_int64_array()
+	var k := [color.r * 1.6, color.g * 1.6, color.b * 1.6]
+	var full := PackedByteArray() # cada valor de cada canal teñido del todo, que es lo más común
+	for c in 3:
+		for v in 256:
+			full.append(roundi(minf(v * k[c], 255.0)))
+	for q in fours.size():
+		if fours[q] == 0:
+			continue
+		for i in range(q * 4, q * 4 + 4):
+			var w: int = mp[i * 2 + 1]
+			if w == 0:
+				continue
+			var at: int = i * 4
+			if w == 255:
+				px[at] = full[px[at]]
+				px[at + 1] = full[256 + px[at + 1]]
+				px[at + 2] = full[512 + px[at + 2]]
+				continue
+			for c in 3:
+				var v: int = px[at + c]
+				px[at + c] = roundi(lerpf(v, minf(v * k[c], 255.0), w / 255.0))
+	return Image.create_from_data(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8, px)
 
 
 ## Dibujo de un modelo 3D para un panel o un botón: su último fotograma, recortado, con el color del jugador y reducido a `px`
@@ -139,11 +157,15 @@ func portrait_texture(key: String, color: Color, px: int) -> Texture2D:
 	var id := "%s|%s|%d" % [key, color.to_html(), px]
 	if not _portraits.has(id):
 		var e: Dictionary = get_entry(key)
-		var sheet: Texture2D = team_texture(key, color)
-		if e.is_empty() or sheet == null:
+		var sheet: Texture2D = null if e.is_empty() else get_texture(key)
+		if sheet == null:
 			return null
 		var cell := Vector2i(int(e["frame_size"][0]), int(e["frame_size"][1]))
-		var img: Image = sheet.get_image().get_region(Rect2i(Vector2i((int(e["frames"]) - 1) * cell.x, 0), cell))
+		var area := Rect2i(Vector2i((int(e["frames"]) - 1) * cell.x, 0), cell)
+		var img: Image = _region(sheet, area)
+		var mask: Texture2D = get_texture(key, true)
+		if mask != null: # solo el fotograma: teñir la hoja entera de cada botón tarda
+			img = _tint(img, _region(mask, area), color)
 		if not key.begins_with("ui/"): # un edificio llega con aire alrededor; un retrato ya viene encuadrado
 			var used: Rect2i = img.get_used_rect()
 			var side: int = maxi(used.size.x, used.size.y)
@@ -153,6 +175,13 @@ func portrait_texture(key: String, color: Color, px: int) -> Texture2D:
 		img.resize(px, px, Image.INTERPOLATE_LANCZOS)
 		_portraits[id] = ImageTexture.create_from_image(img)
 	return _portraits[id]
+
+
+static func _region(tex: Texture2D, area: Rect2i) -> Image:
+	var img: Image = tex.get_image()
+	if img.is_compressed():
+		img.decompress()
+	return img.get_region(area)
 
 
 ## Comprueba los campos de una entrada; "" si es válida.

@@ -1141,27 +1141,43 @@ func known_buildings() -> Array[Building]:
 		if live != null and v._any_visible(live.origin, live.size):
 			out.append(live)
 			continue
-		var g := Building.new()
-		g.id = id
-		g.kind = snap["kind"]
-		g.owner = String(snap.get("owner", Unit.OWNER_PLAYER))
-		g.origin = snap["origin"]
-		g.size = snap["size"]
-		g.complete = snap["complete"]
-		g.progress = snap["progress"]
-		g.effort = snap["effort"]
-		g.monument_age = int(snap.get("monument_age", 0))
-		g.repairing = bool(snap.get("repairing", false))
-		g.hp = int(snap.get("hp", 0))
-		g.max_hp = int(snap.get("max_hp", 0))
+		var g: Building = _remembered(id, snap)
 		if live != null:
 			g.walkable = live.walkable
 		out.append(g)
 	return out
 
 
+## Edificio recordado -> [la instantánea de la que sale, el edificio que se dibuja]. La visión hace otra instantánea si cambia
+## algo, y así no se crean decenas de edificios en cada fotograma.
+var _memories: Dictionary = {}
+
+
+func _remembered(id: int, snap: Dictionary) -> Building:
+	var kept: Array = _memories.get(id, [])
+	if not kept.is_empty() and is_same(kept[0], snap):
+		return kept[1]
+	var g := Building.new()
+	g.id = id
+	g.kind = snap["kind"]
+	g.owner = String(snap.get("owner", Unit.OWNER_PLAYER))
+	g.origin = snap["origin"]
+	g.size = snap["size"]
+	g.complete = snap["complete"]
+	g.progress = snap["progress"]
+	g.effort = snap["effort"]
+	g.monument_age = int(snap.get("monument_age", 0))
+	g.repairing = bool(snap.get("repairing", false))
+	g.hp = int(snap.get("hp", 0))
+	g.max_hp = int(snap.get("max_hp", 0))
+	_memories[id] = [snap, g]
+	return g
+
+
 ## De qué visión salió la última copia de los recursos: con la misma no hay nada que volver a copiar. Pasa en cada orden, y son miles.
 var _synced: Array = []
+## Tierra pisada con la que se dibujó el suelo por última vez.
+var _dirt: Dictionary = {}
 
 
 ## Copia los recursos del estado a lo que se muestra (también al cargar: sin transición, FR-010).
@@ -1169,7 +1185,11 @@ func _sync_shown_resources() -> void:
 	var mine: Vision = session.screen_vision() if session != null else null
 	var key: Array = [] if mine == null else [mine, mine._revision, mine.visible, mine.explored, mine.seen_resources.size()]
 	if mine != null and key == _synced:
-		if ground.update_from(session.state.map, mine, _dirt_cells()):
+		var now: Dictionary = _dirt_cells() # con la misma niebla, el suelo solo cambia bajo lo que se construye o se quita
+		if now == _dirt:
+			return
+		_dirt = now
+		if ground.update_from(session.state.map, mine, now):
 			_place_peaks()
 			depth.sync()
 		return
@@ -1188,7 +1208,8 @@ func _sync_shown_resources() -> void:
 		# Lo nunca visto no se dibuja (FR-006); lo recordado sale de la instantánea (FR-007).
 		for id in v.seen_resources:
 			_show_resource(id, v.seen_resources[id])
-	if ground.update_from(session.state.map, mine, _dirt_cells()):
+	_dirt = _dirt_cells()
+	if ground.update_from(session.state.map, mine, _dirt):
 		_place_peaks()
 	depth.sync()
 	if drawer != null:
@@ -1544,7 +1565,7 @@ class _EntityDrawer extends Node2D:
 		var hc: Vector2i = view.hover_cell
 		if hc.x < 0:
 			return
-		if not view.known_buildings().any(func(b: Building) -> bool: return b.occupies(hc)):
+		if not _known.any(func(b: Building) -> bool: return b.occupies(hc)):
 			var base: PackedVector2Array = view.footprint(hc, Vector2i.ONE)
 			draw_polyline(base + PackedVector2Array([base[0]]), Color(1, 1, 1, 0.45), 1.5)
 		for u: Unit in view.hovered_units(hc):

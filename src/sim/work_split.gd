@@ -125,9 +125,10 @@ static func improve(state: GameState, data: GameData, who: String, places: Place
 		for w: Array in at_work:
 			if moved >= int(rules["moves_per_turn"]):
 				break
-			var site: Dictionary = places.best(type, [w[1]] as Array[Unit])
 			# Se vuelve a mirar lo que cuesta el suyo: si otro acaba de irse, está menos lleno.
-			if not site.is_empty() and places.cost(type, w[1]) - int(site["cost"]) >= int(rules["move_gain"]):
+			var most: int = places.cost(type, w[1]) - int(rules["move_gain"])
+			var site: Dictionary = places.best(type, [w[1]] as Array[Unit], most)
+			if not site.is_empty() and int(site["cost"]) <= most:
 				places.send(w[1], type, site["goal"])
 				moved += 1
 
@@ -373,13 +374,13 @@ class Places:
 
 	## El mejor sitio de `type` con hueco, sin enemigos a la vista cerca y al que llega alguno de `units`: {goal, steps, cost,
 	## unit}, con el aldeano más cercano. Sin `units` no se mira quién va. Las granjas libres, antes que el resto de la comida.
-	## Vacío si no hay.
-	func best(type: String, units: Array[Unit] = []) -> Dictionary:
+	## Vacío si no hay. Con `most`, los recursos que cuestan más no interesan, y así no se mira cómo llegar a ellos.
+	func best(type: String, units: Array[Unit] = [], most: int = FAR) -> Dictionary:
 		var farm: Dictionary = best_farm(units) if type == "food" else {}
 		if not farm.is_empty():
 			return farm
 		_find(type)
-		return _pick(type, _sites[type], units)
+		return _pick(type, _sites[type], units, most)
 
 	## La mejor granja libre, como `best`.
 	func best_farm(units: Array[Unit] = []) -> Dictionary:
@@ -489,11 +490,13 @@ class Places:
 			var at: int = u.order.target_building_id if u.order.type == Order.TYPE_FARM else u.order.target_resource_id
 			_busy[at] = int(_busy.get(at, 0)) + delta
 
-	func _pick(type: String, sites: Array[Dictionary], units: Array[Unit]) -> Dictionary:
+	func _pick(type: String, sites: Array[Dictionary], units: Array[Unit], most: int = FAR) -> Dictionary:
 		var out: Dictionary = {}
 		for site in sites:
 			if not out.is_empty() and int(site["cost"]) >= int(out["cost"]):
 				break # los que quedan no mejoran ni con el aldeano al lado
+			if int(site["cost"]) > most:
+				break
 			var goal: Variant = site["goal"]
 			var at: int = int(_busy.get(goal.id, 0))
 			if at >= int(site["room"]):
@@ -509,7 +512,7 @@ class Places:
 			var walk: int = 0 if units.is_empty() else FAR
 			for u in units:
 				var d: int = WorkSplit._apart(u.pos, cell)
-				if d < walk and (out.is_empty() or cost_here + d < int(out["cost"])) \
+				if d < walk and cost_here + d <= most and (out.is_empty() or cost_here + d < int(out["cost"])) \
 						and Pathfinder.reaches(_state.map, u.pos, site["stand"], _who) and not _risky_walk(u, site["stand"]):
 					unit = u
 					walk = d
