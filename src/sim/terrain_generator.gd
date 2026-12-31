@@ -77,7 +77,8 @@ func is_rock(p: Vector2i) -> bool:
 
 ## ¿Se puede llegar de una base a las demás pisando solo tierra y vado?
 func connected() -> bool:
-	return starts.all(func(s: Vector2i) -> bool: return _reach(starts[0], s))
+	var seen: PackedByteArray = _reach_all(starts[0])
+	return starts.all(func(s: Vector2i) -> bool: return seen[s.y * w + s.x] == 1)
 
 
 # --- Lagos -------------------------------------------------------------------------------------------------------
@@ -317,19 +318,16 @@ func _passable(i: int) -> bool:
 	return relief[i] == OPEN or relief[i] == FORD
 
 
-## BFS de 4 vecinos (como andan las unidades: no hay diagonales entre esquinas) sobre el relieve.
-func _reach(a: Vector2i, b: Vector2i) -> bool:
+## BFS de 4 vecinos (como andan las unidades: no hay diagonales entre esquinas) sobre el relieve: 1 en las casillas a las que se llega desde `a`.
+func _reach_all(a: Vector2i) -> PackedByteArray:
 	var seen := PackedByteArray()
 	seen.resize(w * h)
 	var queue := PackedInt32Array([a.y * w + a.x])
 	seen[queue[0]] = 1
-	var goal: int = b.y * w + b.x
 	var head: int = 0
 	while head < queue.size():
 		var i: int = queue[head]
 		head += 1
-		if i == goal:
-			return true
 		var x: int = i % w
 		var y: int = i / w
 		for d in DIRS:
@@ -338,10 +336,14 @@ func _reach(a: Vector2i, b: Vector2i) -> bool:
 			if nx < 0 or ny < 0 or nx >= w or ny >= h:
 				continue
 			var n: int = ny * w + nx
-			if seen[n] == 0 and _passable(n):
+			if seen[n] == 0 and (relief[n] == OPEN or relief[n] == FORD):
 				seen[n] = 1
 				queue.append(n)
-	return false
+	return seen
+
+
+func _reach(a: Vector2i, b: Vector2i) -> bool:
+	return _reach_all(a)[b.y * w + b.x] == 1
 
 
 ## Si el relieve separa las dos bases, abre un paso (vado en el agua, suelo en la montaña) por el camino más corto.

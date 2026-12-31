@@ -95,9 +95,15 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 	# Bosques extra repartidos por el mapa, fuera de las zonas de inicio (con 2 casillas de margen) (pueden fallar sin invalidar el mapa).
 	var zones: Array[Vector2i] = starts
 	var forests: int = roundi(float(EXTRA_FORESTS) * float(size.x * size.y) / EXTRA_FOREST_REF_AREA * trees_mult)
+	var open: PackedByteArray = reach.duplicate() # donde puede haber un bosque: se llega y no es banda de paso ni zona de inicio
+	var bands: PackedByteArray = TreeGenerator.band_grid(size.x, size.y, seed_value, data)
+	for y in size.y:
+		for x in size.x:
+			if bands[y * size.x + x] == 1 or not _far_from(Vector2i(x, y), zones, data.start_radius() + 3):
+				open[y * size.x + x] = 0
 	for i in forests:
 		var n: int = rng.randi_range(EXTRA_FOREST_MIN, EXTRA_FOREST_MAX)
-		_place_cluster(s, tc, rng, data, "wood", n, used, false, zones, data.start_radius() + 2, reach)
+		_place_cluster(s, tc, rng, data, "wood", n, used, false, open)
 
 	# Árboles sueltos y arboledas por bioma, sin tapar las bandas de paso ni las zonas de inicio (parte 5 de #210).
 	TreeGenerator.fill(s, data, used, trees_mult)
@@ -145,7 +151,7 @@ static func _place_start_resources(s: GameState, tc: Building, rng: RandomNumber
 		reach: PackedByteArray) -> bool:
 	for type in ["wood", "food", "gold", "stone"]:
 		var amount: Array = data.config["start_resources"][type]
-		if not _place_cluster(s, tc, rng, data, type, rng.randi_range(int(amount[0]), int(amount[1])), used, true, [], 14, reach):
+		if not _place_cluster(s, tc, rng, data, type, rng.randi_range(int(amount[0]), int(amount[1])), used, true, reach):
 			return false
 	return true
 
@@ -195,8 +201,7 @@ static func _far_from(c: Vector2i, others: Array[Vector2i], dist: int) -> bool:
 
 ## Coloca un grupo de `count` recursos conectados por 8 vecinos. `near`: dentro de NEAR_MAX.
 static func _place_cluster(s: GameState, tc: Building, rng: RandomNumberGenerator, data: GameData,
-		type: String, count: int, used: Dictionary, near: bool, zones: Array[Vector2i] = [], radius: int = 14,
-		reach: PackedByteArray = PackedByteArray()) -> bool:
+		type: String, count: int, used: Dictionary, near: bool, open: PackedByteArray) -> bool:
 	for attempt in 40:
 		var anchor: Vector2i
 		if near:
@@ -205,7 +210,7 @@ static func _place_cluster(s: GameState, tc: Building, rng: RandomNumberGenerato
 				rng.randi_range(tc.origin.y - NEAR_MAX, tc.origin.y + tc.size.y - 1 + NEAR_MAX))
 		else:
 			anchor = Vector2i(rng.randi_range(0, s.map.width - 1), rng.randi_range(0, s.map.height - 1))
-		if not _cell_ok(s, tc, anchor, used, near, zones, radius, data, reach):
+		if not _cell_ok(s, tc, anchor, used, near, open):
 			continue
 		# Los bosques extra siguen la densidad del bioma: casi ninguno en el desierto, más en el bosque (parte 5).
 		if not near and type == "wood" \
@@ -223,7 +228,7 @@ static func _place_cluster(s: GameState, tc: Building, rng: RandomNumberGenerato
 						if taken.has(q) or seen.has(q):
 							continue
 						seen[q] = true
-						if _cell_ok(s, tc, q, used, near, zones, radius, data, reach):
+						if _cell_ok(s, tc, q, used, near, open):
 							frontier.append(q)
 			if frontier.is_empty():
 				break
@@ -244,17 +249,10 @@ static func _place_cluster(s: GameState, tc: Building, rng: RandomNumberGenerato
 	return false
 
 
-static func _cell_ok(s: GameState, tc: Building, p: Vector2i, used: Dictionary, near: bool,
-		zones: Array[Vector2i], radius: int, data: GameData, reach: PackedByteArray = PackedByteArray()) -> bool:
-	if not s.map.in_bounds(p) or used.has(p) or not s.map.is_walkable(p) or not s.map.is_buildable_ground(p):
+## `open`: 1 en las casillas donde puede ir (`y * ancho + x`).
+static func _cell_ok(s: GameState, tc: Building, p: Vector2i, used: Dictionary, near: bool, open: PackedByteArray) -> bool:
+	if not s.map.in_bounds(p) or open[p.y * s.map.width + p.x] == 0 or used.has(p) or not s.map.is_walkable(p) or not s.map.is_buildable_ground(p):
 		return false
-	if not reach.is_empty() and reach[p.y * s.map.width + p.x] == 0:
-		return false
-	if not near and TreeGenerator.in_band(p, s.seed, data):
-		return false
-	for z in zones:
-		if maxi(absi(p.x - z.x), absi(p.y - z.y)) <= radius:
-			return false
 	var d: int = _dist_to_building(tc, p)
 	if d < NEAR_MIN:
 		return false

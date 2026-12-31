@@ -71,12 +71,26 @@ static func _first_unreached(s: GameState, reach: PackedByteArray, keep: Diction
 			return u.pos
 	ids = s.resources.keys()
 	ids.sort()
+	var w: int = s.map.width
+	var inner: Array[Vector2i] = []
 	for id in ids:
 		if keep.has(id):
 			var r: ResourceNode = s.resources[id]
-			if not touches(reach, s.map.width, s.map.height, r.pos):
-				return r.pos
-	return Pathfinder.NO_CELL
+			if not touches(reach, w, s.map.height, r.pos):
+				inner.append(r.pos)
+			else:
+				reach[r.pos.y * w + r.pos.x] = 1
+	# El de en medio de un bosque o una veta no está aislado: se llega a él al acabar los de alrededor. Sin contarlo así se tiraba el mapa
+	# entero y se volvía a empezar, a veces decenas de veces.
+	var found: bool = true
+	while found and not inner.is_empty():
+		found = false
+		for i in range(inner.size() - 1, -1, -1):
+			if touches(reach, w, s.map.height, inner[i]):
+				reach[inner[i].y * w + inner[i].x] = 1
+				inner.remove_at(i)
+				found = true
+	return Pathfinder.NO_CELL if inner.is_empty() else inner[0]
 
 
 ## Abre el camino más barato de `origin` a `target` (o a una casilla vecina) borrando recursos no garantizados.
