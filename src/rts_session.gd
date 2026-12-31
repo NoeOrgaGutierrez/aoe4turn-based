@@ -44,9 +44,17 @@ func _ready_to_run() -> void:
 	part = 0.0
 
 
+## Al dejar la partida: suelta lo que se apunta entre sí, que si no se queda en memoria.
+func close() -> void:
+	_brains = {}
+	if state != null and state.rts != null:
+		state.rts.combat = null
+		state.rts.state = null
+
+
 ## Deja pasar `delta` segundos reales: los pulsos que toquen, con un máximo por si el equipo no da abasto.
 func advance(delta: float, most: int = 6) -> void:
-	if state == null or paused or is_over():
+	if state == null or net or paused or is_over():
 		return
 	part += delta * speed * float(data.rts["ticks_per_second"])
 	var n: int = mini(int(part), most)
@@ -55,8 +63,13 @@ func advance(delta: float, most: int = 6) -> void:
 		step()
 		if is_over():
 			return
+	refresh(delta)
+
+
+## Avisa a la pantalla de vez en cuando.
+func refresh(delta: float) -> void:
 	_since += delta
-	if n > 0 and _since >= REFRESH:
+	if _since >= REFRESH:
 		_since = 0.0
 		state_changed.emit()
 

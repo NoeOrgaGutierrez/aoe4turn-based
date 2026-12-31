@@ -1316,6 +1316,8 @@ func option_values(id: String) -> Array[Dictionary]:
 ## Las opciones que no son las de siempre, para enseñarlas: «Ritmo: Rápido · Era final: Edad del Hierro»; "" si no hay ninguna.
 func options_text(chosen: Dictionary) -> String:
 	var out: PackedStringArray = []
+	if String(chosen.get("mode", "")) == "rts":
+		out.append("Tiempo real (RTS)")
 	for id in option_ids():
 		for v in option_values(id):
 			if chosen.has(id) and str(v["value"]) == _plain(chosen[id]) and str(option_default(id)) != str(v["value"]):

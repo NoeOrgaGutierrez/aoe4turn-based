@@ -772,3 +772,20 @@ func _clear_dead() -> void:
 		state.units.erase(id)
 		bodies.erase(id)
 	combat.fallen.clear()
+
+
+## Suma de control para la red: distinta si dos navegadores ya no juegan la misma partida. Solo enteros, y sin pasar a texto: se hace a menudo.
+func checksum(state: GameState) -> int:
+	var h: int = state.turn
+	for id in GameState._sorted_ids(state.units):
+		var u: Unit = state.units[id]
+		for n: int in [u.id, u.pos.x, u.pos.y, u.hp, u.carry_amount, u.order.target_pos.x if u.order != null else -1]:
+			h = (h * 31 + n) & 0xffffffff
+	for id in GameState._sorted_ids(state.buildings):
+		var b: Building = state.buildings[id]
+		for n: int in [b.id, b.hp, b.progress, b.queue.size()]:
+			h = (h * 31 + n) & 0xffffffff
+	for who in state.players:
+		for type: String in GameData.RESOURCE_TYPES:
+			h = (h * 31 + int(state.stocks_by[who].get(type, 0))) & 0xffffffff
+	return h

@@ -277,6 +277,9 @@ func _wire() -> void:
 func _toggle_pause() -> void:
 	if session.is_over():
 		return
+	if _juego_red != null: # se para para todos
+		(_juego_red as JuegoRts).pausar(not _live().paused)
+		return
 	_live().paused = not _live().paused
 	hud.refresh()
 
@@ -724,6 +727,8 @@ func _notify(text: String) -> void:
 ## Vuelve al menú principal: sustituye esta escena por una nueva (también vale si no es la escena actual).
 func _reload() -> void:
 	remove_from_group("main")
+	if _live() != null:
+		_live().close()
 	var fresh: Node = (load(scene_file_path) as PackedScene).instantiate()
 	var was_current: bool = get_tree().current_scene == self
 	get_parent().add_child.call_deferred(fresh)
@@ -909,7 +914,13 @@ func _start_network(sala: Dictionary) -> void:
 	for m: Node in find_children("*", "MenuLayer", false, false):
 		m.queue_free()
 	_enter_game()
-	_juego_red = JuegoRed.new(session, _red)
+	var mesa: Dictionary = sala["mesa"] if sala.get("mesa") is Dictionary else {}
+	var opciones: Dictionary = mesa["opciones"] if mesa.get("opciones") is Dictionary else {}
+	if String(opciones.get("mode", "")) == "rts":
+		_go_live()
+		_juego_red = JuegoRts.new(session, _red)
+	else:
+		_juego_red = JuegoRed.new(session, _red)
 	_juego_red.name = "JuegoRed"
 	add_child(_juego_red)
 	_juego_red.estado_texto.connect(hud.set_status)
