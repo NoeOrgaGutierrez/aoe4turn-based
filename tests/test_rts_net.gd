@@ -40,6 +40,8 @@ class Servidor:
 			(ahora if m[0] <= hora else quedan).append(m)
 		buzon = quedan
 		for m: Array in ahora:
+			if not clientes.has(m[1]):
+				continue # se ha ido
 			var c: Dictionary = clientes[m[1]]
 			if (c["p"].cliente as Cliente).abierta_ya:
 				(c["p"] as PartidaRed).procesar(JSON.parse_string(JSON.stringify(m[2])))
