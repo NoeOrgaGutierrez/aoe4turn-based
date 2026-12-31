@@ -18,11 +18,17 @@ static func count(ai: RivalAI) -> int:
 ## Fija cuántos grupos quiere en cada recurso. Pide uno más por centro urbano mientras deba crecer: se encargan solos.
 static func run(ai: RivalAI) -> void:
 	_care_for_sites(ai)
-	ai._s.set_work_goals(_smooth(ai, split(ai, _wanted(ai))), ai.who)
+	var goal: Dictionary = split(ai, _wanted(ai))
+	if ai._p("plan_ahead") > 0 and not ai._own_buildings(ai._camp_for("wood")).is_empty():
+		# Quien iría a por comida al otro lado del mapa corta leña para la granja siguiente.
+		var far: int = clampi(int(goal["food"]) - maxi(ai._food_room(), 1), 0, int(goal["food"]) / 2)
+		goal["food"] = int(goal["food"]) - far
+		goal["wood"] = int(goal["wood"]) + far
+	ai._s.set_work_goals(_smooth(ai, goal), ai.who)
 
 
 ## Acerca el reparto de ahora a `goal` sin vaivenes: quien cambia de recurso pierde el viaje, así que solo pasa uno por turno y si la
-## diferencia es de más de uno. Los nuevos van a lo que más falta, y nadie se queda en lo que ya no se quiere.
+## diferencia es de más de uno o no hay nadie en ese recurso (con diez grupos, uno en el oro es toda la diferencia). Los nuevos van a lo que más falta, y nadie se queda en lo que ya no se quiere.
 static func _smooth(ai: RivalAI, goal: Dictionary) -> Dictionary:
 	var now: Dictionary = ai._state.work_split.get(ai.who, {})
 	if ai._p("plan_ahead") <= 0 or now.is_empty():
@@ -38,7 +44,7 @@ static func _smooth(ai: RivalAI, goal: Dictionary) -> Dictionary:
 		spare -= signi(spare)
 	var less: String = _most_apart(goal, out, 1)
 	var more: String = _most_apart(goal, out, -1)
-	if int(goal[less]) - int(out[less]) > 1 and int(out[more]) - int(goal[more]) > 0:
+	if int(goal[less]) - int(out[less]) > (1 if int(out[less]) > 0 else 0) and int(out[more]) - int(goal[more]) > 0:
 		out[less] += 1
 		out[more] -= 1
 	return out
@@ -109,7 +115,8 @@ static func _planned(ai: RivalAI, fixed: Dictionary) -> Dictionary:
 	var need: Dictionary = _spending(ai)
 	var total: int = 0
 	for type in WorkSplit.TYPES:
-		need[type] = maxi(int(need[type]) - ai._stock(type), 0)
+		need[type] = maxi(int(need[type]) - ai._stock(type), 0) \
+			+ maxi(int(ai._reserved.get(type, 0)) - ai._stock(type), 0) * ai._p("age_pull") # lo que falta para la edad, lo primero
 		total += int(need[type])
 	if total == 0:
 		return fixed

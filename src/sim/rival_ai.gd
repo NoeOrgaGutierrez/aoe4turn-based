@@ -34,6 +34,10 @@ var _reserved: Dictionary = {}
 var _depot_savings: Dictionary = {}
 ## Lo que guarda para fundar otro centro urbano (`RivalAIExpansion.save`).
 var _center_savings: Dictionary = {}
+## Lo que guarda para la próxima escuadra mientras casi no tiene tropas (`_save_for_army`).
+var _army_savings: Dictionary = {}
+## Lo que guarda para la granja siguiente cuando no queda comida silvestre a mano (`_build_farms`).
+var _farm_savings: Dictionary = {}
 ## Le falta un depósito de comida o madera y aún no puede pagarlo: las demás obras esperan (las casas, solo si queda sitio).
 var _needs_depot: bool = false
 
@@ -100,19 +104,27 @@ func _run() -> void:
 	RivalAIGuerra.shelter(self)
 	RivalAIApuros.run(self)
 	_build_depots()
+	_research_economy()
 	_advance_age()
 	RivalAIExpansion.save(self)
 	RivalAICivs.build_and_train(self)
 	RivalAITrabajo.run(self)
 	_build_house()
+	if _p("plan_ahead") > 0:
+		_build_farms()
+	_save_for_army()
 	_build_barracks()
 	_build_archery_range()
 	_build_stable()
 	RivalAIExpansion.run(self)
 	_build_extras()
 	RivalAIDefensas.run(self)
-	_build_farms()
+	if _p("plan_ahead") <= 0:
+		_build_farms()
 	_research()
+	if not _army_savings.is_empty():
+		_farm_savings = {}
+	_army_savings = {}
 	_train_soldiers()
 	_set_rally()
 	RivalAIGuerra.run(self)
@@ -193,7 +205,7 @@ func _afford(cost: Dictionary) -> bool:
 
 ## Lo que guarda de `type` para la edad siguiente, un depósito u otro centro urbano.
 func _saved(type: String) -> int:
-	return int(_reserved.get(type, 0)) + int(_depot_savings.get(type, 0)) + int(_center_savings.get(type, 0))
+	return int(_reserved.get(type, 0)) + int(_depot_savings.get(type, 0)) + int(_center_savings.get(type, 0)) + int(_army_savings.get(type, 0)) + int(_farm_savings.get(type, 0))
 
 
 ## ¿Tiene el rival la edad que pide `kind` (unidad o edificio)?
@@ -249,6 +261,26 @@ func _army_short() -> bool:
 	return false
 
 
+## Con menos del `army_first_pct` de las tropas que tocan, la escuadra siguiente va antes que los edificios y las mejoras: guarda lo que cuesta la
+## más barata. Si no, cada edificio se lleva la madera justo antes de poder pagarla y la base se queda sin nadie que la defienda.
+func _save_for_army() -> void:
+	if _p("army_first_pct") <= 0 or Squads.men(_soldiers()) * 100 >= _army_goal() * _p("army_first_pct") or _room() <= 0:
+		return
+	var weights: Dictionary = _data.ai_unit_weights(_age())
+	var best: int = 0
+	for b in _military_buildings():
+		if not b.complete or b.hp <= 0 or not b.queue.is_empty():
+			continue
+		for kind in _candidates(b, weights):
+			var cost: Dictionary = _unit_cost(kind)
+			var sum: int = 0
+			for n: int in cost.values():
+				sum += n
+			if best == 0 or sum < best:
+				best = sum
+				_army_savings = cost
+
+
 ## Avanzar de edad cuesta como un ejército: no lo hace con menos de `age_army_pct` por cada 100 de las tropas que tocan ni si el enemigo que
 ## ha visto le supera con claridad.
 func _too_weak_to_age() -> bool:
@@ -284,9 +316,23 @@ func _target_age() -> int:
 	if next > _last_age() or Progress.monument_in_progress(_state, who) \
 			or RivalAITrabajo.count(self) < _p("age_min_villagers") + 2 * (next - 2):
 		return 0
-	if next > 2 and _p("plan_ahead") > 0 and _too_weak_to_age():
+	if next > 2 and _p("plan_ahead") > 0 and _too_weak_to_age() and not _late_to_age(next):
 		return 0 # antes, las tropas: avanzar sin ejército es regalar la base
 	return next if _state.turn >= _age_turn(next) else 0
+
+
+## ¿Lleva `age_patience` turnos de retraso sobre su plan para la edad `age`?
+func _late_to_age(age: int) -> bool:
+	return _state.turn >= _age_turn(age) + _paced("age_patience")
+
+
+## ¿Tiene en casa enemigos con los que no puede? Un explorador o unos pocos soldados no son motivo para dejar de ahorrar para la edad: en partidas
+## de varios jugadores siempre hay alguno cerca.
+func _under_siege() -> bool:
+	var foes: Array[Unit] = _threats()
+	if _p("plan_ahead") > 0:
+		foes = foes.filter(func(t: Unit) -> bool: return t.attack > 0 and _data.is_military(t.kind))
+	return not foes.is_empty() and (_p("plan_ahead") <= 0 or RivalAIGuerra.ratio(self, _soldiers(), foes) < _p("siege_pct"))
 
 
 ## Levanta el monumento de la edad siguiente cuando toca, con una de sus dos ventajas (fija por semilla y edad). Si solo
@@ -294,7 +340,9 @@ func _target_age() -> int:
 ## o, desde la edad 3 (cara), le falten sus `early_military_units` tropas: entonces manda la defensa.
 func _advance_age() -> void:
 	_reserved = {}
-	var target: int = 0 if _needs_depot else _target_age()
+	var target: int = _target_age()
+	if _needs_depot and _data.age_cost(maxi(target, 2)).has("wood"):
+		return # la madera es para el depósito
 	if target == 0:
 		return
 	var r: Dictionary = _s.can_advance_age(who)
@@ -303,16 +351,19 @@ func _advance_age() -> void:
 		if options.is_empty():
 			return
 		_place("monument:" + _best_option(options, target), _tc.origin + _tc.size / 2, false)
-	elif r["reason"] == "no_resources" and _threats().is_empty() \
-			and (target == 2 or not (_too_weak_to_age() if _p("plan_ahead") > 0 else _army_short())):
-		# Solo cuando ya tiene buena parte (`age_reserve_pct`): si guardase desde cero, dejaría de crecer muchos turnos.
-		# Pasados `age_patience` turnos de su plan, guarda igualmente para no quedarse atascado en la edad.
+	elif r["reason"] == "no_resources" and not _under_siege() \
+			and (target == 2 or _p("plan_ahead") > 0 or not _army_short()):
+		# Desde el turno de su plan guarda todo; en fácil, solo cuando ya tiene buena parte (`age_reserve_pct`) o lleva `age_patience` turnos
+		# de retraso. Si guardase solo lo que sobra, las tropas se lo gastarían siempre antes y no avanzaría nunca.
 		var cost: Dictionary = _data.age_cost(target)
-		var late: bool = _state.turn >= _age_turn(target) + _paced("age_patience") \
+		var late: bool = _late_to_age(target) \
 			or (_p("plan_ahead") > 0 and not _unlocked("farm") and _short_of_patch("food") > 0) # se acaba la comida y sin granjas no hay más
 		for type in cost:
 			if not late and _stock(type) * 100 < int(cost[type]) * _p("age_reserve_pct"):
 				return
+			if _p("plan_ahead") > 0 and _stock(type) < int(cost[type]) and type in ["gold", "stone"] and not _at_hand(type) \
+					and Trade.markets(_state, _data, who).is_empty():
+				return # no tiene de dónde sacarlo: guardar lo demás solo la pararía
 		_reserved = cost
 
 
@@ -383,9 +434,25 @@ func _wishes() -> Array[String]:
 	return out
 
 
+## Las mejoras de recogida (`eco_techs`) se pagan solas en unos diez turnos: con `eco_after_villagers` aldeanos van antes que el siguiente aldeano, la
+## edad y los edificios. Solo esperan al depósito que falte.
+func _research_economy() -> void:
+	if _p("plan_ahead") <= 0 or RivalAITrabajo.count(self) < _p("eco_after_villagers") or _under_siege():
+		return
+	for tech: String in _data.ai.get("eco_techs", []):
+		if _s.tech_state(tech, who) != "available" or _techs_left() <= 0:
+			continue
+		for b in _own_buildings():
+			if _mods().roles(b.kind).has(_data.tech_building(tech)):
+				var r: Dictionary = _s.can_research(b.id, tech, who)
+				if r["ok"] and _afford(r["cost"]):
+					_s.research_tech(b.id, tech, who)
+					break
+
+
 ## Investiga una mejora por turno como mucho (la primera de `_tech_wishes` que pague). Con enemigos encima, las tropas van antes.
 func _research() -> void:
-	if not _threats().is_empty():
+	if _under_siege():
 		return
 	for tech in _tech_wishes():
 		for b in _own_buildings():
@@ -578,6 +645,15 @@ func _short_of_patch(type: String) -> int:
 	return people
 
 
+## Grupos que pueden sacar comida sin andar de más: uno por granja, y los que quepan en lo que hay a mano de un depósito.
+func _food_room() -> int:
+	var depots: Dictionary = _depot_reach("food")
+	var people: int = 0
+	for r in _known_resources("food"):
+		people += _p("patch_workers") if depots.has(r.pos) else 0
+	return _own_buildings("farm").size() + ceili(float(people) / _data.squad("villager"))
+
+
 ## Casillas a `patch_radius` o menos de cada depósito propio de `type`.
 func _depot_reach(type: String) -> Dictionary:
 	var out: Dictionary = {}
@@ -723,14 +799,18 @@ func _build_farms() -> void:
 		return
 	if not _farm_phase() or _own_buildings("farm").size() >= _farm_goal():
 		return
-	# Junto al molino si lo hay, si no (o si su centro urbano mejora las granjas) junto al centro urbano.
+	# Junto al centro urbano, que las defiende; en fácil, junto al molino si lo hay (salvo si su centro urbano mejora las granjas).
 	var anchor: Building = _tc
 	for mill in _own_buildings("mill"):
-		if mill.complete and _mods().farm_ring().is_empty() and _dist_to(_tc, mill.origin) <= _p("mill_max_distance"):
+		if _p("plan_ahead") <= 0 and mill.complete and _mods().farm_ring().is_empty() and _dist_to(_tc, mill.origin) <= _p("mill_max_distance"):
 			anchor = mill
 			break
 	for _i in maxi(_p("farm_sites"), mini(hungry, _p("farm_sites") * 2)) - _count_sites("farm"):
-		if not _can_pay("farm") or _place("farm", anchor.origin + anchor.size / 2, true) < 0:
+		if not _can_pay("farm"):
+			if hungry > 0:
+				_farm_savings = _mods().building_cost("farm") # un grupo que cultiva saca el doble que uno que va a buscarla lejos
+			return
+		if _place("farm", anchor.origin + anchor.size / 2, true) < 0:
 			return
 
 
