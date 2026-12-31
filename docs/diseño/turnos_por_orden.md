@@ -32,20 +32,10 @@ de una escuadra son los de `combate.md`.
 
 **Defenderse** (`defend` de `data/game_config.json`). La tropa que en su turno no se mueve ni ataca se defiende: recibe un 25 % menos de
 daño, también de las torres, y responde un 25 % más fuerte, hasta que vuelva a hacer algo. No hay que mandarlo. Quien dispara desde fuera
-de su alcance no recibe respuesta: así se rompe una defensa. No hay posturas, guardia ni descanso. Un ejército se defiende entero y, con el
-botón, cierra filas ante un enemigo cercano sin perder la defensa (`unidades.md`, «Ejércitos»).
+de su alcance no recibe respuesta: así se rompe una defensa. No hay posturas, guardia ni descanso.
 
-**Apoyo del ejército** (`ArmySupport`; Noe, 30 dic 2026: «todas las tropas del ejército, si están a alcance, que actúen así»). Cuando un
-enemigo ataca a una tropa de un ejército, las demás de ese ejército que **se están defendiendo** y lo tienen a su alcance sin moverse le
-pegan también: las de cuerpo a cuerpo, si están pegadas a él; las que tiran de lejos, si lo tienen a tiro.
-
-- Cada una apoya **una vez por ronda** y con la **mitad de su golpe** (`support_pct` de `defend`), sin el 25 % de más de la respuesta. Va a la
-  vez que el golpe y la respuesta, y no provoca otra. Si el atacante ya cae, las que no hacen falta no lo gastan.
-- Los edificios atacados no reciben apoyo. Apoyar no quita la defensa.
-- **Se contrarresta** disparando a los de delante desde el máximo alcance (los de detrás ya no llegan), gastándoles antes el apoyo con otra
-  tropa, o atacando a quien quede apartado.
-- Antes de atacar, el cuadro dice cuántas apoyan y cuánto quitan, y se marcan en rojo en el mapa. Solo las que se ven.
-- La máquina lo cuenta al decidir si le compensa atacar, y sus tropas de casa que están juntas también forman ejército.
+**Cada tropa solo responde a quien la ataca a ella.** Hubo un apoyo de las cercanas y se quitó (Noe, 30 dic 2026: «si no, el que ataque a unas tropas
+que estén cercanas siempre va a morir»).
 
 **Atacar con varias a la vez.** Van de una en una, primero las de más alcance, y paran cuando cae el enemigo: las que no han hecho
 falta siguen elegidas y libres.
@@ -91,8 +81,7 @@ La máquina no lo necesita: decide de nuevo cada turno.
 - Dada una unidad recién creada, cuando se le manda andar, entonces anda en ese mismo turno.
 - Dada una torre, entonces dispara una vez por ronda, en el turno de su bando.
 - Dada una tropa que no hace nada en su turno, entonces recibe un 25 % menos y responde un 25 % más fuerte (`tests/test_defenderse.gd`).
-- Dado un ejército que se defiende, cuando atacan a una de las suyas, entonces apoyan las que llegan, a mitad de fuerza y una vez por ronda
-  (`tests/test_apoyo_ejercito.gd`).
+- Dada una tropa que se defiende, cuando atacan a la de al lado, entonces no hace nada.
 - Dada una tropa sin órdenes al lado de un enemigo, cuando acaba el turno, entonces no ataca.
 - Dado el cuadro de pronóstico, entonces acierta el daño dado y recibido.
 - Dado un ataque guardado, cuando el enemigo se va a donde no se le alcanza, entonces la tropa pide otra orden (`tests/test_stale_orders.gd`).
@@ -105,9 +94,18 @@ hay ventaja que compensar. Golpe y respuesta a la vez es lo que lo iguala.
 
 ## ¿Gana siempre quien se queda quieto?
 
-Medido con ejércitos iguales de 4, 8 y 12 tropas, uno que ataca y otro que solo se defiende, con el apoyo al 0, 25, 50 y 75 %. Con un solo
-tipo de tropa gana quien se defiende, también sin apoyo. Con lanceros y arqueros, o con jinetes además, gana siempre quien ataca. El apoyo
-al 50 % cambia cuánto le cuesta (con 12 lanceros y arqueros le queda la mitad de tropas que sin apoyo), no quién gana.
+No. Medido con 8 y 16 escuadras por bando, uno ataca y otro solo se defiende, cruzando cinco ejércitos (lanceros, arqueros, jinetes, lanceros y
+arqueros, y los tres). Cada defensa tiene quien la gane atacando:
+
+| Se defienden quietos | Les gana quien ataca con |
+|---|---|
+| Lanceros | arqueros, lanceros y arqueros, los tres |
+| Arqueros | lanceros, jinetes |
+| Jinetes | lanceros, arqueros, lanceros y arqueros, los tres |
+| Lanceros y arqueros | arqueros, lanceros y arqueros, los tres |
+| Los tres | arqueros, lanceros y arqueros, los tres |
+
+Con un ejército igual y de un solo tipo gana quien se queda quieto; con uno mezclado, quien ataca.
 
 ## Decisiones
 

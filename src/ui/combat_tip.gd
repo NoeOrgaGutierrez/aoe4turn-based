@@ -71,7 +71,6 @@ func _process(delta: float) -> void:
 	if over.max() < 0:
 		visible = false
 		_shown = []
-		view.helpers = [] as Array[int]
 		return
 	var key: Array = [over, selection.selected.duplicate(), _rested >= DELAY]
 	if _stale or key != _shown:
@@ -110,7 +109,6 @@ func _fill(unit_id: int, building_id: int, find_id: int, mate_id: int, rested: b
 	var spared: int = int((spare.get("targets", {}) as Dictionary).get(maxi(unit_id, building_id), 0))
 	if spared > 0: # el siguiente clic solo le manda los golpes que sobran
 		f = {}
-	view.helpers = f.get("helpers", [] as Array[int])
 	visible = rested or not f.is_empty() or spared > 0
 	if not visible:
 		return
@@ -192,8 +190,6 @@ static func find_lines(state: GameState, data: GameData, kind: String, type: Str
 ## Pronóstico `f` en líneas con icono y número, cada una con su color. El ataque es lo que quita cada bando por turno.
 static func lines(f: Dictionary) -> Array[Array]:
 	var out: Array[Array] = [["Tú {attack} %d   Enemigo {attack} %d" % [int(f["damage"]), int(f["received"])], PLAIN]]
-	if int(f.get("support", 0)) > 0:
-		out.append(["Le apoyan %d {stance_defensive}  {attack} %d" % [(f["helpers"] as Array).size(), int(f["support"])], WARN])
 	if int(f["arrive"]) > 1:
 		out.append(["Llegas: %d {turn}" % int(f["arrive"]), PLAIN])
 	if int(f["turns"]) > 0:

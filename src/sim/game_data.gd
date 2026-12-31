@@ -2,6 +2,8 @@ class_name GameData
 extends RefCounted
 ## Carga y valida los JSON de data/ (principio IV: contenido basado en datos).
 
+## Lo que puede disparar un edificio (`defense.shots`); cómo se ve, en `IsoMapView`, y cómo suena, en `Enganches`.
+const DEFENSE_SHOTS: Array[String] = ["flecha", "bala", "rafaga", "obus"]
 const RESOURCE_TYPES: Array[String] = ["food", "wood", "gold", "stone"]
 
 var units: Dictionary = {}
@@ -291,6 +293,15 @@ func defense(kind: String) -> Dictionary:
 
 func is_defensive(kind: String) -> bool:
 	return buildings.get(kind, {}).get("defense") is Dictionary
+
+
+## Qué dispara un edificio defensivo en la edad de su dueño: lo de la edad más reciente de `defense.shots`; antes, "flecha".
+func defense_shot_kind(kind: String, age: int) -> String:
+	var shots: Dictionary = buildings.get(kind, {}).get("defense", {}).get("shots", {})
+	for a in range(age, 0, -1):
+		if shots.has(str(a)):
+			return String(shots[str(a)])
+	return "flecha"
 
 
 ## true si las murallas vecinas se dibujan unidas a él (la torre; las barreras se unen siempre).
@@ -951,17 +962,14 @@ func relic_rules() -> Dictionary:
 ## (`flee_margin`, `Flee`) y lo que pesa cada cosa al elegir sitio: `distance_weight` por paso hasta el depósito, más los pasos hasta allí,
 ## menos los recursos a `around_radius` del depósito (hasta `around_max`, menos que un paso: solo desempata). Con `move_gain` de ventaja se
 ## cambian, hasta `moves_per_turn`. `next_resource_range`: hasta dónde busca el siguiente un grupo del jugador.
-## Tropa que se defiende (`Unit.defending`), en tanto por ciento: `taken_pct` del daño que recibe `answer_pct` del que hace al responder y `support_pct` del que hace al apoyar a otra de su ejército.
+## Tropa que se defiende (`Unit.defending`), en tanto por ciento: `taken_pct` del daño que recibe y `answer_pct` del que hace al responder.
 func defend_rules() -> Dictionary:
 	return config["defend"]
 
 
-## Ejército en formación (`ArmyMarch`): tropas por fila (`row`), a cuántas casillas de un enemigo se encara a él (`face_radius`), turnos de
-## marcha a los que puede estar una tropa para que las demás la esperen (`wait_turns`), casillas de más que puede
-## alargarse la columna por un paso estrecho (`slack`), a cuántos pasos de camino mira si caben las filas
-## antes de pararse a formarlas (`look_ahead`) y pasos con los que puede cerrar filas (`close_steps`).
-func army_rules() -> Dictionary:
-	return config["army"]
+## Tropas por fila al ponerse en formación (`row`, `Ranks`) y a cuántos pasos se juntan las escuadras a medias (`merge_steps`, `Squads.merge`).
+func troop_rules() -> Dictionary:
+	return config["troops"]
 
 
 func work_split_rules() -> Dictionary:
@@ -1455,6 +1463,13 @@ func _validate_defense_fields(kind: String, b: Dictionary) -> void:
 	for k in ["range", "attack"]:
 		if not d.has(k) or not _is_int(d[k]) or int(d[k]) < 1:
 			errors.append("buildings.json: %s.defense.%s debe ser un entero >= 1" % [kind, k])
+	var shots: Variant = d.get("shots", {})
+	if typeof(shots) != TYPE_DICTIONARY:
+		errors.append("buildings.json: %s.defense.shots debe ser un objeto {edad: disparo}" % kind)
+		return
+	for a in shots:
+		if not ages_data.get("ages", {}).has(String(a)) or not DEFENSE_SHOTS.has(shots[a]):
+			errors.append("buildings.json: %s.defense.shots.%s debe ser una edad con uno de %s" % [kind, a, DEFENSE_SHOTS])
 	var bonus: Variant = d.get("bonus", {})
 	if typeof(bonus) != TYPE_DICTIONARY:
 		errors.append("buildings.json: %s.defense.bonus debe ser un objeto" % kind)

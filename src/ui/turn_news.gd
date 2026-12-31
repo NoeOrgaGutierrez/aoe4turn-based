@@ -87,18 +87,6 @@ static func lost_rows(lost: Array[Dictionary], me: String) -> Array[Dictionary]:
 	return out
 
 
-## Escuadras a medias de tus ejércitos que se han juntado (`GameSession.merged`).
-static func merged_rows(merged: Array[Dictionary], me: String) -> Array[Dictionary]:
-	var cells: Array = []
-	for m in merged:
-		if m["owner"] == me:
-			cells.append(m["pos"])
-	var out: Array[Dictionary] = []
-	if not cells.is_empty():
-		out.append(_row("{population} Se juntan %d" % cells.size(), false, "Escuadras a medias de un ejército que ahora son una sola", cells))
-	return out
-
-
 ## Grupos de aldeanos tuyos con un enemigo cerca (`HandWork.in_danger`): no se apartan solos.
 static func risk_rows(villagers: Array[Unit]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -167,12 +155,17 @@ func _line(r: Dictionary) -> PanelContainer:
 	style.border_width_right = 3
 	style.border_color = HudStyle.BAD if r["bad"] else HudStyle.GOOD
 	box.add_theme_stylebox_override("panel", style)
-	box.tooltip_text = "%s. Clic para ir%s." % [r["help"], "" if (r["cells"] as Array).size() == 1 else "; otra vez, al siguiente sitio"]
-	box.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var goes: bool = not (r["cells"] as Array).is_empty()
+	box.tooltip_text = "%s." % r["help"]
+	if goes:
+		box.tooltip_text += " Clic para ir%s." % ("" if (r["cells"] as Array).size() == 1 else "; otra vez, al siguiente sitio")
+		box.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var text := IconText.new(14)
 	text.show_text(r["text"], HudStyle.BAD.lightened(0.25) if r["bad"] else NEWS_COLOR)
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(text)
+	if not goes:
+		return box
 	var at: Array[int] = [0]
 	box.gui_input.connect(func(event: InputEvent) -> void:
 		var click := event as InputEventMouseButton

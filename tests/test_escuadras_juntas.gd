@@ -1,5 +1,5 @@
 extends "res://tests/base_test.gd"
-## Escuadras a medias que se juntan dentro de un ejército (`Squads.merge`, `docs/diseño/unidades.md`, «Ejércitos»).
+## «Juntar» escuadras a medias (`Squads.merge`, `docs/diseño/unidades.md`, «Juntar escuadras»).
 
 
 func _session() -> GameSession:
@@ -15,15 +15,24 @@ func _session() -> GameSession:
 	return s
 
 
-## Escuadra con `men` soldados enteros en pie, menos `hurt` de vida, del ejército `army`.
-func _add(s: GameSession, men: int, at: Vector2i, army: int = 7, kind: String = "spearman", hurt: int = 0, owner: String = "player") -> Unit:
+## Escuadra con `men` soldados enteros en pie, menos `hurt` de vida.
+func _add(s: GameSession, men: int, at: Vector2i, kind: String = "spearman", hurt: int = 0, owner: String = "player") -> Unit:
 	var u := Unit.create(s.state.new_id(), kind, at, s.data)
 	u.owner = owner
-	u.army = army
 	u.hp = u.max_hp * men / u.men() - hurt
 	s.state.units[u.id] = u
 	assert_eq(u.figures(), men, "soldados de partida")
 	return u
+
+
+func _ids(s: GameSession) -> Array[int]:
+	var out: Array[int] = []
+	out.assign(s.state.units.keys())
+	return out
+
+
+func _button(s: GameSession) -> Array:
+	return OrderList.for_selection(s.state, s.data, _ids(s), -1, false).filter(func(e: Dictionary) -> bool: return e["id"] == "merge")
 
 
 func _men(s: GameSession) -> Array:
@@ -38,81 +47,81 @@ func test_se_juntan_las_que_caben() -> void:
 		var a := _add(s, sizes[0], Vector2i(10, 10))
 		var b := _add(s, sizes[1], Vector2i(11, 10))
 		var life: int = a.hp + b.hp
-		Squads.merge(s.state, s.data, "player")
+		s.merge_squads(_ids(s))
 		assert_eq(_men(s), sizes[2], "%d y %d" % [sizes[0], sizes[1]])
 		assert_eq(s.state.units.values().reduce(func(n: int, u: Unit) -> int: return n + u.hp, 0), life, "la vida se suma")
 
 
 func test_no_se_pierde_ningun_soldado() -> void:
 	var s := _session()
-	var a := _add(s, 2, Vector2i(10, 10), 7, "spearman", 8)
-	var b := _add(s, 2, Vector2i(11, 10), 7, "spearman", 8)
+	var a := _add(s, 2, Vector2i(10, 10), "spearman", 8)
+	var b := _add(s, 2, Vector2i(11, 10), "spearman", 8)
 	var one: int = a.max_hp / a.men()
 	var life: int = a.hp + b.hp
-	Squads.merge(s.state, s.data, "player")
+	s.merge_squads(_ids(s))
 	assert_eq(_men(s), [4], "dos y dos heridas son cuatro")
 	var left: Unit = s.state.units.values()[0]
 	assert_true(left.hp >= life and left.hp < life + one, "se completa menos de un soldado")
 
 
-func test_solo_en_el_mismo_ejercito_la_misma_tropa_y_cerca() -> void:
+func test_solo_la_misma_tropa_y_cerca() -> void:
 	var s := _session()
 	_add(s, 2, Vector2i(10, 10))
-	_add(s, 2, Vector2i(11, 10), 8)
-	_add(s, 2, Vector2i(12, 10), 0)
-	_add(s, 2, Vector2i(10, 11), 7, "archer")
+	_add(s, 2, Vector2i(10, 11), "archer")
+	assert_true(_button(s).is_empty(), "sin nada que juntar no hay botón")
 	_add(s, 2, Vector2i(20, 10))
-	assert_true(Squads.merge(s.state, s.data, "player").is_empty())
-	assert_eq(s.state.units.size(), 5)
+	assert_true(not _button(s)[0]["enabled"], "están lejos: el botón dice por qué no")
+	assert_true(not s.merge_squads(_ids(s)))
+	assert_eq(s.state.units.size(), 3)
 
 
 func test_se_queda_la_que_tiene_mas_soldados_en_su_sitio() -> void:
 	var s := _session()
 	var small := _add(s, 1, Vector2i(10, 10))
 	var big := _add(s, 3, Vector2i(12, 10))
-	var foe := _add(s, 4, Vector2i(5, 10), 0, "spearman", 0, "rival")
+	var foe := _add(s, 4, Vector2i(5, 10), "spearman", 0, "rival")
 	foe.order = Order.new()
 	foe.order.type = Order.TYPE_ATTACK
 	foe.order.target_unit_id = small.id
-	var got: Array[Dictionary] = Squads.merge(s.state, s.data, "player")
+	assert_true(_button(s)[0]["enabled"])
+	assert_true(s.merge_squads(_ids(s)))
 	assert_eq(s.state.units.keys(), [big.id, foe.id])
 	assert_eq(big.pos, Vector2i(12, 10))
 	assert_eq(foe.order.target_unit_id, big.id, "quien iba a por la otra va a por esta")
-	assert_eq(got[0]["from"], [small.id])
-	assert_eq(TurnNews.merged_rows(got, "player").size(), 1, "y se avisa")
-	assert_true(TurnNews.merged_rows(got, "rival").is_empty())
+	assert_true(_button(s).is_empty())
 
 
-func test_la_que_ya_ha_pegado_espera_al_turno_siguiente() -> void:
+func test_la_que_ya_ha_pegado_espera_y_nada_se_junta_solo() -> void:
 	var s := _session()
-	var a := _add(s, 2, Vector2i(10, 10), 0)
-	var b := _add(s, 2, Vector2i(11, 10), 0)
-	_add(s, 4, Vector2i(28, 28), 0, "spearman", 0, "rival")
+	var a := _add(s, 2, Vector2i(10, 10))
+	_add(s, 2, Vector2i(11, 10))
+	_add(s, 4, Vector2i(28, 28), "spearman", 0, "rival")
 	a.acted = Unit.ACT_STRUCK
-	assert_true(s.set_army([a.id, b.id] as Array[int], 1))
-	assert_eq(s.state.units.size(), 3, "si no, pegaría dos veces")
+	assert_true(not s.merge_squads(_ids(s)), "si no, pegaría dos veces")
 	s.end_turn()
-	s.finish_resolution()
 	while s.is_resolving:
 		s.finish_resolution()
-	assert_eq(_men(s), [4, 4], "al empezar el turno se juntan")
-	assert_eq(s.merged.size(), 1)
+	assert_eq(s.state.units.size(), 3, "solo si lo pide el jugador")
+	assert_true(s.merge_squads(_ids(s)))
+	assert_eq(_men(s), [4, 4])
 
 
-func test_al_formar_el_ejercito_se_juntan_ya() -> void:
-	var s := _session()
-	var a := _add(s, 2, Vector2i(10, 10), 0)
-	var b := _add(s, 2, Vector2i(11, 10), 0)
-	assert_true(s.set_army([a.id, b.id] as Array[int], 1))
-	assert_eq(_men(s), [4])
-
-
-func test_la_maquina_tambien() -> void:
+func test_la_maquina_las_junta() -> void:
 	var s := _session()
 	s.rival_ai_enabled = true
 	s.state.ai["rival"] = "normal"
-	_add(s, 2, Vector2i(10, 10), 7, "spearman", 0, "rival")
-	_add(s, 2, Vector2i(11, 10), 7, "spearman", 0, "rival")
+	_add(s, 2, Vector2i(10, 10), "spearman", 0, "rival")
+	_add(s, 2, Vector2i(11, 10), "spearman", 0, "rival")
 	_add(s, 4, Vector2i(28, 28))
+	var tc := Building.new()
+	tc.id = s.state.new_id()
+	tc.kind = "town_center"
+	tc.owner = "rival"
+	tc.origin = Vector2i(12, 12)
+	tc.size = Vector2i(3, 3)
+	tc.complete = true
+	tc.hp = 1000
+	tc.max_hp = 1000
+	s.state.buildings[tc.id] = tc
 	s.end_turn()
-	assert_eq(s.state.units.values().filter(func(u: Unit) -> bool: return u.owner == "rival").size(), 1)
+	assert_eq(s.state.units.values().filter(func(u: Unit) -> bool: return u.owner == "rival" and u.kind == "spearman").size(), 1)

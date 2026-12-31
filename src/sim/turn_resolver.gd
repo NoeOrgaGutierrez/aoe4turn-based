@@ -11,10 +11,6 @@ extends RefCounted
 const NO_LIMIT: int = 1 << 30
 
 
-## Puestos de las que andan en formación en esta fase (`ArmyMarch`): casilla -> id. Su dueña llega aunque aún no la haya dejado otra.
-static var _reserved: Dictionary = {}
-
-
 ## Casilla sin hueco (`Squads.full`). `occupied` es casilla -> unidades que hay en ella.
 static func _full(occupied: Dictionary, cell: Vector2i) -> bool:
 	return Squads.full(int(occupied.get(cell, 0)))
@@ -428,7 +424,6 @@ static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 					"from": _aimed_from(a), "to": tb.origin, "step": _aimed_step(a)})
 	UnitTraits.deflect(data, hits)
 	var answers: Array[Dictionary] = _plan_counters(state, data, hits) # golpe y respuesta a la vez: con las figuras de antes del choque
-	answers.append_array(ArmySupport.plan(state, data, hits, answers))
 	for h in hits:
 		var a: Unit = h["a"]
 		if h.has("unit"):
@@ -704,8 +699,6 @@ static func _counterattack(data: GameData, counters: Array[Dictionary]) -> Array
 		var t: Unit = h["unit"]
 		out.append({"type": "attacked", "attacker_id": a.id, "victim_id": t.id, "damage": h["damage"], "was": t.hp, "fell": hurt(t, h["damage"]),
 			"from": a.pos, "to": t.pos, "hp": t.hp, "ranged": data.unit_range(a) > 1, "counter": true, "men": h["men"]})
-		if h.has("support"):
-			out[-1]["support"] = h["support"]
 	return out
 
 
@@ -920,9 +913,6 @@ static func spawn(state: GameState, data: GameData, b: Building, kind: String, o
 	if Trade.is_trader(data, kind):
 		Trade.start(u, b.id)
 	if data.is_military(kind):
-		if int(b.rally.get("army", 0)) != 0 and state.units.values().any(func(o: Unit) -> bool:
-				return o.army == int(b.rally["army"]) and o.owner == b.owner and not o.dead):
-			u.army = int(b.rally["army"])
 		state.troops_made[b.owner] = int(state.troops_made.get(b.owner, 0)) + u.men()
 	return {"type": "spawned", "unit_id": u.id, "building_id": b.id, "pos": cell}
 
@@ -1037,9 +1027,7 @@ static func _building_route_distance(map: GameMap, from: Building, to: Building,
 static func _rally_order(state: GameState, data: GameData, b: Building, u: Unit, occupied: Dictionary) -> Order:
 	if b.rally.is_empty() or (data.can_work(u.kind) and state.work_split.has(u.owner)):
 		return null
-	if int(b.rally.get("army", 0)) != 0 and not data.is_military(u.kind):
-		return null # al ejército solo van las tropas
-	var pos: Vector2i = Building.rally_cell(state, b)
+	var pos: Vector2i = Vector2i(int(b.rally["pos"][0]), int(b.rally["pos"][1]))
 	var o := Order.new()
 	# Un soldado (no trabaja) con el punto sobre un recurso simplemente va hasta allí.
 	if int(b.rally.get("resource_id", -1)) >= 0 and data.can_work(u.kind):
@@ -1076,7 +1064,7 @@ static func _spawn_cell(state: GameState, b: Building, occupied: Dictionary) -> 
 	var has_ref: bool = not b.rally.is_empty()
 	var ref := Vector2i.ZERO
 	if has_ref:
-		ref = Building.rally_cell(state, b)
+		ref = Vector2i(int(b.rally["pos"][0]), int(b.rally["pos"][1]))
 	var best: Vector2i = Pathfinder.NO_CELL
 	var best_d: int = 0
 	for p in b.adjacent_cells():
@@ -1111,7 +1099,7 @@ static func _process_unit(state: GameState, data: GameData, u: Unit, occupied: D
 		steps: int = -1) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if steps < 0:
-		steps = u.pace()
+		steps = u.steps_left()
 	var o: Order = u.order
 	if u.dead:
 		return out
@@ -1137,11 +1125,11 @@ static func _process_unit(state: GameState, data: GameData, u: Unit, occupied: D
 	# Con otro destino encolado, lo que le quede de movimiento lo gasta en ir hacia él: no se para en cada punto.
 	while not u.order.is_active() and not u.queue.is_empty() and u.queue[0].type == Order.TYPE_MOVE:
 		var done: int = ev["path"].size() if not ev.is_empty() else 0
-		var left: int = mini(steps, u.pace()) - done
+		var left: int = mini(steps, u.steps_left()) - done
 		if left <= 0:
 			break
 		_start_next(state, u)
-		var more: Dictionary = _move_unit(state, u, occupied, mini(left, u.pace()))
+		var more: Dictionary = _move_unit(state, u, occupied, mini(left, u.steps_left()))
 		if ev.is_empty():
 			ev = more
 		elif not more.is_empty():
@@ -1217,7 +1205,7 @@ static func _explore_unit(state: GameState, data: GameData, u: Unit, occupied: D
 static func _move_unit(state: GameState, u: Unit, occupied: Dictionary, steps: int = -1) -> Dictionary:
 	var o: Order = u.order
 	if steps < 0:
-		steps = u.pace()
+		steps = u.steps_left()
 	if o == null or not o.is_active() or o.type != Order.TYPE_MOVE:
 		return {}
 	var map: GameMap = state.map
@@ -1259,7 +1247,7 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary, steps: i
 		var reaches: bool = n == u.path.size()
 		if not reaches:
 			# Acabar el turno solo en casillas con hueco: se retrocede por la ruta hasta una.
-			while n > 0 and (_full_for(state, u, occupied, u.path[n - 1]) or int(_reserved.get(u.path[n - 1], u.id)) != u.id):
+			while n > 0 and _full_for(state, u, occupied, u.path[n - 1]):
 				n -= 1
 		for i in n:
 			traveled.append(u.path[i])
@@ -1270,7 +1258,7 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary, steps: i
 		if u.path.is_empty() and u.pos != o.target_pos and not u.flying \
 				and not map.is_walkable_for(o.target_pos, u.owner):
 			o.target_pos = u.pos
-		if u.pos == o.target_pos and int(_reserved.get(u.pos, -1)) != u.id and (Squads.full(int(occupied.get(u.pos, 0)) - 1) \
+		if u.pos == o.target_pos and (Squads.full(int(occupied.get(u.pos, 0)) - 1) \
 				or (u.flying and not map.is_walkable(u.pos) and int(occupied.get(u.pos, 0)) > 1)):
 			_settle_full_target(state, u, occupied, traveled)
 	if o.status == Order.STATUS_COMPLETED or (o.is_active() and u.pos == o.target_pos):
@@ -1313,7 +1301,7 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 	var traveled: Array[Vector2i] = []
 	var start: Vector2i = u.pos
 	if steps < 0:
-		steps = u.pace()
+		steps = u.steps_left()
 	var gathered: bool = false
 	o.status = Order.STATUS_IN_PROGRESS
 	u.path.clear()
@@ -1433,7 +1421,7 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 	var traveled: Array[Vector2i] = []
 	var start: Vector2i = u.pos
 	if steps < 0:
-		steps = u.pace()
+		steps = u.steps_left()
 	var produced: bool = false
 	var farm: Building = state.buildings.get(o.target_building_id)
 	if farm == null or not farm.complete or farm.is_ruined() or not data.is_farm(farm.kind):
@@ -1674,7 +1662,7 @@ static func _find_covered(state: GameState, data: GameData) -> void:
 			continue
 		var t: Unit = state.units.get(a.order.target_unit_id)
 		if t == null or t.dead or data.units[t.kind].has("deflect") or not data.can_target(a, t) \
-				or _cheb(a.pos, t.pos) - data.unit_range(a) > a.pace():
+				or _cheb(a.pos, t.pos) - data.unit_range(a) > a.steps_left():
 			continue
 		var key: Array = [a.owner, t.id]
 		left[key] = int(left.get(key, t.hp)) - _blow(state, data, a, t)
@@ -1713,7 +1701,7 @@ static func _aimed_step(a: Unit) -> int:
 ## Registro de persecución de una unidad hacia una unidad `tu` o un edificio `tb` (uno de los dos).
 static func _chase(u: Unit, tu: Unit, tb: Building) -> Dictionary:
 	return {"u": u, "tu": tu, "tb": tb, "start": u.pos, "traveled": [] as Array[Vector2i], "done": false, "queue": false,
-		"left": u.pace(),
+		"left": u.steps_left(),
 		"path": [] as Array[Vector2i], "path_for": Vector2i(-9999, -9999),
 		"seen": tu.pos if tu != null else Vector2i(-1, -1)}
 
@@ -2045,7 +2033,6 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 	_route_memo.clear()
 	_route_freed.clear()
 	_route_memo_on = true
-	var staged: Array[Dictionary] = ArmyMarch.begin(state, data, only)
 	var order_ids: Array = _priority_ids(state)
 	_find_covered(state, data)
 	# Paso 0 (posiciones de inicio): registros de persecución y golpes ya a alcance.
@@ -2222,8 +2209,6 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 			out.append({"type": "moved", "unit_id": u.id, "from": c["start"], "to": u.pos, "path": traveled})
 	occupied.clear()
 	occupied.merge(_counts(state.units))
-	if not staged.is_empty():
-		ArmyMarch.end(state, staged, occupied, out)
 	return out
 
 
@@ -2243,9 +2228,9 @@ static func _front_first(state: GameState, walkers: Array) -> void:
 				or u.order.type != Order.TYPE_MOVE:
 			continue
 		var path: Array[Vector2i] = u.path if not u.path.is_empty() else _route(state.map, u.pos, u.order.target_pos, u.flying, u.owner)
-		if not path.is_empty() and u.pace() > 0:
+		if not path.is_empty() and u.steps_left() > 0:
 			slots.append(i)
-			ends[u.id] = path[mini(u.pace(), path.size()) - 1]
+			ends[u.id] = path[mini(u.steps_left(), path.size()) - 1]
 			starts[[u.owner, u.pos]] = u.id
 	var ids: Array = slots.map(func(i: int) -> int: return walkers[i])
 	var out: Array[int] = []

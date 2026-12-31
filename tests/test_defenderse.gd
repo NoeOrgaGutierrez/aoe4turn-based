@@ -68,6 +68,18 @@ func test_recibe_menos_y_responde_mas_fuerte() -> void:
 	assert_eq(blows[1], [int(blows[0][0]) * 75 / 100, int(blows[0][1]) * 125 / 100])
 
 
+func test_los_de_al_lado_no_responden_por_ella() -> void:
+	var s := _session()
+	var a := _add(s, "spearman", Vector2i(10, 10))
+	var b := _add(s, "spearman", Vector2i(11, 10), "rival")
+	for u: Unit in [b, _add(s, "archer", Vector2i(13, 10), "rival"), _add(s, "spearman", Vector2i(11, 11), "rival")]:
+		u.defending = true
+	var life: int = a.hp
+	var back: int = UnitTraits.answer(s.state, s.data, b, a)
+	s.order_attack([a.id], b.id)
+	assert_eq(life - a.hp, back)
+
+
 func test_un_arquero_no_recibe_respuesta() -> void:
 	var s := _session()
 	var a := _add(s, "archer", Vector2i(10, 10))

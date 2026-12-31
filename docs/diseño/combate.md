@@ -93,7 +93,9 @@ tirar un centro urbano; para eso están los cañones.
   usando distancia Chebyshev hasta la huella y desempate por id; dispara una vez por turno con el daño de
   `defense.attack` (6) y la ventaja que tenga. Dispara al acabar el turno de su bando, después de sus tropas.
   La resolución emite `defense_shot`; el daño cuenta para muertes y estadísticas. Los valores salen de
-  `data/buildings.json`. La visibilidad del rival no limita el disparo. Se ve volar una flecha desde el edificio y suena.
+  `data/buildings.json`. La visibilidad del rival no limita el disparo. Se ve volar el disparo y suena, y cambia con la edad del
+  dueño (`defense.shots`), sin cambiar alcance ni daño: flechas hasta la Edad del Hierro; desde la Pólvora, la torre dispara cañonazos y el
+  centro urbano balas; en la Moderna, los dos disparan ráfagas de ametralladora. Las armas de fuego salen de lo alto del edificio.
 - **Murallas y puertas (#227)**: bloquean rutas; las unidades propias pueden atravesar una puerta terminada, las
   enemigas no, y una puerta en obra no se abre. Si una orden de ataque no encuentra ruta por una
   barrera enemiga, la unidad golpea la barrera que cierra el camino; mover normalmente no da esa orden. Al quedar
@@ -144,7 +146,7 @@ tirar un centro urbano; para eso están los cañones.
 - El cálculo (`CombatForecast.fight`) usa las reglas del turno: bonus, carga, disparos, auras y un golpe por turno del
   objetivo al más cercano. Supone que el objetivo se queda y se defiende, y que nadie más interviene; contra un edificio, la
   distancia es en línea recta.
-- Con una tropa, un explorador o un ejército seleccionado se tiñe el suelo al que llega este turno: **azul**, o **rojo** donde un
+- Con una sola tropa o un explorador seleccionado se tiñe el suelo al que llega este turno: **azul**, o **rojo** donde un
   enemigo a la vista (o una torre conocida) le puede pegar el turno siguiente. Un aro rojo marca a los enemigos que ya tiene a
   tiro (`CombatForecast.reach`). Cuenta la zona de control.
 - Nada de esto usa información de la niebla ni cambia el estado.

@@ -154,11 +154,10 @@ fuerzas** (`ratio`: 100 = igualados): vida y daño de cada lado, con las ventaja
   Nunca espera a más del `wave_goal_pct` (75 %) del ejército que quiere tener, y si le saca mucha ventaja a lo que recuerda del enemigo
   (`finish_pct`, el triple) sale con lo que tenga, desde dos `wave_size`: así remata en vez de dejar que se rehaga. Con enemigos cerca de casa no sale, salvo que les saque esa
   misma ventaja; entonces se quedan los justos para echarlos (`_guards`).
-- **Marchar**: juntos y en formación, como un ejército del jugador (`unidades.md`, «Ejércitos»); los refuerzos
-  entran en ella al alcanzarla, y si en el turno no hacen nada y tienen un enemigo cerca, cierran filas. Mientras no lo estén `together_pct` (65 %), la vanguardia espera. Van con la orden de mover: a quien se
+- **Marchar**: en formación (`unidades.md`, «Formación»). Cada turno manda a la primera fila a donde llega la más
+  lenta, mirando hacia el objetivo. Mientras no estén juntas `together_pct` (65 %), la vanguardia espera. Van con la orden de mover: a quien se
   encuentren lo atacan al turno siguiente, y si una muralla que han visto les cierra el paso, la derriban. Los refuerzos salen de `wave_size` en `wave_size`.
-- **Ejército en casa**: las de casa que están juntas (a 5 casillas) también forman ejército, para apoyarse (`turnos_por_orden.md`).
-- **Escuadras a medias**: las de un ejército se juntan al empezar su turno, igual que las del jugador (`unidades.md`, «Ejércitos»).
+- **Escuadras a medias**: junta las que puede al empezar su turno, con la misma orden que el jugador.
 - **Objetivo**: solo edificios que ha visto. Primero el centro urbano (decide la partida), luego los militares y torres, y al final
   casas, granjas y depósitos; cuentan la distancia y las torres de alrededor. Sin nada conocido, va a donde vio aldeanos por última vez, a la
   base enemiga más cercana que conoce, a lo que quede sin explorar junto a ella o, si no conoce ninguna, a buscarla.
@@ -341,5 +340,5 @@ iniciales. Pruebas: `tests/test_rival_ai_defensas.gd`.
 
 ## Pendiente
 
-- No usa, a propósito: eliminar edificios (no gana nada), ni «Repetir», «Guardia» o el ejército de reunión, que ahorran clics a una persona.
+- No usa, a propósito: eliminar edificios (no gana nada), ni «Repetir» o «Defenderse» a mano, que ahorran clics a una persona.
 - Que las IA aliadas ataquen juntas a propósito; puestos avanzados cerca del enemigo; mensajes de aviso afinados.

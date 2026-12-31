@@ -112,7 +112,7 @@ func test_ordenes_mal_formadas_de_la_red_se_ignoran() -> void:
 		{"f": "order_move", "a": ["hola", [1, 2]]},
 		{"f": "order_move", "a": [[1], [1.5, 2]]},
 		{"f": "queue_unit", "a": [1]},
-		{"f": "set_army", "a": [[1], "x"]},
+		{"f": "merge_squads", "a": ["x"]},
 		"basura",
 		{"f": "order_move"},
 	])
