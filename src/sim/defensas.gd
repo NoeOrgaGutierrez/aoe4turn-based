@@ -85,15 +85,16 @@ static func plan_shots(state: GameState, data: GameData, who: String = "") -> Ar
 
 
 ## Aplica los disparos de `plan_shots` y devuelve sus eventos `defense_shot` (ver docs/diseño/combate.md):
-## {"type", "building_id", "victim_id", "damage", "from", "to", "hp", "owner"}. La muerte la marca el resolutor.
-static func apply_shots(shots: Array[Dictionary]) -> Array[Dictionary]:
+## {"type", "building_id", "victim_id", "damage", "from", "to", "hp", "owner", "shot"} (`shot`: qué dispara en la edad de su dueño). La muerte la marca el resolutor.
+static func apply_shots(state: GameState, data: GameData, shots: Array[Dictionary]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for s in shots:
 		var b: Building = s["b"]
 		var t: Unit = s["unit"]
 		out.append({"type": "defense_shot", "building_id": b.id, "victim_id": t.id, "damage": s["damage"], "was": t.hp,
 			"fell": TurnResolver.hurt(t, s["damage"]),
-			"from": footprint_cell_toward(t.pos, b), "to": t.pos, "hp": t.hp, "owner": b.owner})
+			"from": footprint_cell_toward(t.pos, b), "to": t.pos, "hp": t.hp, "owner": b.owner,
+			"shot": data.defense_shot_kind(b.kind, state.age_of(b.owner))})
 	return out
 
 

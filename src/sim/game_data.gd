@@ -2,6 +2,8 @@ class_name GameData
 extends RefCounted
 ## Carga y valida los JSON de data/ (principio IV: contenido basado en datos).
 
+## Lo que puede disparar un edificio (`defense.shots`); cómo se ve, en `IsoMapView`, y cómo suena, en `Enganches`.
+const DEFENSE_SHOTS: Array[String] = ["flecha", "bala", "rafaga", "obus"]
 const RESOURCE_TYPES: Array[String] = ["food", "wood", "gold", "stone"]
 
 var units: Dictionary = {}
@@ -291,6 +293,15 @@ func defense(kind: String) -> Dictionary:
 
 func is_defensive(kind: String) -> bool:
 	return buildings.get(kind, {}).get("defense") is Dictionary
+
+
+## Qué dispara un edificio defensivo en la edad de su dueño: lo de la edad más reciente de `defense.shots`; antes, "flecha".
+func defense_shot_kind(kind: String, age: int) -> String:
+	var shots: Dictionary = buildings.get(kind, {}).get("defense", {}).get("shots", {})
+	for a in range(age, 0, -1):
+		if shots.has(str(a)):
+			return String(shots[str(a)])
+	return "flecha"
 
 
 ## true si las murallas vecinas se dibujan unidas a él (la torre; las barreras se unen siempre).
@@ -1452,6 +1463,13 @@ func _validate_defense_fields(kind: String, b: Dictionary) -> void:
 	for k in ["range", "attack"]:
 		if not d.has(k) or not _is_int(d[k]) or int(d[k]) < 1:
 			errors.append("buildings.json: %s.defense.%s debe ser un entero >= 1" % [kind, k])
+	var shots: Variant = d.get("shots", {})
+	if typeof(shots) != TYPE_DICTIONARY:
+		errors.append("buildings.json: %s.defense.shots debe ser un objeto {edad: disparo}" % kind)
+		return
+	for a in shots:
+		if not ages_data.get("ages", {}).has(String(a)) or not DEFENSE_SHOTS.has(shots[a]):
+			errors.append("buildings.json: %s.defense.shots.%s debe ser una edad con uno de %s" % [kind, a, DEFENSE_SHOTS])
 	var bonus: Variant = d.get("bonus", {})
 	if typeof(bonus) != TYPE_DICTIONARY:
 		errors.append("buildings.json: %s.defense.bonus debe ser un objeto" % kind)

@@ -99,7 +99,7 @@ static func finish(state: GameState, data: GameData, who: String) -> Array[Dicti
 	for u: Unit in state.units.values():
 		if u.owner == who:
 			u.defending = u.is_idle() and u.spent == 0 and u.acted == Unit.ACT_FREE
-	var shots: Array[Dictionary] = Defensas.apply_shots(Defensas.plan_shots(state, data, who))
+	var shots: Array[Dictionary] = Defensas.apply_shots(state, data, Defensas.plan_shots(state, data, who))
 	out.append_array(shots)
 	for ev in shots:
 		var t: Unit = state.units[ev["victim_id"]]
