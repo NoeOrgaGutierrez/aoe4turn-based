@@ -203,3 +203,27 @@ func test_pantalla_final_construye_tabla() -> void:
 	assert_eq(rows[7], ["Unidades matadas", 0, 2], "matadas")
 	assert_eq(EndScreen.title_for("rival"), "Derrota", "título")
 	assert_eq(EndScreen.title_for("player"), "¡Victoria!", "título")
+
+
+func test_al_acabar_se_destapa_todo_el_mapa() -> void:
+	var s := _game()
+	var v := IsoMapView.new()
+	v._ready()
+	v.session = s
+	v._sync_shown_resources()
+	var foe: Unit = s.state.units.values().filter(func(u: Unit) -> bool: return u.owner == "rival")[0]
+	s.reveal_map()
+	assert_true(s.screen_vision() == s.state.vision, "en juego no se destapa")
+	assert_true(not v.unit_shown(foe), "ni se ve al rival")
+	var fog: String = str(s.state.vision.to_dict())
+	s.surrender()
+	s.reveal_map()
+	v._sync_shown_resources()
+	assert_true(s.screen_vision() == null, "acabada, sin niebla")
+	assert_true(v.unit_shown(foe), "se ven las tropas del rival")
+	assert_eq(v.known_buildings().size(), s.state.buildings.size(), "y todos los edificios")
+	assert_eq(v._shown_resources.size(), s.state.resources.size(), "y todos los recursos")
+	assert_eq(str(s.state.vision.to_dict()), fog, "la niebla guardada no cambia")
+	s.new_game(8)
+	assert_true(s.screen_vision() == s.state.vision, "otra partida empieza con niebla")
+	v.free()

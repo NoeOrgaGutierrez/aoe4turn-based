@@ -34,11 +34,7 @@ static func reason(state: GameState, data: GameData, me: String = "") -> String:
 	if state.eliminated.is_empty():
 		return ""
 	var who: String = state.eliminated[-1]
-	var many: bool = state.named_after_civ(who, data)
-	var name: String = state.name_of(who, data)
-	if TurnResolver.resigns(state, who):
-		return "Los %s se rinden" % name.to_lower() if many else "%s se rinde" % name
-	return ""
+	return FallenBanner.text(state, data, who, "") if TurnResolver.resigns(state, who) else ""
 
 
 ## Quién ha ganado, para quien solo miraba: «Ganan los franceses», o todo el equipo.
@@ -89,7 +85,7 @@ func _init(game_state: GameState = null, viewer: String = Unit.OWNER_PLAYER, oth
 func _ready() -> void:
 	layer = 90
 	var back := ColorRect.new()
-	back.color = Color(0.05, 0.05, 0.07, 0.8)
+	back.color = Color(0.05, 0.05, 0.07, 0.45) # se ve detrás el mapa, ya destapado
 	back.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(back)
 	var center := CenterContainer.new()
@@ -140,7 +136,7 @@ func _ready() -> void:
 	buttons.add_theme_constant_override("separation", 12)
 	box.add_child(buttons)
 	var watch := Button.new()
-	watch.text = "Seguir mirando"
+	watch.text = "Ver el mapa"
 	watch.pressed.connect(func() -> void: keep_watching.emit())
 	buttons.add_child(watch)
 	var again := Button.new()

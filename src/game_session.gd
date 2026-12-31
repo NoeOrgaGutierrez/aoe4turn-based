@@ -196,6 +196,23 @@ func _choose_viewer() -> void:
 		me = HUMAN
 
 
+## Partida que se enseña entera porque ya ha acabado.
+var _revealed: GameState = null
+
+
+## Visión con la que se dibuja la pantalla: la del jugador, o null (se ve todo) si solo mira o si ya se ha destapado el mapa.
+func screen_vision() -> Vision:
+	return null if state == null or state == _revealed else state.vision_of(me)
+
+
+## Partida acabada: destapa todo el mapa en esta pantalla. El estado no cambia: la niebla de cada uno se queda como estaba.
+func reveal_map() -> void:
+	if not is_over() or state == _revealed:
+		return
+	_revealed = state
+	state_changed.emit()
+
+
 ## `who` vacío = el jugador de esta pantalla.
 func _who(who: String) -> String:
 	return me if who == "" else who

@@ -37,6 +37,10 @@ el mapa comparten aspecto (`HudStyle`).
   anulada 1» (rojo) son las unidades a las que hay que volver a mandar algo (`StaleOrders`). «En peligro 2» (rojo) son
   los grupos de aldeanos con un enemigo cerca, que no se apartan solos (`economia.md`). Hasta 7 líneas y «y N más». Duran hasta terminar el turno.
   Donde te han hecho daño sale un aro rojo en el minimapa, que late 3 segundos.
+- **Queda fuera un jugador** (`FallenBanner`; Noe, 30 dic 2026: no bastaba con la calavera de la lista): aviso grande arriba en el centro, con la
+  calavera, su nombre y su color, 6 segundos, y un sonido. Sale al acabar la animación, no tapa los clics, y dice si se ha rendido. La
+  primera línea de las novedades lo recuerda hasta terminar el turno (en rojo si era un aliado). También al mirar una partida entre máquinas y
+  cuando alguien se rinde en red. Con el último rival sale directamente la pantalla final. Tests: `tests/test_fallen_banner.gd`.
 - **Jugadores**: color, nombre, edad y **puntuación** (`Score`), que se actualiza al empezar el turno. Puntos = economía (recogido / 10) +
   ejército (coste de las tropas vivas / 10, y 10 por cada enemigo matado) + imperio (coste de edificios en pie y mejoras / 10, y 100 por era).
   Pesos en `score` de `data/game_config.json`. No decide quién gana. El desglose solo se ve en el propio: el de los demás diría lo que esconde la niebla.
@@ -198,7 +202,10 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
 - Al acabar la resolución de un turno con ganador (tras las animaciones) aparece `EndScreen`: título «¡Victoria!»,
   «Derrota» o «Empate» y una tabla con una columna por jugador, con su nombre y su color: turnos jugados, comida, madera, oro y piedra
   recogidos, unidades producidas, perdidas y matadas (`EndScreen.summary_rows`, con test).
-- Botones: «Seguir mirando» cierra la pantalla y deja ver el mapa congelado (sin órdenes ni terminar turno) y «Nueva
+- Al salir, **se destapa todo el mapa** (Noe, 31 dic 2026), también en el minimapa: terreno, recursos, edificios y tropas de todos, y se
+  ve detrás del resumen. Solo cambia lo que se dibuja (`GameSession.reveal_map` y `screen_vision`); la niebla guardada no se toca. Quien
+  cae mientras los demás siguen jugando no lo ve hasta que acaba la partida. Tests en `tests/test_victory.gd`.
+- Botones: «Ver el mapa» cierra la pantalla y deja ver el mapa congelado (sin órdenes ni terminar turno) y «Nueva
   partida» vuelve al menú principal con el panel «Nueva partida» abierto y «Menú» al menú principal.
 - «Rendirse» es un botón arriba a la derecha, con confirmación (`Esc` cierra la confirmación si está abierta);
   lleva a la pantalla de Derrota. `Esc` en partida abre la pausa (#225).

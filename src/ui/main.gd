@@ -337,11 +337,6 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 		if String(event.get("type", "")) == "age_advanced" and String(event.get("owner", "")) == session.me:
 			hud.show_message("Has avanzado a %s. Ventaja: %s" % [session.data.age_name(int(event["age"])),
 				session.data.advantage_description(String(event["advantage"]))])
-		elif String(event.get("type", "")) == "eliminated":
-			var who: String = String(event["owner"])
-			var name: String = session.state.name_of(who, session.data)
-			hud.show_message(("Los %s quedan fuera de la partida." % name.to_lower())
-				if session.state.named_after_civ(who, session.data) else "%s queda fuera de la partida." % name)
 		elif String(event.get("type", "")) == "shipment" and session.me in [event["to"], event["owner"]]:
 			var got: bool = event["to"] == session.me
 			var what: String = "%d de %s" % [int(event["amount"]), String(OrderList.TYPE_NAMES[event["resource_type"]])]
@@ -654,11 +649,12 @@ func _reload() -> void:
 	queue_free()
 
 
-## Partida acabada (#223): pantalla final con el resumen. «Seguir mirando» la cierra (el mapa queda congelado) y
+## Partida acabada (#223): pantalla final con el resumen. El mapa se destapa entero; «Ver el mapa» la cierra (queda congelado) y
 ## «Nueva partida» y «Menú» vuelven al menú principal (la primera, con el panel de nueva partida abierto).
 func _on_game_over(_winner: String) -> void:
 	_set_busy(false)
 	hud.set_game_over()
+	session.reveal_map()
 	Enganches.al_terminar_partida(session.watching or session.state.winner_for(session.me) == session.me)
 	var screen := EndScreen.new(session.state, session.me, _red.nombre_amigo() if _juego_red != null and session.state.names.is_empty() else "", session.data)
 	add_child(screen)

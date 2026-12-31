@@ -94,7 +94,7 @@ func _fill(unit_id: int, building_id: int, find_id: int, mate_id: int, rested: b
 		info = mate_lines(state, session.data, state.units[mate_id])
 	elif find_id >= 0:
 		var r: ResourceNode = state.resources[find_id]
-		var fog: Vision = state.vision_of(session.me)
+		var fog: Vision = session.screen_vision()
 		info = find_lines(state, session.data, r.kind, r.type,
 			r.remaining if fog == null else int(fog.seen_resources[find_id]["remaining"]), session.me)
 		var workers: int = HandWork.workers_at(state, session.me, find_id)
