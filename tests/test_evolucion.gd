@@ -90,7 +90,6 @@ func test_la_mejora_cambia_todas_las_tropas_de_la_linea() -> void:
 	hurt.hp = hurt.max_hp / 2
 	var foe := _unit(s, "clubman", Vector2i(35, 35), "rival")
 	var other := _unit(s, "slinger", Vector2i(22, 20))
-	hurt.army = 3
 	assert_true(s.queue_unit(bar.id, "clubman"))
 	bar.queue[0]["remaining"] = 90
 	bar.waiting = ["clubman"] as Array[String]
@@ -100,7 +99,7 @@ func test_la_mejora_cambia_todas_las_tropas_de_la_linea() -> void:
 	changed = Progress.evolve(s.state, s.data, "player", "spearman")
 	assert_eq(changed, {a.id: "clubman", hurt.id: "clubman"})
 	assert_eq([a.kind, a.hp, a.attack], ["spearman", 100, 8])
-	assert_eq([hurt.kind, hurt.hp, hurt.max_hp, hurt.army], ["spearman", 50, 100, 3], "la misma parte de vida y su ejército")
+	assert_eq([hurt.kind, hurt.hp, hurt.max_hp], ["spearman", 50, 100], "la misma parte de vida")
 	assert_eq([foe.kind, other.kind], ["clubman", "slinger"], "ni el enemigo ni las otras líneas")
 	assert_eq(String(bar.queue[0]["unit_kind"]), "spearman", "también lo que estaba en cola")
 	assert_eq(bar.waiting, ["spearman"] as Array[String])

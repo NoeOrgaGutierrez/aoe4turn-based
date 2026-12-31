@@ -145,8 +145,7 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
 
 - El turno no termina mientras quede alguien propio sin nada que hacer: tropas, exploradores y grupos de aldeanos inactivos.
   El botón de terminar turno se convierte en un aviso naranja («!») y cada pulsación (o `Intro`) selecciona y centra a
-  la siguiente, **de una en una** (Noe, 27 dic 2026): la más cercana que no se haya visto, sin repetir hasta verlas todas. Un ejército
-  formado cuenta como una y se selecciona entero, esté donde esté. Mientras quede algo, debajo del aviso sale otro
+  la siguiente, **de una en una** (Noe, 27 dic 2026): la más cercana que no se haya visto, sin repetir hasta verlas todas. Mientras quede algo, debajo del aviso sale otro
   botón con el icono de terminar turno que lo termina de todas formas, sin preguntar (Noe, 29 dic 2026); `Mayús+Intro` hace lo mismo. Lógica en `PendingOrders` (`src/ui/pending_orders.gd`).
 - **Aldeanos** (Noe, 30 dic 2026): un grupo parado es una unidad más de la lista y se atiende igual. No lo son los que esperan a
   que pase un peligro para volver a lo suyo ni los que se ponen a salvo.

@@ -1,5 +1,5 @@
 extends "res://tests/base_test.gd"
-## «Repetir» en un edificio y tropas nuevas que se unen a un ejército.
+## «Repetir» en un edificio.
 
 
 func _game() -> GameSession:
@@ -52,27 +52,3 @@ func test_repeat_pays_again_waits_for_resources_and_stops() -> void:
 	assert_true(s.cancel_queued(b.id, 0))
 	TurnResolver._produce(s.state, s.data, {})
 	assert_true(b.queue.is_empty(), "al cancelar no vuelve")
-
-
-func test_new_troops_join_the_army_where_it_is_now() -> void:
-	var s := _game()
-	var b := _barracks(s)
-	var tc: Building = ScoutExplorer.town_center(s.state, "player")
-	var ids: Array[int] = []
-	for i in 2:
-		var u := Unit.create(s.state.new_id(), "spearman", Pathfinder.nearest_free(s.state.map, tc.origin + Vector2i(i, 6)), s.data)
-		s.state.units[u.id] = u
-		ids.append(u.id)
-	assert_true(not s.set_rally_army(b.id, ids[0]), "sin ejército no vale")
-	assert_true(s.set_army(ids, 1) and s.set_rally_army(b.id, ids[0]))
-	assert_true(s.set_army(ids, 1), "volver a formarlo no rompe el destino")
-	var lead: Unit = s.state.units[ids[0]]
-	lead.pos = Pathfinder.nearest_free(s.state.map, tc.origin + Vector2i(8, 8))
-	assert_eq(Building.rally_cell(s.state, b), lead.pos)
-	var troop: Unit = s.state.units[int(TurnResolver.spawn(s.state, s.data, b, "archer", {})["unit_id"])]
-	assert_eq(troop.army, lead.army)
-	assert_eq(troop.order.type, Order.TYPE_MOVE)
-	var villager: Unit = s.state.units[int(TurnResolver.spawn(s.state, s.data, b, "villager", {})["unit_id"])]
-	assert_eq([villager.army, villager.order], [0, null], "los aldeanos no van")
-	s.set_army([ids[0], ids[1], troop.id] as Array[int], 0)
-	assert_eq(int(s.state.units[int(TurnResolver.spawn(s.state, s.data, b, "archer", {})["unit_id"])].army), 0, "ya no hay ejército")

@@ -222,16 +222,6 @@ static func queue_waiting(state: GameState, data: GameData, b: Building) -> void
 		b.waiting.remove_at(i)
 
 
-## Casilla del punto de reunión: la fija o, si las tropas van a un ejército, donde está ahora el de id menor.
-static func rally_cell(state: GameState, b: Building) -> Vector2i:
-	var best: Unit = null
-	if int(b.rally.get("army", 0)) != 0:
-		for u: Unit in state.units.values():
-			if u.army == int(b.rally["army"]) and u.owner == b.owner and not u.dead and (best == null or u.id < best.id):
-				best = u
-	return best.pos if best != null else Vector2i(int(b.rally["pos"][0]), int(b.rally["pos"][1]))
-
-
 ## true si el dueño de `b` puede producir de dos en dos: su civilización lo permite y tiene en pie el edificio que pide.
 static func can_double(state: GameState, data: GameData, b: Building) -> bool:
 	var rule: Dictionary = state.mods_of(b.owner, data).double_production()
@@ -595,6 +585,4 @@ static func from_dict(d: Dictionary) -> Building:
 	if not r.is_empty():
 		b.rally = {"pos": [int(r["pos"][0]), int(r["pos"][1])], "resource_id": int(r["resource_id"]),
 			"resource_type": String(r["resource_type"])}
-		if int(r.get("army", 0)) != 0:
-			b.rally["army"] = int(r["army"])
 	return b

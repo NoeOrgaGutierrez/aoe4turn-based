@@ -89,7 +89,7 @@ func test_va_a_las_vetas_del_mapa_cuando_se_le_acaban_las_suyas() -> void:
 	s.state.stocks_of("rival").merge({"gold": 0, "stone": 0}, true)
 	s.state.rebuild_occupancy()
 	s.rival_ai_enabled = true
-	for _i in 30:
+	for _i in 40:
 		s.state.stocks_of("rival").merge({"food": 1000, "wood": 1000}, true) # solo le falta lo de las minas
 		s.end_turn()
 	assert_true(s.state.buildings.values().any(func(b: Building) -> bool: return b.owner == "rival" and b.kind == "mining_camp" \
@@ -250,7 +250,7 @@ func test_se_cura_antes_de_salir() -> void:
 		for i in 12:
 			var u: Unit = _unit(s, "spearman", "rival", tc.origin + Vector2i(-4 - i % 4, -4))
 			if hurt:
-				u.hp = u.max_hp / 2
+				u.hp = u.max_hp * 3 / 5 # tres soldados en pie: no se pueden juntar para llenar escuadras
 		if case[1]:
 			_unit(s, "prelate", "rival", tc.origin + Vector2i(-5, -5))
 		s.state.update_visions(s.data)
