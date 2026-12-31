@@ -730,6 +730,7 @@ func _reload() -> void:
 	remove_from_group("main")
 	if _live() != null:
 		_live().close()
+		IconText.turn_seconds = 0.0
 	var fresh: Node = (load(scene_file_path) as PackedScene).instantiate()
 	var was_current: bool = get_tree().current_scene == self
 	get_parent().add_child.call_deferred(fresh)

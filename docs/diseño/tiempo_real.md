@@ -37,7 +37,7 @@ para que no haya parones. Las tropas las lleva `RtsWar` (oleadas, retirada, defe
 |---|---|---|---|---|
 | Piensa en sus tropas cada | 8 s | 4 s | 2,5 s | 1 s |
 | Dirige los golpes en la pelea | no | no | cada 1 s | cada 0,3 s, y los que disparan se apartan |
-| Recoge | 85 % | 100 % | 120 % | DEVIL_PCT |
+| Recoge | 85 % | 100 % | 120 % | 135 % |
 | Primer ataque | tarde | algo más tarde que por turnos | igual | igual, y solo con ventaja clara |
 
 Ninguna ve más de lo que ve su niebla. `set` cambia, solo en este modo, números de `ai.json`.
