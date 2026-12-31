@@ -117,6 +117,8 @@ var viziers: Dictionary = {"player": [], "rival": []}
 var gather_frac: Dictionary = {"player": {}, "rival": {}}
 ## Caché de `Modifiers` por jugador (no se guarda): se reconstruye al cambiar civilización, edad o nº de mejoras.
 var _mods: Dictionary = {}
+## Lo que miraba cada uno al calcularse (`_mods_seen`): si no ha cambiado, no hace falta ni preguntarle.
+var _mods_from: Dictionary = {}
 var _neutral_mods: Modifiers = null
 
 func _init() -> void:
@@ -282,6 +284,8 @@ func mods_of(owner: String, data: GameData) -> Modifiers:
 			_neutral_mods = Modifiers.build(data, "", 1, [])
 		return _neutral_mods
 	var m: Modifiers = _mods.get(owner)
+	if m != null and m._data == data and _mods_seen(owner):
+		return m
 	var civ: String = civ_of(owner)
 	var age: int = age_of(owner)
 	var n: int = techs_of(owner).size()
@@ -292,7 +296,18 @@ func mods_of(owner: String, data: GameData) -> Modifiers:
 	if m == null or not m.is_for(data, civ, age, n, choices):
 		m = Modifiers.build(data, civ, age, techs_of(owner), choices)
 		_mods[owner] = m
+	_mods_from[owner] = [m, civ, age, n, hunt_points.get(owner, 0), dynasty_choices.get(owner, {}).duplicate(),
+		advantages.get(owner, {}).duplicate(), viziers.get(owner, []).duplicate()]
 	return m
+
+
+## ¿Sigue todo como cuando se calcularon los efectos de `owner`? Es lo mismo que comprueba `Modifiers.is_for`, sin montar la lista de elecciones:
+## se pregunta decenas de miles de veces por turno.
+func _mods_seen(owner: String) -> bool:
+	var seen: Array = _mods_from.get(owner, [])
+	return not seen.is_empty() and seen[0] == _mods[owner] and seen[2] == ages[owner] and seen[3] == techs_of(owner).size() \
+		and seen[1] == civ_of(owner) and seen[4] == hunt_points.get(owner, 0) and seen[5] == dynasty_choices.get(owner, {}) \
+		and seen[6] == advantages.get(owner, {}) and seen[7] == viziers.get(owner, [])
 
 
 ## Elecciones que dan efectos a `owner`, por edad: dinastías y ventajas de sus monumentos.

@@ -345,6 +345,7 @@ class Places:
 	var _busy: Dictionary = {} # id de recurso o de granja -> cuántos trabajan
 	var _sites: Dictionary = {} # tipo -> sitios {goal, steps, cost, stand, near, room}, el mejor primero
 	var _farms: Array[Dictionary] = []
+	var _by_type: Dictionary = {} # tipo -> recursos conocidos y con algo
 	var _costs: Dictionary = {} # id de recurso -> cost
 	var _enemy: EnemyBase
 	var _stores: Dictionary = {} # tipo -> depósitos propios (`_depots`)
@@ -472,7 +473,16 @@ class Places:
 				var at: Vector2i = (f["tower"] as Building).origin if f.has("tower") else f["pos"]
 				return box.grow(int(f["reach"]) + 3).has_point(at)):
 			return false
+		# Buscar la ruta es lo caro: si, por los pasos que son, ninguna de las más cortas puede pasar por donde alcanza alguien, sobra.
+		var steps: int = Pathfinder.steps_to_nearest(_state.map, u.pos, [stand] as Array[Vector2i], _who)[0]
+		if not _foes.any(func(f: Dictionary) -> bool: return _detour(f, u.pos) + _detour(f, stand) <= steps):
+			return false
 		return Pathfinder.find_path(_state.map, u.pos, stand, {}, _who).any(threatened)
+
+	## Pasos que hay, como poco, de `cell` a donde alcanza `f`.
+	func _detour(f: Dictionary, cell: Vector2i) -> int:
+		var d: int = Defensas.footprint_distance(cell, f["tower"]) if f.has("tower") else WorkSplit._apart(cell, f["pos"])
+		return maxi(d - int(f["reach"]), 0)
 
 	func _count(u: Unit, delta: int) -> void:
 		if WorkSplit.work_of(u) != "":
@@ -529,10 +539,15 @@ class Places:
 		var zones: Array[Rect2i] = [] # lo que cada depósito tiene cerca
 		for b in depots:
 			zones.append(Rect2i(b.origin, b.size).grow(int(_rules["around_radius"])))
-		for id: int in _state.resources:
-			var r: ResourceNode = _state.resources[id]
-			if r.type != type or r.remaining <= 0 or (vision != null and not vision.knows_resource(id)) \
-					or not _open(type, r.pos):
+		if _by_type.is_empty():
+			for t in WorkSplit.TYPES:
+				_by_type[t] = [] as Array[ResourceNode]
+			for id: int in _state.resources:
+				var one: ResourceNode = _state.resources[id]
+				if _by_type.has(one.type) and one.remaining > 0 and (vision == null or vision.seen_resources.has(id)):
+					_by_type[one.type].append(one)
+		for r: ResourceNode in _by_type.get(type, []):
+			if not _open(type, r.pos):
 				continue
 			var near: Array[int] = []
 			for i in zones.size():

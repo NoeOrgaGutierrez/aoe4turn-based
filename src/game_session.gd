@@ -242,9 +242,6 @@ func order_move(unit_ids: Array[int], target: Vector2i, who: String = "", look: 
 	var known: GameMap = _known_map(who)
 	var taken: Dictionary = _visible_counts(who, ids)
 	var changed: bool = false
-	# El campo de distancias desde el destino es el mismo para todas: se calcula una vez.
-	var walk: PackedByteArray = known.walkable_grid()
-	var field: PackedInt32Array = Pathfinder.distance_field(known, target, who)
 	var spots: Dictionary = _places(ids, target, known, taken, look)
 	for id: int in spots:
 		taken[spots[id]] = int(taken.get(spots[id], 0)) + 1
@@ -259,7 +256,7 @@ func order_move(unit_ids: Array[int], target: Vector2i, who: String = "", look: 
 		elif unit.flying:
 			cell = Flight.landing_cell(known, target, taken)
 		else:
-			cell = Pathfinder.nearest_with_room_in(known, walk, field, taken)
+			cell = Pathfinder.nearest_with_room(known, target, taken, who)
 		if cell == Pathfinder.NO_CELL:
 			continue
 		taken[cell] = int(taken.get(cell, 0)) + 1

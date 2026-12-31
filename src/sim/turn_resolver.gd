@@ -277,10 +277,14 @@ static var _sight_pos: Dictionary = {}
 ## posiciones de `_sight_pos` (en los pasos 1..N, las del final del paso anterior) o, sin ellas, las actuales. No usa la
 ## niebla guardada, que se recalcula al acabar el turno.
 static func _sees(state: GameState, data: GameData, owner: String, cell: Vector2i) -> bool:
+	var radii: Dictionary = {} # [bando y tipo] -> radio
 	for u: Unit in state.units.values():
-		if u.dead or not state.allied(u.owner, owner):
+		if u.dead or not (u.owner == owner or state.allied(u.owner, owner)):
 			continue
-		var r: int = state.mods_of(u.owner, data).vision_radius(u.kind, data.vision_radius(u.kind))
+		var by_kind: Dictionary = radii.get_or_add(u.owner, {})
+		if not by_kind.has(u.kind):
+			by_kind[u.kind] = state.mods_of(u.owner, data).vision_radius(u.kind, data.vision_radius(u.kind))
+		var r: int = by_kind[u.kind]
 		var d: Vector2i = cell - (_sight_pos.get(u.id, u.pos) as Vector2i)
 		if d.x * d.x + d.y * d.y <= r * r:
 			return true
@@ -1615,11 +1619,14 @@ static func _walk(state: GameState, u: Unit, goals: Array[Vector2i], occupied: D
 	var best_i: int = -1
 	if near.size() > 1 and int(near[0][0]) >= FIELD_FROM and not u.flying:
 		# Lejos, medir los pasos a todas de una vez cuesta menos que una ruta a cada una; sale la misma.
-		var field: PackedInt32Array = Pathfinder.distance_field(state.map, u.pos, u.owner)
-		var closest: Array = []
+		var cells: Array[Vector2i] = []
 		for n: Array in near:
-			var g: Vector2i = goals[n[1]]
-			var d: int = field[g.y * state.map.width + g.x] if state.map.is_walkable_for(g, u.owner) else -1
+			cells.append(goals[n[1]])
+		var steps_to: PackedInt32Array = Pathfinder.steps_to_nearest(state.map, u.pos, cells, u.owner)
+		var closest: Array = []
+		for i in near.size():
+			var n: Array = near[i]
+			var d: int = steps_to[i]
 			if d > 0 and (closest.is_empty() or d < closest[0] or (d == closest[0] and n[1] < closest[1])):
 				closest = [d, n[1]]
 		near = [] if closest.is_empty() else [closest]
@@ -1726,16 +1733,17 @@ static func _priority_ids(state: GameState) -> Array:
 		if not owners.has(u.owner):
 			owners.append(u.owner)
 	owners.sort()
-	var n: int = maxi(owners.size(), 1)
-	var rank: Dictionary = {}
+	var by_owner: Dictionary = {}
 	for i in owners.size():
-		rank[owners[i]] = (i - state.turn % n + n) % n
+		by_owner[owners[(i + state.turn) % owners.size()]] = []
 	var ids: Array = state.units.keys()
-	ids.sort_custom(func(a: int, b: int) -> bool:
-		var ra: int = int(rank[state.units[a].owner])
-		var rb: int = int(rank[state.units[b].owner])
-		return ra < rb or (ra == rb and a < b))
-	return ids
+	ids.sort()
+	for id: int in ids:
+		(by_owner[state.units[id].owner] as Array).append(id)
+	var out: Array = []
+	for of_one: Array in by_owner.values():
+		out.append_array(of_one)
+	return out
 
 
 ## ¿Tiene `c` a su objetivo a alcance con las posiciones actuales?
@@ -1885,15 +1893,17 @@ static func _best_path(state: GameState, from: Vector2i, goals: Array[Vector2i],
 			if not p.is_empty() and (best.is_empty() or p.size() < best.size()):
 				best = p
 		return best
-	var distances: PackedInt32Array = Pathfinder.distance_field(state.map, from, who)
+	var open: Array[Vector2i] = []
+	for g in goals:
+		if not _full(counts, g):
+			open.append(g)
+	var distances: PackedInt32Array = Pathfinder.steps_to_nearest(state.map, from, open, who)
 	var best_goal: Vector2i = Pathfinder.NO_CELL
 	var best_distance: int = -1
-	for g in goals:
-		if g == from or not state.map.in_bounds(g) or _full(counts, g):
-			continue
-		var distance: int = distances[g.y * state.map.width + g.x]
+	for i in open.size():
+		var distance: int = distances[i]
 		if distance > 0 and (best_distance < 0 or distance < best_distance):
-			best_goal = g
+			best_goal = open[i]
 			best_distance = distance
 	if best_goal == Pathfinder.NO_CELL:
 		return []
@@ -1933,7 +1943,8 @@ static func _free_cell(map: GameMap, cell: Vector2i) -> void:
 
 ## Copia ligera del estado para planear el recorrido de las unidades (#243): unidades y recursos copiados, mapa con
 ## su propia ocupación y reservas propias; edificios y niebla se comparten porque planear solo los lee.
-static func _plan_copy(state: GameState) -> GameState:
+## `movers`: quienes van a planear; sin nadie que trabaje entre ellos no se tocan los demás ni los recursos, y se comparten.
+static func _plan_copy(state: GameState, data: GameData, movers: Array) -> GameState:
 	var c := GameState.new()
 	c.turn = state.turn
 	c.seed = state.seed
@@ -1947,13 +1958,21 @@ static func _plan_copy(state: GameState) -> GameState:
 	c.map.gates = state.map.gates
 	c.map.sides = state.sides
 	c.map.version = state.map.version
+	state.map.share_grid(c.map)
 	state.copy_progress_to(c)
+	var troops: bool = movers.all(func(id: int) -> bool: return TroopTurns.is_troop(data, state.units[id]))
 	for u: Unit in state.units.values():
-		var copy: Unit = Unit.from_dict(u.to_dict())
+		if troops and not movers.has(u.id):
+			c.units[u.id] = u
+			continue
+		var copy: Unit = u.copy()
 		copy.path_version = u.path_version
 		c.units[u.id] = copy
-	for r: ResourceNode in state.resources.values():
-		c.resources[r.id] = r.copy()
+	if troops:
+		c.resources = state.resources
+	else:
+		for r: ResourceNode in state.resources.values():
+			c.resources[r.id] = r.copy()
 	c.buildings = state.buildings
 	return c
 
@@ -1964,7 +1983,7 @@ static func _plan_walks(state: GameState, data: GameData, walkers: Array, occupi
 	var traces: Dictionary = {}
 	if walkers.is_empty():
 		return traces
-	var copy: GameState = _plan_copy(state)
+	var copy: GameState = _plan_copy(state, data, walkers)
 	var occ: Dictionary = occupied.duplicate()
 	for id in walkers:
 		var trace: Array[Vector2i] = []
@@ -1982,7 +2001,7 @@ static func walk_to_work(state: GameState, data: GameData, ids: Array[int]) -> A
 	var out: Array[Dictionary] = []
 	if ids.is_empty():
 		return out
-	var copy: GameState = _plan_copy(state)
+	var copy: GameState = _plan_copy(state, data, ids)
 	var occupied: Dictionary = _counts(state.units)
 	var foes: Array = _zoc_sources(state, data)
 	for id in ids:
@@ -2431,7 +2450,7 @@ static func _ready_to_plan(state: GameState, copy: GameState, id: int) -> void:
 			and unit.order.type == Order.TYPE_ATTACK else -1
 	if state.units.has(chased) and not copy.units.has(chased):
 		# Su objetivo, donde lo vio por última vez (lo que sabe el jugador).
-		var last: Unit = Unit.from_dict(state.units[chased].to_dict())
+		var last: Unit = state.units[chased].copy()
 		last.pos = unit.order.target_pos
 		copy.units[chased] = last
 
@@ -2461,7 +2480,7 @@ static func _known_copy(state: GameState, data: GameData, who: String) -> GameSt
 	c.map.blocked = source.blocked.duplicate()
 	for u: Unit in state.units.values():
 		if fog == null or u.owner == who or fog.is_visible(u.pos):
-			c.units[u.id] = Unit.from_dict(u.to_dict())
+			c.units[u.id] = u.copy()
 	for b: Building in state.buildings.values():
 		if fog == null or b.owner == who:
 			c.buildings[b.id] = Building.from_dict(b.to_dict())

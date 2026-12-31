@@ -21,6 +21,8 @@ var ai: Dictionary = {}
 ## Edades (`data/ages.json`), mejoras (`data/techs.json`) y civilizaciones (`data/civilizations.json`): ver `epocas.md`.
 var ages_data: Dictionary = {}
 var techs_data: Dictionary = {}
+var _auras: Dictionary = {} # tipo -> su `aura` (derivado de `units`)
+var _auras_of: Dictionary = {}
 var _evolutions: Dictionary = {} # paso -> mejora que lleva a él (derivado de `techs_data`)
 var civs_data: Dictionary = {}
 ## Monumentos por civilización y edad y sus ventajas (`data/monuments.json`).
@@ -60,6 +62,8 @@ func load_all(dir: String = "res://data") -> bool:
 	ages_data = _read(dir + "/ages.json")
 	techs_data = _read(dir + "/techs.json")
 	_evolutions = {}
+	_auras = {}
+	_auras_of = {}
 	civs_data = _read(dir + "/civilizations.json")
 	monuments_data = _read(dir + "/monuments.json")
 	map_types_data = _read(dir + "/map_types.json")
@@ -1025,6 +1029,17 @@ func ranged_needs_sight() -> bool:
 ## true si la unidad es militar: ataca sola a los enemigos que ve estando inactiva (no el aldeano).
 func is_military(kind: String) -> bool:
 	return bool(units.get(kind, {}).get("military", false))
+
+
+## Tipos de tropa que suman a las de alrededor -> su `aura`.
+func auras() -> Dictionary:
+	if not is_same(_auras_of, units):
+		_auras_of = units
+		_auras = {}
+		for kind: String in units:
+			if not units[kind].get("aura", {}).is_empty():
+				_auras[kind] = units[kind]["aura"]
+	return _auras
 
 
 ## Daño mínimo de un golpe (`min_damage` de `game_config.json`).

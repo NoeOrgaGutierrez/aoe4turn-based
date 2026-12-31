@@ -111,9 +111,12 @@ static func _bonus(state: GameState, data: GameData, u: Unit, stat: String) -> i
 	if stat == "attack":
 		n += _alarm(state, data, u)
 	var best: int = 0 # varias auras no se suman: cuenta la mayor
+	var auras: Dictionary = data.auras()
 	for s: Unit in state.units.values():
-		var aura: Dictionary = data.units.get(s.kind, {}).get("aura", {})
-		if aura.is_empty() or s.id == u.id or s.dead or s.owner != u.owner \
+		if not auras.has(s.kind):
+			continue
+		var aura: Dictionary = auras[s.kind]
+		if s.id == u.id or s.dead or s.owner != u.owner \
 				or _distance(s.pos, u.pos) > int(aura["radius"]):
 			continue
 		if bool(aura.get("when_attacking", false)) and s.attack_unit_id < 0 and s.attack_building_id < 0:

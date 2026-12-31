@@ -24,6 +24,9 @@ var _weights: Dictionary = {}
 ## Recursos que conoce este turno (`_known_resources`): se consultan muchas veces.
 var _known: Dictionary = {}
 var _taken: Dictionary = {}
+## Los edificios propios, también en ruinas, por id, y cuándo se miraron (`_own_buildings`).
+var _mine: Array[Building] = []
+var _mine_at := Vector2i(-1, -1)
 var _taken_count: int = -1
 var _tc: Building = null
 ## Dónde busca este turno a un enemigo que aún no conoce (`_guess_enemy`).
@@ -149,12 +152,19 @@ func _find_tc() -> Building:
 
 
 func _own_buildings(kind: String = "") -> Array[Building]:
+	var now := Vector2i(_state.next_id, _state.buildings.size())
+	if _mine_at != now: # solo cambia al poner o quitar alguno; con varios jugadores hay cientos y se pregunta sin parar
+		_mine_at = now
+		_mine.clear()
+		var ids: Array = _state.buildings.keys()
+		ids.sort()
+		for id in ids:
+			var one: Building = _state.buildings[id]
+			if one.owner == who:
+				_mine.append(one)
 	var out: Array[Building] = []
-	var ids: Array = _state.buildings.keys()
-	ids.sort()
-	for id in ids:
-		var b: Building = _state.buildings[id]
-		if b.owner == who and not b.is_ruined() and (kind == "" or b.kind == kind):
+	for b in _mine:
+		if (kind == "" or b.kind == kind) and not b.is_ruined():
 			out.append(b)
 	return out
 

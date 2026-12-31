@@ -66,6 +66,21 @@ func to_dict() -> Dictionary:
 	return out
 
 
+func copy() -> Order:
+	var o := Order.new()
+	o.type = type
+	o.target_pos = target_pos
+	o.target_resource_id = target_resource_id
+	o.resource_type = resource_type
+	o.target_building_id = target_building_id
+	o.target_unit_id = target_unit_id
+	o.status = status
+	o.auto = auto
+	o.look = look
+	o.spare.assign(spare)
+	return o
+
+
 static func from_dict(d: Dictionary) -> Order:
 	var o := Order.new()
 	o.type = String(d["type"])

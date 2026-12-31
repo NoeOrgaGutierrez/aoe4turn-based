@@ -33,11 +33,17 @@ var _grid_terrain: PackedInt32Array = PackedInt32Array()
 ## así que basta el número (comparar el diccionario entero en cada ruta era lo más lento del turno).
 var _grid_blocked: int = -1
 var _grid_version: int = -1
+## Las rejillas de `walkable_grid_for` de la última rejilla: bando -> rejilla, y cuántas puertas había.
+var _grids_for: Dictionary = {}
+var _grid_gates: int = -1
 ## Puertas completas y vivas: casilla -> dueño (derivado, no se serializa). Su casilla está también en `blocked`
 ## (cerrada para todos); `is_walkable_for` y `walkable_grid_for` la abren para el dueño y sus aliados.
 var gates: Dictionary = {}
 ## Bando -> el primero de su equipo (`GameState.sides`; no se serializa): las puertas se abren también a los aliados.
-var sides: Dictionary = {}
+var sides: Dictionary = {}:
+	set(v):
+		sides = v
+		_grids_for = {}
 ## Contador de cambios de la ocupación (cada `rebuild_occupancy`; derivado, no se serializa): quien guarda rutas
 ## lo compara para saber si debe volver a comprobarlas.
 var version: int = 0
@@ -115,7 +121,17 @@ func walkable_grid() -> PackedByteArray:
 	_grid_terrain = terrain
 	_grid_version = version
 	_grid_blocked = blocked.size()
+	_grids_for = {}
 	return grid
+
+
+## Da a `other`, copia de este mapa sin cambios, la rejilla ya calculada.
+func share_grid(other: GameMap) -> void:
+	other._grid = walkable_grid()
+	other._grid_width = width
+	other._grid_terrain = _grid_terrain
+	other._grid_version = _grid_version
+	other._grid_blocked = _grid_blocked
 
 
 ## ¿Pueden pasar las unidades de `who` por la puerta de `gate_owner`? Su dueño y sus aliados. Los neutrales nunca.
@@ -137,6 +153,11 @@ func walkable_grid_for(who: String) -> PackedByteArray:
 	var grid: PackedByteArray = walkable_grid()
 	if who == "" or gates.is_empty():
 		return grid
+	if _grid_gates != gates.size():
+		_grids_for = {}
+		_grid_gates = gates.size()
+	if _grids_for.has(who):
+		return _grids_for[who]
 	var copied: bool = false
 	for c in gates:
 		if c is Vector2i and in_bounds(c) and gate_allows(String(gates[c]), who) and get_terrain(c) != TERRAIN_WATER:
@@ -144,6 +165,7 @@ func walkable_grid_for(who: String) -> PackedByteArray:
 				grid = grid.duplicate()
 				copied = true
 			grid[c.y * width + c.x] = 1
+	_grids_for[who] = grid
 	return grid
 
 

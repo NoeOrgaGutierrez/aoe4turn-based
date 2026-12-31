@@ -24,6 +24,8 @@ var _bold: bool = false
 enum Style { SPREAD, STRIKE, CAREFUL, ALL_IN, HOLD, LEAVE }
 
 var _fear: int = 0
+## Lo que quita ahora cada tropa a otra ([una, otra] -> daño), hasta que alguien haga algo: no depende de la casilla y se mira en todas.
+var _hurts: Dictionary = {}
 var _care: int = 100
 
 
@@ -112,6 +114,7 @@ func _strike(free: Array[Unit], targets: Array[Unit]) -> int:
 	var plans: Dictionary = {} # [tropa, objetivo] -> plan
 	var count: int = 0
 	for n in free.size() + 4:
+		_hurts.clear()
 		var taken: Dictionary = TurnResolver._counts(_state.units)
 		var best: Dictionary = {}
 		for u in free:
@@ -188,7 +191,7 @@ func _exposed(u: Unit, c: Vector2i, danger: Dictionary, fallen: Unit = null) -> 
 		danger[c] = _danger(u, c)
 	var sum: int = danger[c]
 	if fallen != null and _reaches(fallen, c):
-		sum -= UnitTraits.damage(_state, _data, fallen, u)
+		sum -= _hurt(fallen, u)
 	return _lost(u, clampi(sum, 0, u.hp))
 
 
@@ -196,11 +199,18 @@ func _danger(u: Unit, c: Vector2i) -> int:
 	var sum: int = 0
 	for f in _armed:
 		if not f.dead and _data.can_target(f, u) and _reaches(f, c):
-			sum += UnitTraits.damage(_state, _data, f, u)
+			sum += _hurt(f, u)
 	for b in _towers:
 		if Defensas.footprint_distance(c, b) <= int(_data.defense(b.kind)["range"]):
 			sum += _data.defense_damage(b.kind, u.kind)
 	return sum
+
+
+func _hurt(f: Unit, u: Unit) -> int:
+	var key := Vector2i(f.id, u.id)
+	if not _hurts.has(key):
+		_hurts[key] = UnitTraits.damage(_state, _data, f, u)
+	return _hurts[key]
 
 
 func _reaches(f: Unit, c: Vector2i) -> bool:
@@ -217,6 +227,7 @@ func _lost(u: Unit, damage: int) -> int:
 func _place(free: Array[Unit], foes: Array[Unit], leave: bool) -> void:
 	if foes.is_empty():
 		return
+	_hurts.clear()
 	var taken: Dictionary = TurnResolver._counts(_state.units)
 	for u in free:
 		if u.acted != Unit.ACT_FREE:

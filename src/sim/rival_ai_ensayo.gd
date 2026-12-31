@@ -97,7 +97,7 @@ static func _copy(ai: RivalAI, men: Array[Unit], foes: Array[Unit]) -> GameState
 		if u.dead or not (men.has(u) or foes.has(u) or (RivalAI._cheb(u.pos, at) <= NEAR and (u.owner == ai.who or ai._vision == null or ai._vision.is_visible(u.pos)))):
 			continue
 		if u.attack > 0 or foes.has(u):
-			c.units[u.id] = Unit.from_dict(u.to_dict())
+			c.units[u.id] = u.copy()
 	for b: Building in from.buildings.values():
 		if not b.is_ruined() and b.complete and ai._data.is_defensive(b.kind) and Defensas.footprint_distance(at, b) <= NEAR \
 				and (b.owner == ai.who or ai._vision == null or ai._vision.seen_buildings.has(b.id)):
@@ -133,7 +133,7 @@ static func _twin(from: GameState, data: GameData) -> GameState:
 	c.visions.clear()
 	c._mods = from._mods
 	for u: Unit in from.units.values():
-		c.units[u.id] = Unit.from_dict(u.to_dict())
+		c.units[u.id] = u.copy()
 	for b: Building in from.buildings.values():
 		c.buildings[b.id] = Building.from_dict(b.to_dict())
 	return c
