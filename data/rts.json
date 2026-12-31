@@ -23,6 +23,6 @@
     "easy": { "think_ticks": 80, "micro_ticks": 0, "focus": 0, "kite": 0, "gather_pct": 85, "set": { "first_attack_turn": 75 } },
     "normal": { "think_ticks": 40, "micro_ticks": 0, "focus": 0, "kite": 0, "gather_pct": 100, "set": { "attack_pct": 125, "retreat_pct": 80, "first_attack_turn": 40 } },
     "hard": { "think_ticks": 25, "micro_ticks": 10, "focus": 1, "kite": 0, "gather_pct": 120, "set": {} },
-    "devil": { "think_ticks": 10, "micro_ticks": 3, "focus": 1, "kite": 1, "gather_pct": 120, "set": { "attack_pct": 140 } }
+    "devil": { "think_ticks": 10, "micro_ticks": 3, "focus": 1, "kite": 1, "gather_pct": 135, "set": { "attack_pct": 125, "hold_pct": 55, "max_barracks": 3, "farm_after_turn": 12, "second_barracks_villagers": 18, "archery_after_pop": 13, "stable_after_pop": 18, "tower_after_pop": 21, "wall_after_pop": 23 } }
   }
 }

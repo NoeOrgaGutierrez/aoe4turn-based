@@ -592,7 +592,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			or not find_children("*", "EndScreen", false, false).is_empty():
 		return
 	if session.watching and k.keycode in [KEY_ENTER, KEY_KP_ENTER]:
-		hud.watch_bar.toggle()
+		if hud.watch_bar != null:
+			hud.watch_bar.toggle()
 		get_viewport().set_input_as_handled()
 		return
 	if _live() != null:

@@ -6,6 +6,8 @@ Al crear una partida, contra la IA o con amigos, se elige cómo va a ser: cuánt
 juega (Noe, 28 dic 2026: «un panel de opciones en el lobby igual que lo tiene el Rise of Nations»). Valen igual para todos los
 jugadores, máquinas incluidas. Sin tocar nada, la partida es la de siempre.
 
+Encima de todo se elige el modo: **Por turnos** (el de siempre, marcado al abrir) o **Tiempo real (RTS)**, `mode = rts` (`tiempo_real.md`).
+
 ## Reglas (`data/match_options.json`)
 
 | Recursos | Reservas al empezar | En cada árbol, mina, arbusto o animal |
