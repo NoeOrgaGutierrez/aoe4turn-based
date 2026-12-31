@@ -38,9 +38,8 @@ var crew: int = -1
 var repairing: bool = false
 ## Producción doble encendida: cada encargo hace dos unidades y cuesta piedra (`double_production`).
 var double: bool = false
-## «Repetir» encendido: cada unidad que sale se vuelve a encargar. `waiting`: las que aún no se han podido pagar o no caben.
-var repeat: bool = false
-var waiting: Array[String] = []
+## «Crear sin parar»: la tropa que se vuelve a encargar sola ("" = ninguna; solo una por edificio).
+var repeat: String = ""
 ## Escuela militar (`school`): tropa elegida ("" = la primera) y turnos que lleva preparando la siguiente.
 var school_kind: String = ""
 var school_turns: int = 0
@@ -123,9 +122,8 @@ func to_dict() -> Dictionary:
 		out["barrier"] = barrier
 	if double:
 		out["double"] = true
-	if repeat:
-		out["repeat"] = true
-		out["waiting"] = waiting.duplicate()
+	if repeat != "":
+		out["repeat"] = repeat
 	if school_kind != "":
 		out["school_kind"] = school_kind
 	if school_turns > 0:
@@ -207,19 +205,39 @@ static func queue_unit(state: GameState, data: GameData, b: Building, kind: Stri
 	return true
 
 
-## Vuelve a encargar, en orden, lo que espera por «Repetir» mientras se pueda pagar y quepa.
-static func queue_waiting(state: GameState, data: GameData, b: Building) -> void:
-	var i: int = 0
-	while i < b.waiting.size():
-		var reason: String = can_queue(state, data, b, b.waiting[i])
-		if reason == "max_owned":
-			i += 1 # ya está el máximo: deja pasar a las demás
-			continue
-		if reason == "":
-			queue_unit(state, data, b, b.waiting[i])
-		elif not reason in ["not_producible", "superseded"]:
-			return # faltan recursos, población o sitio: se reintenta cada turno
-		b.waiting.remove_at(i)
+## Motivos por los que una tropa no se puede crear sin parar: no es cosa de esperar a tener recursos o sitio.
+const CANNOT_REPEAT: Array[String] = ["not_producible", "superseded", "evolve", "age", "ruined", "unfinished", "relocating"]
+
+
+## «Crear sin parar»: encarga otra vez la tropa elegida si no queda ninguna en cola. Si no se puede pagar o no cabe, no hace
+## nada y se reintenta cada turno.
+static func queue_repeat(state: GameState, data: GameData, b: Building) -> void:
+	if b.repeat == "" or b.has_queued(b.repeat) or (b.repeat == "villager" and state.work_split.has(b.owner)): # a esos los encarga el contador
+		return
+	if can_queue(state, data, b, b.repeat) in ["not_producible", "superseded"]:
+		b.repeat = ""
+	else:
+		queue_unit(state, data, b, b.repeat)
+
+
+func has_queued(unit_kind: String) -> bool:
+	return queue.any(func(job: Dictionary) -> bool: return String(job.get("unit_kind", "")) == unit_kind)
+
+
+## La tropa que se repite en un edificio guardado. Antes `repeat` era sí o no para todo el edificio: vale la primera que esperaba o
+## estaba en cola.
+static func _repeat_from(d: Dictionary, jobs: Array[Dictionary]) -> String:
+	var saved: Variant = d.get("repeat", "")
+	if saved is String:
+		return saved
+	if not saved:
+		return ""
+	for k in d.get("waiting", []):
+		return String(k)
+	for job in jobs:
+		if job.has("unit_kind"):
+			return String(job["unit_kind"])
+	return ""
 
 
 ## true si el dueño de `b` puede producir de dos en dos: su civilización lo permite y tiene en pie el edificio que pide.
@@ -558,9 +576,7 @@ static func from_dict(d: Dictionary) -> Building:
 	b.walkable = bool(d.get("walkable", false))
 	b.barrier = String(d.get("barrier", ""))
 	b.double = bool(d.get("double", false))
-	b.repeat = bool(d.get("repeat", false))
-	for k in d.get("waiting", []):
-		b.waiting.append(String(k))
+	b.repeat = _repeat_from(d, b.queue)
 	b.school_kind = String(d.get("school_kind", ""))
 	b.school_turns = int(d.get("school_turns", 0))
 	b.monument_age = int(d.get("monument_age", 0))

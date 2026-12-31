@@ -36,7 +36,7 @@ En un mercado propio (`MarketPanel`). Se pone al día con cada orden y al pasar 
   Un aviso si la línea recta cruza la base conocida de un enemigo. «Todos» manda allí a todos, también a los futuros.
 - **Comerciantes**, uno por fila: adónde va, turnos que le faltan, qué lleva y su vida si está herido. Un desplegable le da un destino
   propio («Auto» es el del mercado). «Ver» lo selecciona y lleva la cámara a él.
-- Botones: entrenar otro, repetir, repartirlos por igual entre los destinos, parar o reanudar el comercio y enviar a un aliado.
+- Botones: entrenar otro, crearlos sin parar, repartirlos por igual entre los destinos, parar o reanudar el comercio y enviar a un aliado.
 
 ## Puestos comerciales
 

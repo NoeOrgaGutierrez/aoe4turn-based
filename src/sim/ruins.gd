@@ -53,7 +53,6 @@ static func repair(state: GameState, data: GameData, b: Building, resolving: boo
 	b.complete = false
 	b.effort = repair_effort(data, b.kind)
 	b.progress = 0
-	b.waiting.clear()
 	b.relocate_remaining = 0
 	b.init_hp(data, state.mods_of(b.owner, data))
 	b.hp = 1 # la vida sube con la obra (`gain_hp`)

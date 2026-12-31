@@ -4,7 +4,7 @@ extends RefCounted
 ## entradas que el panel de órdenes solo pinta como botones con icono.
 ##
 ## Cada entrada:
-##   "id": "move" | "explore" | "defend" | "merge" | "build:<tipo>" | "train:<unidad>" | "advance_age" | "rally" | "trade" | "market" | "exchange" | "route:<edificio>" | "send" | "shelter:<1|0>" | "queue:<n>" | "cancel_site" | "repair" | "clear_ruins" | "demolish",
+##   "id": "move" | "explore" | "defend" | "merge" | "build:<tipo>" | "train:<unidad>" | "advance_age" | "rally" | "trade" | "market" | "exchange" | "route:<edificio>" | "send" | "shelter:<1|0>" | "queue:<n>" | "cancel_site" | "repair" | "repeat:<unidad>" (la flecha de un "train") | "clear_ruins" | "demolish",
 ##   "icon": clave del catálogo de arte ("" si no tiene),
 ##   "name", "description": textos de `data/`,
 ##   "stats": vida, ataque, alcance... de la tropa que se entrena, con iconos (solo si lucha),
@@ -12,7 +12,8 @@ extends RefCounted
 ##   "cost": {recurso: cantidad} ({} si no cuesta),
 ##   "missing": recursos que faltan para pagar el coste,
 ##   "enabled": false si el botón va desactivado (el "rally" es solo informativo y va siempre activo),
-##   "active": true si la orden ya está dada (hoy solo "explore": algún explorador seleccionado explora; #205),
+##   "active": true si la orden ya está dada (#205),
+##   "repeat": en las tropas que se pueden crear sin parar, si está encendido; "repeat_help", lo que hace ese botón,
 ##   "reason": por qué está desactivado ("" si no lo está).
 ## Sin selección, nada. Aldeanos, `build_menu`: «Avanzar de era» y un botón por edificio construible. Explorador: Mover y Exploración automática. Centro urbano: entrenar, punto de
 ## reunión y mejoras. Obra: cancelar. Ruinas: reparar y quitar. Terminado: eliminar.
@@ -203,6 +204,10 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 			te["description"] += " " + matchup
 		if Building.batch_size(state, data, b) > 1:
 			te["description"] += " Producción doble: salen dos escuadras a la vez."
+		if not reason in Building.CANNOT_REPEAT:
+			te["repeat"] = b.repeat == unit_kind
+			te["active"] = te["repeat"]
+			te["repeat_help"] = String(data.orders["repeat"]["description" if not te["repeat"] else "stop"])
 		out.append(te)
 	if Building.can_double(state, data, b):
 		var de: Dictionary = _entry("double", "double", "", {}, state, resolving, "", data)
@@ -220,10 +225,6 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 			rally["description"] = "Las unidades nuevas van a (%d, %d). Clic derecho en el mapa para cambiarlo." % [
 				int(b.rally["pos"][0]), int(b.rally["pos"][1])]
 		out.append(rally)
-	if not produces.is_empty():
-		var again: Dictionary = _entry("repeat", "repeat", "", {}, state, resolving, "", data)
-		again["active"] = b.repeat
-		out.append(again)
 	if data.shelters(b.kind):
 		var safe: bool = state.sheltering.has(b.owner)
 		var se: Dictionary = _entry("shelter:%d" % int(not safe), "unshelter" if safe else "shelter", "", {}, state, resolving, "", data)

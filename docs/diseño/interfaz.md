@@ -129,7 +129,8 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
   turnos que faltan para que salga, contando los de delante (`OrderList.queue_of`). Clic = cancelar y recuperar el coste.
   Sin tecla rápida, para no quitársela a las acciones. Solo se ve si hay encargos; al aparecer, el panel crece hacia arriba
   y las acciones no se mueven del sitio.
-- **Repetir**: botón de los edificios que crean unidades (icono `ui/repeat`, dorado si está encendido). Reglas en `edificios.md`.
+- **Crear sin parar**: flecha (`ui/repeat`) en la esquina del retrato de cada tropa que se puede entrenar, o clic derecho en el retrato, también
+  si está apagado por falta de recursos. Encendido, flecha y marco dorados. Reglas en `edificios.md`.
 - **Reparar / Quitar ruinas**: botones de un edificio propio en ruinas (iconos `ui/repair` y `ui/cancel`). Reglas en `edificios.md`.
 - **Eliminar**: último botón de un edificio propio terminado (icono `ui/cancel`), y `Supr` si no tiene cola. Siempre pide
   confirmación; si no se puede, el botón sale apagado con el motivo. Reglas en `edificios.md`.

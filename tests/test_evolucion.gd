@@ -92,8 +92,7 @@ func test_la_mejora_cambia_todas_las_tropas_de_la_linea() -> void:
 	var other := _unit(s, "slinger", Vector2i(22, 20))
 	assert_true(s.queue_unit(bar.id, "clubman"))
 	bar.queue[0]["remaining"] = 90
-	bar.waiting = ["clubman"] as Array[String]
-	s.state.stocks["wood"] = 0 # «Repetir» espera y no se mete en la cola
+	bar.repeat = "clubman"
 	var changed: Dictionary = {}
 	s.state.techs["player"] = ["evolve_spearman"]
 	changed = Progress.evolve(s.state, s.data, "player", "spearman")
@@ -102,7 +101,7 @@ func test_la_mejora_cambia_todas_las_tropas_de_la_linea() -> void:
 	assert_eq([hurt.kind, hurt.hp, hurt.max_hp], ["spearman", 50, 100], "la misma parte de vida")
 	assert_eq([foe.kind, other.kind], ["clubman", "slinger"], "ni el enemigo ni las otras líneas")
 	assert_eq(String(bar.queue[0]["unit_kind"]), "spearman", "también lo que estaba en cola")
-	assert_eq(bar.waiting, ["spearman"] as Array[String])
+	assert_eq(bar.repeat, "spearman")
 	assert_eq(s.producible_kinds(bar.id), ["slinger", "spearman"] as Array[String])
 	assert_eq(s.can_queue(bar.id, "clubman")["reason"], "superseded")
 

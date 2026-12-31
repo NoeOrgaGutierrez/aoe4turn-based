@@ -36,6 +36,7 @@ func show_orders(entries: Array[Dictionary]) -> void:
 		for e in entries:
 			var btn := OrderButton.new()
 			btn.pressed.connect(_on_pressed.bind(btn))
+			btn.repeat_pressed.connect(func() -> void: order_pressed.emit(btn.order_id.replace("train:", "repeat:")))
 			add_child(btn)
 			buttons.append(btn)
 	for i in entries.size():

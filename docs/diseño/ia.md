@@ -362,5 +362,5 @@ iniciales. Pruebas: `tests/test_rival_ai_defensas.gd`.
 
 ## Pendiente
 
-- No usa, a propósito: eliminar edificios (no gana nada), ni «Repetir» o «Defenderse» a mano, que ahorran clics a una persona.
+- No usa, a propósito: eliminar edificios (no gana nada), ni «Crear sin parar» o «Defenderse» a mano, que ahorran clics a una persona.
 - Que las IA aliadas ataquen juntas a propósito; puestos avanzados cerca del enemigo; mensajes de aviso afinados.

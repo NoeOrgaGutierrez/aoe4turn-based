@@ -142,10 +142,9 @@ func test_town_center_train_rally_and_queue() -> void:
 	tc.queue.append({"unit_kind": "villager", "cost": {"food": 50}, "remaining": 2})
 	tc.queue.append({"unit_kind": "villager", "cost": {"food": 50}, "remaining": 2})
 	list = _orders(s, [] as Array[int], tc.id)
-	assert_eq(list[4]["id"], "repeat")
-	assert_eq(list[5]["id"], "shelter:1")
-	assert_eq(list[6]["id"], "demolish")
-	assert_eq(list.size(), 7, "los encargos no se mezclan con las acciones")
+	assert_eq(list[4]["id"], "shelter:1")
+	assert_eq(list[5]["id"], "demolish")
+	assert_eq(list.size(), 6, "los encargos no se mezclan con las acciones")
 	var queued: Array[Dictionary] = OrderList.queue_of(s.state, s.data, tc.id, false, "player")
 	assert_eq(queued.size(), 2)
 	assert_eq(queued[1]["id"], "queue:1")
@@ -307,7 +306,7 @@ func test_grid_emits_ids_and_tooltip_builds() -> void:
 	grid.order_pressed.connect(func(id: String) -> void: emitted.append(id))
 	for c in grid.get_children():
 		(c as OrderButton).pressed.emit()
-	assert_eq(emitted, ["train:villager", "train:scout", "research:baskets", "repeat", "shelter:1", "demolish"] as Array[String],
+	assert_eq(emitted, ["train:villager", "train:scout", "research:baskets", "shelter:1", "demolish"] as Array[String],
 		"el punto de reunión no emite")
 	var btn := grid.get_child(0) as OrderButton
 	assert_true(btn.tooltip_text.ends_with("[A]"), "el tooltip muestra el atajo calculado desde los datos")
