@@ -30,11 +30,7 @@ static func reason(state: GameState, data: GameData, me: String = "") -> String:
 	if state.eliminated.is_empty():
 		return ""
 	var who: String = state.eliminated[-1]
-	var many: bool = state.named_after_civ(who, data)
-	var name: String = state.name_of(who, data)
-	if TurnResolver.resigns(state, who):
-		return "Los %s se rinden" % name.to_lower() if many else "%s se rinde" % name
-	return ""
+	return FallenBanner.text(state, data, who, "") if TurnResolver.resigns(state, who) else ""
 
 
 ## Quién ha ganado, para quien solo miraba: «Ganan los franceses», o todo el equipo.

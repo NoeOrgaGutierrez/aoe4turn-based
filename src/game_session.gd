@@ -138,7 +138,6 @@ func _reset_phases() -> void:
 	_phases = []
 	_troop_events = []
 	lost_orders = []
-	merged = []
 
 
 ## Carga una partida guardada (#225): sustituye el estado y sigue desde ahí, idéntica. Con la partida ya acabada queda
@@ -229,7 +228,7 @@ func opponent_of(who: String) -> String:
 
 ## Orden de mover. Cada unidad (por id) recibe la casilla con hueco más cercana (por ruta) al destino:
 ## en el destino cabe una unidad (`Squads`) y el resto del grupo va a las siguientes. Ignorada
-## durante la resolución. `look`: hacia dónde miran al llegar (una de las 8 direcciones); un ejército se forma hacia ese lado.
+## durante la resolución. `look`: hacia dónde miran al llegar (una de las 8 direcciones): las tropas se ponen en formación hacia ese lado (`Ranks`).
 func order_move(unit_ids: Array[int], target: Vector2i, who: String = "", look: Vector2i = Vector2i.ZERO) -> void:
 	who = _who(who)
 	look = look.sign()
@@ -244,7 +243,7 @@ func order_move(unit_ids: Array[int], target: Vector2i, who: String = "", look: 
 	# El campo de distancias desde el destino es el mismo para todas: se calcula una vez.
 	var walk: PackedByteArray = known.walkable_grid()
 	var field: PackedInt32Array = Pathfinder.distance_field(known, target, who)
-	var spots: Dictionary = _army_places(ids, target, known, taken, look) # las de un ejército, a su puesto en la formación
+	var spots: Dictionary = _places(ids, target, known, taken, look)
 	for id: int in spots:
 		taken[spots[id]] = int(taken.get(spots[id], 0)) + 1
 	for id in ids:
@@ -265,10 +264,7 @@ func order_move(unit_ids: Array[int], target: Vector2i, who: String = "", look: 
 		var order := Order.new()
 		order.type = Order.TYPE_MOVE
 		order.target_pos = cell
-		order.pace = _army_pace(unit, ids)
 		order.look = look
-		if spots.has(id):
-			order.march = target
 		unit.queue.clear()
 		unit.order = order
 		unit.path.clear()
@@ -403,7 +399,7 @@ func order_explore(unit_ids: Array[int], who: String = "") -> bool:
 	return changed
 
 
-## «Defenderse»: vale para todo el ejército de las elegidas, que cierra filas si tiene al enemigo cerca (`ArmyMarch.close_ranks`). Deja quietas a propósito a las unidades sin órdenes hasta que reciban una. Las que ya tienen algo que hacer no cambian.
+## «Defenderse»: deja quietas a propósito a las unidades sin órdenes hasta que reciban una. Las que ya tienen algo que hacer no cambian.
 ## Devuelve si cambió alguna.
 func defend(unit_ids: Array[int], who: String = "") -> bool:
 	who = _who(who)
@@ -411,18 +407,7 @@ func defend(unit_ids: Array[int], who: String = "") -> bool:
 	if state == null or is_resolving:
 		return false
 	var changed: bool = false
-	var ids: Array[int] = _own_units(unit_ids, who)
-	var armies: Dictionary = {}
-	for id in ids:
-		var u: Unit = state.units.get(id)
-		if u != null and u.army != 0:
-			armies[u.army] = [] as Array[Unit]
-	for u: Unit in state.units.values():
-		if armies.has(u.army) and u.owner == who and not u.dead:
-			(armies[u.army] as Array[Unit]).append(u)
-			if not ids.has(u.id):
-				ids.append(u.id)
-	for id in ids:
+	for id in _own_units(unit_ids, who):
 		var u: Unit = state.units.get(id)
 		if u == null or not u.is_idle() or u.guard:
 			continue
@@ -430,75 +415,36 @@ func defend(unit_ids: Array[int], who: String = "") -> bool:
 		changed = true
 	if changed:
 		state_changed.emit()
-		if _acts_now(who):
-			var events: Array[Dictionary] = []
-			for men: Array[Unit] in armies.values():
-				events.append_array(ArmyMarch.close_ranks(state, data, men))
-			_show_acts(events)
 	return changed
 
 
-## Junta tropas en un ejército (`on` 1) o las saca del suyo (0). Los aldeanos y exploradores no cuentan. Un ejército se
-## selecciona entero y, al moverse, va al paso del más lento. Devuelve si cambió algo.
-func set_army(unit_ids: Array[int], on: int, who: String = "") -> bool:
+## «Juntar»: las escuadras a medias de la misma tropa que están cerca pasan a ser una (`Squads.merge`). false si no hay ninguna que se pueda.
+func merge_squads(unit_ids: Array[int], who: String = "") -> bool:
 	who = _who(who)
-	_rec("set_army", [unit_ids, on], who)
+	_rec("merge_squads", [unit_ids], who)
 	if state == null or data == null or is_resolving:
 		return false
-	var troops: Array[Unit] = []
+	var men: Array[Unit] = []
 	for id in _own_units(unit_ids, who):
-		var u: Unit = state.units.get(id)
-		if u != null and not u.dead and data.is_military(u.kind) and (on != 0 or u.army != 0):
-			troops.append(u)
-	if troops.is_empty() or (on != 0 and troops.size() < 2):
+		if state.units.has(id):
+			men.append(state.units[id])
+	if Squads.merge(state, data, men) == 0:
 		return false
-	var army: int = state.new_id() if on != 0 else 0
-	var before: Dictionary = {}
-	for u in troops:
-		before[u.army] = true
-		u.army = army
-	if on != 0: # los edificios que mandaban tropas a un ejército que ahora es este siguen haciéndolo
-		for u: Unit in state.units.values():
-			before.erase(u.army)
-		for b: Building in state.buildings.values():
-			if b.owner == who and before.has(int(b.rally.get("army", 0))) and int(b.rally.get("army", 0)) != 0:
-				b.rally["army"] = army
-		if _acts_now(who):
-			Squads.merge(state, data, who, army)
 	state_changed.emit()
 	return true
 
 
-## Puesto de cada tropa de `ids` que va con su ejército a `target` (`ArmyMarch`): id -> casilla. Si van varios ejércitos, cada uno se forma
-## contando con el anterior.
-func _army_places(ids: Array[int], target: Vector2i, known: GameMap, taken: Dictionary, look: Vector2i = Vector2i.ZERO) -> Dictionary:
-	var out: Dictionary = {}
-	var armies: Dictionary = {}
+## Puesto de cada tropa de `ids` al mandarlas juntas a `target` mirando a `look` (`Ranks`): id -> casilla. Vacío si no se ha dicho hacia
+## dónde, o si es una sola.
+func _places(ids: Array[int], target: Vector2i, known: GameMap, taken: Dictionary, look: Vector2i) -> Dictionary:
+	if look == Vector2i.ZERO or data == null:
+		return {}
+	var men: Array[Unit] = []
 	for id in ids:
 		var u: Unit = state.units.get(id)
-		if u != null and not u.dead and u.army != 0 and not u.flying:
-			(armies.get_or_add(u.army, [] as Array[Unit]) as Array[Unit]).append(u)
-	var full: Dictionary = taken.duplicate()
-	for men: Array[Unit] in armies.values():
-		if men.size() < 2:
-			continue
-		var spots: Dictionary = ArmyMarch.final_places(state, data, known, men, target, full, look)
-		for id: int in spots:
-			full[spots[id]] = 1
-		out.merge(spots)
-	return out
-
-
-## Paso de `unit` al moverse con `ids`: el del más lento de los que van con ella y son de su ejército; 0 si va por libre.
-func _army_pace(unit: Unit, ids: Array[int]) -> int:
-	if unit.army == 0:
-		return 0
-	var slowest: int = unit.move_per_turn
-	for id in ids:
-		var other: Unit = state.units.get(id)
-		if other != null and other.army == unit.army:
-			slowest = mini(slowest, other.move_per_turn)
-	return slowest
+		if u != null and not u.dead and not u.flying and data.is_military(u.kind):
+			men.append(u)
+	return Ranks.final_places(data, known, men, target, taken, look) if men.size() > 1 else {}
 
 
 ## Fija cuántos grupos de aldeanos quiere `who` en cada recurso (`WorkSplit`) y encarga los que falten. Solo lo usa la IA, que juega igual
@@ -1278,19 +1224,6 @@ func set_rally_point(building_id: int, target: Vector2i, resource_id: int = -1, 
 	return true
 
 
-## Las tropas nuevas del edificio van al ejército de la unidad `unit_id` y se unen a él. false si no es una tropa propia
-## con ejército.
-func set_rally_army(building_id: int, unit_id: int, who: String = "") -> bool:
-	who = _who(who)
-	_rec("set_rally_army", [building_id, unit_id], who)
-	var u: Unit = state.units.get(unit_id) if state != null else null
-	if u == null or is_resolving or not _own_building(building_id, who) or u.owner != who or u.dead or u.army == 0:
-		return false
-	state.buildings[building_id].rally = {"pos": [u.pos.x, u.pos.y], "resource_id": -1, "resource_type": "", "army": u.army}
-	state_changed.emit()
-	return true
-
-
 ## Elimina el punto de reunión del edificio.
 func clear_rally_point(building_id: int, who: String = "") -> void:
 	who = _who(who)
@@ -1305,9 +1238,8 @@ func clear_rally_point(building_id: int, who: String = "") -> void:
 
 
 ## Ruta prevista y turnos estimados, sin cambiar el estado. Solo usa lo que el jugador sabe (`_known_map`): lo que no
-## ha explorado no estorba ni delata edificios, recursos o unidades ocultos. `ids`: con quién iría, para ir al paso de su
-## ejército. `stops`: cuántas casillas de la ruta lleva andadas al acabar cada turno (se para junto a un soldado enemigo).
-func preview_path(unit_id: int, target: Vector2i, ids: Array[int] = []) -> Dictionary:
+## ha explorado no estorba ni delata edificios, recursos o unidades ocultos. `stops`: cuántas casillas de la ruta lleva andadas al acabar cada turno (se para junto a un soldado enemigo).
+func preview_path(unit_id: int, target: Vector2i) -> Dictionary:
 	var stops: Array[int] = []
 	var result: Dictionary = {"path": [] as Array[Vector2i], "turns": 0, "stops": stops}
 	if state == null or not state.units.has(unit_id) or not state.map.in_bounds(target):
@@ -1327,30 +1259,27 @@ func preview_path(unit_id: int, target: Vector2i, ids: Array[int] = []) -> Dicti
 	if cell == Pathfinder.NO_CELL:
 		return result
 	result["path"] = path
-	var pace: int = _army_pace(unit, ids)
-	if pace == 0:
-		pace = unit.move_per_turn if not ids.is_empty() or unit.order == null or unit.order.pace == 0 else mini(unit.order.pace, unit.move_per_turn)
 	var foes: Array = []
 	var fog: Vision = state.vision_of(unit.owner)
 	for t: Unit in state.units.values():
 		if not state.allied(t.owner, unit.owner) and not t.dead and t.attack > 0 and data.is_military(t.kind) \
 				and (fog == null or fog.is_visible(t.pos)):
 			foes.append([state.side_of(t.owner), t.pos])
-	var left: int = mini(pace - unit.spent, unit.steps_left())
+	var left: int = unit.steps_left()
 	if left <= 0 and not path.is_empty():
 		stops.append(0) # con las tropas por orden: ya ha andado lo suyo este turno
-		left = pace
+		left = unit.move_per_turn
 	for i in path.size():
 		left -= 1
 		if left <= 0 or i == path.size() - 1 or TurnResolver._in_zoc(foes, state.side_of(unit.owner), path[i]):
 			stops.append(i + 1)
-			left = pace
+			left = unit.move_per_turn
 	result["turns"] = stops.size()
 	return result
 
 
 ## Ruta de `ids` hasta `target`: la de la unidad que más tarda (`unit_id`), que dice cuándo están todas. `places`: el puesto de cada una
-## que va con su ejército, id -> casilla.
+## en la formación, id -> casilla (solo al apuntar hacia dónde miran).
 func preview_group(ids: Array[int], target: Vector2i, look: Vector2i = Vector2i.ZERO) -> Dictionary:
 	var last: int = -1
 	var most: float = -1.0
@@ -1359,17 +1288,16 @@ func preview_group(ids: Array[int], target: Vector2i, look: Vector2i = Vector2i.
 			var u: Unit = state.units.get(id)
 			if u == null or u.dead:
 				continue
-			var pace: int = _army_pace(u, ids)
-			var turns: float = float(TurnResolver._cheb(u.pos, target)) / float(maxi(pace if pace > 0 else u.move_per_turn, 1))
+			var turns: float = float(TurnResolver._cheb(u.pos, target)) / float(maxi(u.move_per_turn, 1))
 			if turns > most:
 				most = turns
 				last = id
-	var out: Dictionary = preview_path(last, target, ids)
+	var out: Dictionary = preview_path(last, target)
 	out["unit_id"] = last
 	out["places"] = {}
 	if last >= 0:
 		var who: String = (state.units[last] as Unit).owner
-		out["places"] = _army_places(ids, target, _known_map(who), _visible_counts(who, ids), look)
+		out["places"] = _places(ids, target, _known_map(who), _visible_counts(who, ids), look)
 	return out
 
 
@@ -1609,17 +1537,13 @@ var _troop_events: Array[Dictionary] = []
 var _ai_playing: bool = false
 ## Órdenes de turnos anteriores que ya no se podían hacer y se han quitado al empezar este (`StaleOrders.review`).
 var lost_orders: Array[Dictionary] = []
-## Escuadras de un ejército que se han juntado al empezar este turno (`Squads.merge`).
-var merged: Array[Dictionary] = []
 
 
-## Al empezar a mover `team`: junta las escuadras a medias de sus ejércitos y quita las órdenes que ya no se pueden hacer.
+## Al empezar a mover `team`: quita las órdenes que ya no se pueden hacer.
 func _review_orders(team: Array) -> void:
 	lost_orders = []
-	merged = []
 	for who: String in team:
 		if not state.eliminated.has(who) and not state.ai.has(who):
-			merged.append_array(Squads.merge(state, data, who))
 			lost_orders.append_array(StaleOrders.review(state, data, who))
 
 
@@ -1736,7 +1660,6 @@ func _next_phase() -> void:
 			set_block_signals(true)
 			is_resolving = false
 			_ai_playing = true
-			Squads.merge(state, data, who)
 			RivalAI.play(self, who)
 			_ai_playing = false
 			is_resolving = true

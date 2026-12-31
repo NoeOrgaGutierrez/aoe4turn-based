@@ -33,10 +33,14 @@ el mapa comparten aspecto (`HudStyle`).
 - **Grupos de control** (`GroupBar`): encima de la placa de la civilización, una pestaña por grupo hecho, con su número, la tropa
   más numerosa, cuántas son y su vida. Clic: los selecciona; dos veces seguidas, lleva la cámara (igual que las teclas).
 - **Novedades del turno** (`TurnNews`): encima del minimapa, al acabar la animación: edificios perdidos, bajas y ataques (rojo), enemigos
-  abatidos, mejoras, obras, tropas terminadas y escuadras de un ejército que se juntan (verde). Clic: lleva al sitio; otro, al siguiente. «Sin objetivo 2» y «Orden
+  abatidos, mejoras, obras, y tropas terminadas (verde). Clic: lleva al sitio; otro, al siguiente. «Sin objetivo 2» y «Orden
   anulada 1» (rojo) son las unidades a las que hay que volver a mandar algo (`StaleOrders`). «En peligro 2» (rojo) son
   los grupos de aldeanos con un enemigo cerca, que no se apartan solos (`economia.md`). Hasta 7 líneas y «y N más». Duran hasta terminar el turno.
   Donde te han hecho daño sale un aro rojo en el minimapa, que late 3 segundos.
+- **Queda fuera un jugador** (`FallenBanner`; Noe, 30 dic 2026: no bastaba con la calavera de la lista): aviso grande arriba en el centro, con la
+  calavera, su nombre y su color, 6 segundos, y un sonido. Sale al acabar la animación, no tapa los clics, y dice si se ha rendido. La
+  primera línea de las novedades lo recuerda hasta terminar el turno (en rojo si era un aliado). También al mirar una partida entre máquinas y
+  cuando alguien se rinde en red. Con el último rival sale directamente la pantalla final. Tests: `tests/test_fallen_banner.gd`.
 - **Jugadores**: color, nombre, edad y **puntuación** (`Score`), que se actualiza al empezar el turno. Puntos = economía (recogido / 10) +
   ejército (coste de las tropas vivas / 10, y 10 por cada enemigo matado) + imperio (coste de edificios en pie y mejoras / 10, y 100 por era).
   Pesos en `score` de `data/game_config.json`. No decide quién gana. El desglose solo se ve en el propio: el de los demás diría lo que esconde la niebla.
@@ -81,13 +85,13 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
 - Órdenes (parte 3): un solo panel a la derecha de los recursos con la selección a la izquierda y las acciones a la derecha, **todas como iconos** de 44×44 en cuadrícula (los de tropas y edificios enseñan el modelo de tu civilización y edad) (el nombre y el coste salen al pasar el ratón): "Mover" (icono `ui/move`), con un explorador "Exploración automática" (icono `ui/explore`, una brújula; en un grupo mixto solo afecta a los exploradores); con aldeanos, un icono por edificio; sin nada seleccionado el panel no sale; con un edificio, entrenar, punto de reunión, y cancelar obra; los encargos van aparte, en la franja «En cola». El estado ("Inactivo", obra) lo da la cabecera de selección. Así el panel mide siempre lo mismo. Con unidades
   propias seleccionadas, al pasar el ratón por el mapa se ve la **ruta** hasta esa casilla: el tramo de este turno en verde, el
   resto en blanco a rayas, un punto con su número donde acaba cada turno y «Llega este turno» o «Llega en N turnos» (`GameSession.preview_group`; en
-  un grupo, la de la unidad que más tarda; cuenta el paso del ejército y las paradas junto a soldados enemigos a la vista). Con un ejército se marca
+  un grupo, la de la unidad que más tarda; cuenta las paradas junto a soldados enemigos a la vista). Al apuntar se marca
   además el puesto en el que quedará cada tropa: amarillo con una espada las de delante, azul con un arco las de detrás. Sobre
   un enemigo sale en su lugar el resultado del ataque. Con "Mover", el siguiente clic
   izquierdo en el mapa da la orden (un recurso, obra o granja hace su acción: recolectar, ayudar a construir, cultivar).
   Clic derecho o `Esc` cancelan el modo. El clic derecho directo sobre el mapa sigue dando la orden.
-  Con tropas elegidas, la orden de andar se da al **soltar** el botón: si antes se arrastra (24 px o más), una flecha amarilla dice hacia dónde
-  mirarán y los puestos se recolocan. `Esc` o el otro botón lo dejan sin dar la orden.
+  **Orientar**: con tropas elegidas, clic derecho mantenido (o «Mover» y clic izquierdo mantenido) y arrastrar 24 px o más. Una flecha amarilla
+  dice hacia dónde mirarán y se ve el puesto de cada una; la orden se da al **soltar**. Con `Mayús`, corto o arrastrando, se encola. `Esc` o el otro botón lo dejan sin dar la orden.
 - Columna de recursos (parte 3): abajo a la izquierda, una fila por recurso (comida, madera, oro, piedra) con icono,
   reserva, cuántos **grupos** de aldeanos lo recogen (órdenes activas; la granja cuenta como comida; `HandWork.count`, con test)
   y variación neta estimada de la reserva en la siguiente resolución (simulación de una copia del estado, sin alterar
@@ -140,11 +144,10 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
 - **Atajos de órdenes (#228)**: cada botón disponible recibe una tecla única a partir del nombre localizado de la orden,
   unidad o edificio en `data/`; si la inicial está ocupada se usa la siguiente letra libre del nombre. La tecla se ve en
   el tooltip y activa el mismo botón que el ratón. `F1` lista las teclas globales y las órdenes disponibles.
-- **Ejército**: «Formar ejército» y «Deshacer ejército» en el panel de órdenes (iconos `ui/army_form`, `ui/army_split`); el
-  resumen dice las casillas que avanza por turno. Reglas en `unidades.md`.
+- **Juntar**: botón de las escuadras a medias que caben en una (icono `ui/merge`). Reglas en `unidades.md`.
 - **Grupos de control (#228)**: `Mayús+1..9` asigna la selección a un grupo; `1..9` la recupera y una segunda pulsación
   centra la cámara. Solo se guardan unidades propias vivas. Doble clic selecciona todas las unidades propias visibles
-  del mismo tipo en pantalla; `Mayús`+clic añade o quita unidades.
+  del mismo tipo en pantalla; `Mayús`+clic añade o quita unidades y `Mayús`+arrastrar suma las de la caja.
 - **Atajos globales (#228)**: `Intro` termina turno (o lleva a la siguiente tropa sin órdenes; `Mayús+Intro` lo termina siempre, ver `turnos.md`), `Inicio` centra el
   centro urbano (al repetir, el siguiente) y `Supr` cancela la orden de las unidades, la cola del edificio o su obra; sin nada que cancelar, elimina el edificio. No se usan combinaciones
   `Ctrl+número`, reservadas por el navegador. Los grupos se guardan junto a la ranura, fuera del estado de simulación.

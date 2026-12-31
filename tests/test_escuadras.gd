@@ -110,7 +110,7 @@ func test_en_fila_nadie_se_queda_atras() -> void:
 		s.order_move([file[i].id] as Array[int], Vector2i(25 + i, 5))
 	_tick(s)
 	for i in 6:
-		assert_eq(file[i].pos, Vector2i(5 + i + file[i].pace(), 5), "todos andan su turno entero")
+		assert_eq(file[i].pos, Vector2i(5 + i + file[i].steps_left(), 5), "todos andan su turno entero")
 
 
 func test_nadie_se_queda_en_la_casilla_de_otra_unidad() -> void:

@@ -57,8 +57,8 @@ static func rebuild(ai: RivalAI) -> void:
 ## Guarda la piedra para el próximo centro urbano y, cuando ya la tiene, también la madera: nunca se juntan solas.
 ## No si le faltan tropas, casas o un depósito, o si ahorra para la edad.
 static func save(ai: RivalAI) -> void:
-	if ai._p("plan_ahead") <= 0 or ai._needs_depot or not ai._reserved.is_empty() or not _wants_center(ai) or ai._army_short() \
-			or ai._saving_for_house() or not ai._threats().is_empty():
+	if ai._p("plan_ahead") <= 0 or ai._needs_depot or not ai._reserved.is_empty() or not _wants_center(ai) or ai._too_weak_to_age() \
+			or ai._saving_for_house() or ai._under_siege():
 		return
 	var cost: Dictionary = ai._mods().building_cost("town_center")
 	ai._center_savings = {"stone": int(cost.get("stone", 0))}
@@ -80,7 +80,7 @@ static func _new_center(ai: RivalAI) -> void:
 
 
 static func _found_center(ai: RivalAI) -> bool:
-	if ai._needs_depot or ai._saving_for_house() or not _wants_center(ai) or not ai._can_pay("town_center") or not ai._threats().is_empty():
+	if ai._needs_depot or ai._saving_for_house() or not _wants_center(ai) or not ai._can_pay("town_center") or ai._under_siege():
 		return false
 	var spot: Vector2i = _center_spot(ai)
 	return spot != Pathfinder.NO_CELL and ai._place("town_center", spot, false) >= 0
@@ -148,7 +148,7 @@ static func _trade(ai: RivalAI) -> void:
 			ai._s.order_trade(idle, ai.who)
 			idle = []
 		_split_routes(ai, market, safe)
-		if traders.size() < ai._p("max_traders") and market.queue.is_empty() and not ai._army_short() and ai._threats().is_empty() \
+		if traders.size() < ai._p("max_traders") and market.queue.is_empty() and not ai._too_weak_to_age() and not ai._under_siege() \
 				and ai._afford(ai._unit_cost("trader")):
 			ai._s.queue_unit(market.id, "trader", ai.who)
 			return
@@ -259,7 +259,7 @@ static func _aid(ai: RivalAI) -> void:
 
 ## Repara una de sus ruinas por turno, si no hay enemigos encima; quita las que no se pueden reparar.
 static func _mend(ai: RivalAI) -> void:
-	if ai._p("repairs") <= 0 or not ai._threats().is_empty() or ai._needs_depot:
+	if ai._p("repairs") <= 0 or ai._under_siege() or ai._needs_depot:
 		return
 	var ids: Array = ai._state.buildings.keys()
 	ids.sort()

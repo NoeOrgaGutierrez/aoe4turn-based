@@ -16,7 +16,7 @@ const FUNCS := {
 	"order_next": ["ids", "str", "cell", "int", "look?"],
 	"order_explore": ["ids"],
 	"defend": ["ids"],
-	"set_army": ["ids", "int"],
+	"merge_squads": ["ids"],
 	"order_gather": ["ids", "int"],
 	"order_attack": ["ids", "int"],
 	"order_spare": ["int", "int"],
@@ -26,7 +26,6 @@ const FUNCS := {
 	"research_tech": ["int", "str"],
 	"set_rally_point": ["int", "cell", "int"],
 	"clear_rally_point": ["int"],
-	"set_rally_army": ["int", "int"],
 	"toggle_repeat": ["int"],
 	"set_shelter": ["int"],
 	"order_build": ["ids", "str", "cell"],
@@ -170,7 +169,7 @@ static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 		"order_next": s.order_next(a[0], a[1], a[2], a[3], who, _look(a, 4))
 		"order_explore": s.order_explore(a[0], who)
 		"defend": s.defend(a[0], who)
-		"set_army": s.set_army(a[0], a[1], who)
+		"merge_squads": s.merge_squads(a[0], who)
 		"order_gather": s.order_gather(a[0], a[1], who)
 		"order_attack": s.order_attack(a[0], a[1], who)
 		"order_spare": s.order_spare(a[0], a[1], who)
@@ -180,7 +179,6 @@ static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 		"research_tech": s.research_tech(a[0], a[1], who)
 		"set_rally_point": s.set_rally_point(a[0], a[1], a[2], who)
 		"clear_rally_point": s.clear_rally_point(a[0], who)
-		"set_rally_army": s.set_rally_army(a[0], a[1], who)
 		"toggle_repeat": s.toggle_repeat(a[0], who)
 		"set_shelter": s.set_shelter(a[0], who)
 		"order_build": s.order_build(a[0], a[1], a[2], who)
