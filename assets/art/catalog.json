@@ -65545,21 +65545,6 @@
     "loop": false,
     "sheet": "res://assets/art/ui/army_form.png"
   },
-  "ui/army_split": {
-    "anchor": [
-      12,
-      12
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      24,
-      24
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/ui/army_split.png"
-  },
   "ui/attack": {
     "anchor": [
       12,
@@ -65891,6 +65876,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/market.png"
+  },
+  "ui/merge": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/merge.png"
   },
   "ui/military_school": {
     "anchor": [

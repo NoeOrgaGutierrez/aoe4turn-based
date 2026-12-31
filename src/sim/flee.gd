@@ -117,7 +117,7 @@ static func _best_cell(state: GameState, data: GameData, u: Unit, from: Array[Di
 	var best: Vector2i = u.pos
 	var best_score: int = -FAR
 	var best_steps: int = 0
-	var reach: int = u.pace()
+	var reach: int = u.steps_left()
 	for y in range(maxi(u.pos.y - reach, 0), mini(u.pos.y + reach, map.height - 1) + 1):
 		for x in range(maxi(u.pos.x - reach, 0), mini(u.pos.x + reach, map.width - 1) + 1):
 			var c := Vector2i(x, y)

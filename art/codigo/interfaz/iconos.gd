@@ -9,7 +9,7 @@ const TAMANO := Vector2i(24, 24)
 const HOJA := {"fotogramas": 1, "fps": 1.0, "bucle": false, "direcciones": 1, "tamano": TAMANO, "ancla": Vector2i(12, 12)}
 const CLAVES := ["ui/food", "ui/wood", "ui/gold", "ui/stone", "ui/population", "ui/cancel", "ui/rally", "ui/move", "ui/explore",
 	"ui/stance_defensive", "ui/attack_move",
-	"ui/army_form", "ui/army_split", "ui/repeat", "ui/relocate", "ui/shelter",
+	"ui/army_form", "ui/merge", "ui/repeat", "ui/relocate", "ui/shelter",
 	"ui/market", "ui/trading_post", "ui/trader", "ui/trade", "ui/send", "ui/repair", "ui/advance_age",
 	"ui/attack", "ui/range", "ui/life", "ui/speed", "ui/turn", "ui/alert", "ui/death", "ui/age", "ui/techs", "ui/surrender",
 	"ui/skip", "ui/villager_stop"]
@@ -69,10 +69,9 @@ func fotograma(clave: String, _d: int, _i: int) -> Lienzo:
 		"ui/army_form":
 			l.escala = 0.88
 			_estandarte(l)
-		"ui/army_split":
+		"ui/merge":
 			l.escala = 0.88
-			_estandarte(l)
-			_tachado(l)
+			_juntar(l)
 		"ui/repeat":
 			l.escala = 0.88
 			_repetir(l)
@@ -246,13 +245,23 @@ func _estandarte(l: Lienzo) -> void:
 	l.capsula(Vector3(-6.5, 0, -11.0), Vector3(-6.5, 0, 9.5), 1.3, 1.3, _m["asta"], "asta")
 	l.elipsoide(Vector3(-6.5, 0.4, 11.0), Basis(Vector3(1.9, 0, 0), Vector3(0, 1.9, 0), Vector3(0, 0, 2.2)), _m["oro"], "punta")
 	l.cara([Vector3(-5.0, 1.0, 9.0), Vector3(10.0, 1.0, 9.0), Vector3(6.0, 1.0, 3.0), Vector3(10.0, 1.0, -4.0), Vector3(-5.0, 1.0, -4.0)], _m["azul"], "pano")
-	l.caja(Vector3(-0.5, 2.0, 3.0), Basis(Vector3(4.0, 0, 0), Vector3(0, 0.6, 0), Vector3(0, 0, 1.4)), _m["oro"], "cenefa")
+	l.caja(Vector3(-0.5, 2.0, 3.0), Basis(Vector3(3.2, 0, 0), Vector3(0, 0.6, 0), Vector3(0, 0, 1.4)), _m["oro"], "cenefa")
 
 
 ## Deshacer: aspa roja sobre la esquina de abajo.
 func _tachado(l: Lienzo) -> void:
 	l.capsula(Vector3(1.0, 5.0, -7.5), Vector3(9.0, 5.0, 0.5), 1.6, 1.6, _m["rojo"], "aspa")
 	l.capsula(Vector3(9.0, 5.0, -7.5), Vector3(1.0, 5.0, 0.5), 1.6, 1.6, _m["rojo"], "aspa2")
+
+
+## Juntar: un escudo más otro escudo.
+func _juntar(l: Lienzo) -> void:
+	for lado: float in [1.0, -1.0]:
+		var x: float = 7.4 * lado
+		l.cara([Vector3(x - 3.6, 1.0, 8.0), Vector3(x + 3.6, 1.0, 8.0), Vector3(x + 3.6, 1.0, -2.0), Vector3(x, 1.0, -8.5), Vector3(x - 3.6, 1.0, -2.0)], _m["azul"], "escudo%d" % int(lado))
+		l.caja(Vector3(x, 2.0, 1.5), Basis(Vector3(0.7, 0, 0), Vector3(0, 0.6, 0), Vector3(0, 0, 5.5)), _m["blanco"], "banda%d" % int(lado))
+	l.caja(Vector3(0, 4.0, 0.5), Basis(Vector3(1.3, 0, 0), Vector3(0, 0.6, 0), Vector3(0, 0, 4.4)), _m["oro"], "mas")
+	l.caja(Vector3(0, 4.0, 0.5), Basis(Vector3(3.2, 0, 0), Vector3(0, 0.6, 0), Vector3(0, 0, 1.4)), _m["oro"], "mas")
 
 
 ## Repetir: dos flechas doradas que se persiguen en círculo.

@@ -962,17 +962,14 @@ func relic_rules() -> Dictionary:
 ## (`flee_margin`, `Flee`) y lo que pesa cada cosa al elegir sitio: `distance_weight` por paso hasta el depósito, más los pasos hasta allí,
 ## menos los recursos a `around_radius` del depósito (hasta `around_max`, menos que un paso: solo desempata). Con `move_gain` de ventaja se
 ## cambian, hasta `moves_per_turn`. `next_resource_range`: hasta dónde busca el siguiente un grupo del jugador.
-## Tropa que se defiende (`Unit.defending`), en tanto por ciento: `taken_pct` del daño que recibe `answer_pct` del que hace al responder y `support_pct` del que hace al apoyar a otra de su ejército.
+## Tropa que se defiende (`Unit.defending`), en tanto por ciento: `taken_pct` del daño que recibe y `answer_pct` del que hace al responder.
 func defend_rules() -> Dictionary:
 	return config["defend"]
 
 
-## Ejército en formación (`ArmyMarch`): tropas por fila (`row`), a cuántas casillas de un enemigo se encara a él (`face_radius`), turnos de
-## marcha a los que puede estar una tropa para que las demás la esperen (`wait_turns`), casillas de más que puede
-## alargarse la columna por un paso estrecho (`slack`), a cuántos pasos de camino mira si caben las filas
-## antes de pararse a formarlas (`look_ahead`) y pasos con los que puede cerrar filas (`close_steps`).
-func army_rules() -> Dictionary:
-	return config["army"]
+## Tropas por fila al ponerse en formación (`row`, `Ranks`) y a cuántos pasos se juntan las escuadras a medias (`merge_steps`, `Squads.merge`).
+func troop_rules() -> Dictionary:
+	return config["troops"]
 
 
 func work_split_rules() -> Dictionary:

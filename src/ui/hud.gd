@@ -444,8 +444,7 @@ func show_news(done: bool) -> void:
 	var risk: Array[Dictionary] = []
 	if not session.watching:
 		risk = TurnNews.risk_rows(HandWork.in_danger(session.state, session.data, session.me))
-	turn_news.show_rows(FallenBanner.rows(session.state, session.data, fallen_banner.latest(), session.me) + TurnNews.lost_rows(session.lost_orders, session.me) + risk \
-		+ TurnNews.merged_rows(session.merged, session.me) + _news)
+	turn_news.show_rows(FallenBanner.rows(session.state, session.data, fallen_banner.latest(), session.me) + TurnNews.lost_rows(session.lost_orders, session.me) + risk + _news)
 	minimap.set_alerts(TurnNews.danger_cells(_news))
 
 
@@ -714,8 +713,8 @@ func _on_order_pressed(id: String) -> void:
 				Enganches.al_dar_orden_de_seleccion(selected_ids, session.state, session.data)
 		"defend":
 			session.defend(selected_ids)
-		"army":
-			session.set_army(selected_ids, int(parts[1] == "form"))
+		"merge":
+			session.merge_squads(selected_ids)
 		"build":
 			build_requested.emit(id.trim_prefix("build:"))
 		"relocate":

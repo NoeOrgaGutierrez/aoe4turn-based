@@ -110,47 +110,33 @@ Es solo dibujo: no cambia ninguna regla ni la casilla de nadie.
   varios exploradores, activado solo si todos la tienen. Cualquier otra orden la cancela y el botón se apaga.
 - Durante la resolución del turno las órdenes se ignoran sin mensaje (cursor de espera).
 
-## Ejércitos
+## Formación
 
-- Con dos o más tropas seleccionadas, «Formar ejército» las junta (`Unit.army`, `GameSession.set_army`). Desde entonces
-  un clic en una **selecciona a todas** (con `Mayús` se quita o se añade una sola) y con una orden se mueven todas.
-- **Van siempre juntas y en formación** (Noe, 30 dic 2026: «que al formar ejército traten de ir siempre juntos, y pone a las unidades de largo
-  alcance al final, a los melee al principio»; `ArmyMarch`, números en `army` de `data/game_config.json`):
-  - Filas de 5 como mucho: delante las de cuerpo a cuerpo y detrás las que tiran de lejos. La casilla que se pulsa es el centro de la
-    primera fila. Miran al soldado enemigo a la vista más cercano, si está a 8 casillas o menos del ejército; si no, hacia donde van.
-  - Cada turno avanza la primera fila lo que pueda sin dejar atrás a nadie: ya formadas, las casillas de la más lenta; al principio
-    menos, mientras se colocan. No esperan a la que está a más de 3 turnos de marcha: esa las sigue y se une al alcanzarlas.
-  - Donde no caben las filas (un paso, casas, un bosque) van en columna, a paso entero y sin separarse. Se vuelven a formar cuando el camino
-    se abre (a 4, 8 y 12 pasos caben las filas) o al llegar.
-  - En cada destino encolado se paran a formarse.
-  - Antes de dar la orden se ve el puesto de cada una: espada delante, arco detrás (`interfaz.md`).
-- **Orientarlas** (Noe, 30 dic 2026: «si mantengo el clic derecho y apunto hacia alguna zona, que se me orienten hacia esa zona»;
-  `Order.look`): se pulsa en el destino, se arrastra hacia donde tienen que mirar y se suelta. Es una de las 8 direcciones.
-  - El ejército se forma hacia ese lado, con las de cuerpo a cuerpo delante, y se queda mirando allí. Durante la marcha mira como siempre.
-  - Vale también para girarlo sin irse del sitio (gasta los pasos que haga falta), al encolar con `Mayús` y con el botón «Mover».
-  - Lo que dice el jugador manda sobre el enemigo más cercano, también al cerrar filas con «Defenderse», hasta que se dé otra orden de mover.
-  - Las tropas sueltas también se quedan mirando hacia allí. No cambia el combate: solo quién queda delante. La máquina no lo necesita: ya se encara al enemigo.
-- **Atacar.** Si alguna llega este turno al objetivo, cada una hace lo de siempre (`turnos_por_orden.md`): las de más alcance primero. Si no
-  llega ninguna, se acercan en formación y atacan cuando lleguen.
-- **«Defenderse»** vale para el ejército entero aunque se elija a una sola. Con un enemigo a la vista a 8 casillas o menos, además
-  **cierra filas** mirándolo, con 3 pasos por tropa como mucho, y eso no les quita la defensa. Solo si ninguna ha hecho nada este turno, ninguna
-  está pegada a un enemigo y todas llegan a su puesto; si no, se defienden donde están. Que los arqueros disparen no quita la defensa a las de delante.
-- **Se apoyan**: si atacan a una, las que se defienden y llegan al atacante le pegan también (`turnos_por_orden.md`, «Apoyo del ejército»).
-- La máquina marcha y cierra filas igual (`ia.md`). El caza no entra en las filas. Tests en `tests/test_army_march.gd`.
-- **Las escuadras a medias se juntan** (Noe, 30 dic 2026: «si quedan 2 y 2 soldados, que se fueran fusionando, también 1-3»;
-  `Squads.merge`, tests en `tests/test_escuadras_juntas.gd`): dentro de un ejército, dos escuadras de la misma tropa que caben en una
-  y están a 3 pasos o menos (`merge_steps`) pasan a ser una sola.
-  - Cuándo: al empezar el turno de su dueño, y al formar el ejército si aún no han hecho nada este turno. Así nadie anda ni pega dos veces.
-  - Se queda la que tiene más soldados, en su casilla. La otra desaparece y deja libres su casilla y su población; no cuenta como baja.
-  - Los soldados se suman siempre: 2 y 2 son 4. La vida se suma; si con ella faltara un soldado, se completa la justa para que siga
-    en pie, que es menos de la vida de uno.
-  - Si no caben (3 y 2) no pasa nada. Quien iba a por la que desaparece va a por la que queda. Sale en las novedades del turno.
-- Para sumar tropas se seleccionan junto al ejército y se vuelve a formar; «Deshacer ejército» las suelta. Aldeanos y
-  exploradores no entran.
-- **Tropas nuevas a un ejército**: con un edificio seleccionado, clic derecho sobre un ejército (`GameSession.set_rally_army`). Las
-  tropas que salgan se unen a él y van a donde esté en ese momento. Si el ejército se rehace, siguen yendo a él; si desaparece,
-  van a la casilla que se marcó. Los aldeanos no van.
-- Un ejército sin órdenes las pide una sola vez, aunque esté repartido (`turnos.md`). Se guarda con la partida y vale en red.
+(Noe, 30 dic 2026: quitar «Formar ejército», que no convencía, y quedarse con orientar: «con el clic derecho manteniéndolo, puedas
+orientar a las tropas y se pongan en formación», delante los que van a melee y atrás los arqueros.) No hay ejércitos: se manda a las tropas que
+estén seleccionadas.
+
+- Con tropas seleccionadas (una caja con el ratón, o `Mayús` y clic en cada una), clic derecho **mantenido** en el destino, se arrastra hacia donde tienen que mirar (una de las 8
+  direcciones) y se suelta (`Order.look`, `Ranks`). También con «Mover» y el clic izquierdo mantenido. Con `Mayús`, se encola.
+- Se ponen en filas de 5 como mucho (`troops.row` de `data/game_config.json`): delante las de cuerpo a cuerpo y detrás las que tiran de lejos. La
+  casilla que se pulsa es el centro de la primera fila. Si no caben (casas, la orilla), lo más cerca que haya sitio.
+- Cada tropa anda hasta su puesto a su paso, sin esperar a las demás, y al llegar se queda mirando hacia allí. Sirve para girarlas sin irse
+  del sitio (gasta los pasos que haga falta).
+- Los aldeanos y exploradores seleccionados van también, pero no forman. El caza tampoco.
+- Un clic derecho corto las manda sin formación, como siempre. No cambia el combate: solo quién queda delante.
+- La máquina marcha así con sus oleadas (`ia.md`). Tests en `tests/test_formacion.gd`.
+
+## Juntar escuadras
+
+(Noe, 30 dic 2026: «lo de juntar las tropas me gusta, pero lo dejaría como una opción que pudiera elegir el jugador».) Nada se junta solo.
+
+- Con dos o más escuadras a medias de la misma tropa seleccionadas que caben en una (2 y 2, 1 y 3), sale el botón **«Juntar»**
+  (`GameSession.merge_squads`, `Squads.merge`, tests en `tests/test_escuadras_juntas.gd`).
+- Tienen que estar a 3 pasos o menos (`troops.merge_steps`) y no haberse movido ni atacado este turno, para que nadie ande ni pegue dos veces; si
+  no, el botón sale apagado y dice por qué.
+- Se queda la que tiene más soldados, en su casilla y con sus órdenes. La otra desaparece y deja libres su casilla y su población; no cuenta como baja.
+- Los soldados se suman siempre: 2 y 2 son 4. La vida se suma; si con ella faltara un soldado, se completa la justa para que siga
+  en pie, que es menos de la vida de uno. Quien iba a por la que desaparece va a por la que queda.
 
 ## Movimiento por casillas
 
