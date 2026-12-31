@@ -4,6 +4,7 @@ extends VBoxContainer
 
 const SIZE := Vector2(1040, 410) ## igual en las tres pestañas, para que la ventana no cambie de tamaño
 const TABS := {"score": "Puntuación", "chart": "Gráficas", "turns": "Turno a turno"}
+const TIMED_TAB := "Minuto a minuto"
 ## Lo que se enseña de cada jugador: campo de `MatchHistory` -> `[nombre, icono]` (sin icono, el nombre).
 const FIELDS := {
 	"score": ["Puntos", ""], "economy": ["Economía", ""], "army": ["Ejército", ""], "empire": ["Imperio", ""],
@@ -62,7 +63,7 @@ func _init(state: GameState, data: GameData, me: String, other_name: String = ""
 	add_child(_tabs)
 	var buttons := ButtonGroup.new()
 	for key: String in TABS:
-		var b: Button = _toggle("Tab_" + key, TABS[key], buttons)
+		var b: Button = _toggle("Tab_" + key, TIMED_TAB if key == "turns" and IconText.turn_seconds > 0.0 else TABS[key], buttons)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(show_tab.bind(key))
 		_tabs.add_child(b)
@@ -85,7 +86,7 @@ func _score_page() -> Control:
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override("separation", 12)
 	var played: int = maxi(_state.turn - 1, 0)
-	page.add_child(_text("%d turno%s" % [played, "" if played == 1 else "s"], HudStyle.DIM))
+	page.add_child(_text(IconText.wait_text(played), HudStyle.DIM))
 	var grid := GridContainer.new()
 	grid.name = "Scores"
 	grid.columns = 2 + SCORE_COLUMNS.size()

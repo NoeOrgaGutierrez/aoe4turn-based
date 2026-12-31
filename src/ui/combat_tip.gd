@@ -210,4 +210,4 @@ static func lines(f: Dictionary) -> Array[Array]:
 
 
 static func _turns(n: int) -> String:
-	return "1 turno" if n == 1 else "%d turnos" % n
+	return IconText.wait_text(n)

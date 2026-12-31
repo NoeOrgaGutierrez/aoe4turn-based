@@ -34,6 +34,11 @@ var map_size: int = 72
 var players: Array[Dictionary] = []
 ## Opciones de la partida: id -> valor elegido.
 var options: Dictionary = {}
+## Cómo pasa el tiempo: `turns` (por turnos) o `rts` (tiempo real). Va con las opciones, como `mode`.
+var mode: String = "turns"
+const MODES := {"turns": "Por turnos", "rts": "Tiempo real (RTS)"}
+const MODE_HINTS := {"turns": "Das las órdenes con calma y terminas el turno.", "rts": "El tiempo corre solo para todos. Contra la máquina puedes pausar y cambiar la velocidad."}
+var _mode_hint: Label
 var _option_selects: Dictionary = {}
 var _option_hints: Dictionary = {}
 var _map_hint: Label
@@ -75,6 +80,8 @@ func _init(for_friends: bool = false) -> void:
 		{"ai": "", "color": _palette[0], "civ": _data.default_player_civ(), "team": 1},
 		{"ai": "" if online else _data.ai_default_difficulty(), "color": _palette[1], "civ": "", "team": 2},
 	]) as Array).duplicate(true))
+	mode = String(last.get("options", {}).get("mode", "turns"))
+	box.add_child(_mode_row())
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 24)
 	box.add_child(columns)
@@ -95,6 +102,43 @@ func _init(for_friends: bool = false) -> void:
 	go.custom_minimum_size.x = 180
 	go.grab_focus.call_deferred()
 	_refresh()
+
+
+## Los dos modos, uno al lado del otro, y lo que cambia con el elegido.
+func _mode_row() -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var group := ButtonGroup.new()
+	for id: String in MODES:
+		var b := Button.new()
+		b.name = "Mode_" + id
+		b.text = MODES[id]
+		b.toggle_mode = true
+		b.button_group = group
+		b.button_pressed = id == mode
+		b.custom_minimum_size.x = 180
+		b.pressed.connect(_select_mode.bind(id))
+		row.add_child(b)
+	_mode_hint = _text(row)
+	_mode_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_mode_hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_mode_hint.text = MODE_HINTS[mode]
+	return row
+
+
+func _select_mode(id: String) -> void:
+	mode = id
+	_mode_hint.text = MODE_HINTS[id]
+	_show_options()
+	_refresh()
+
+
+## Las opciones que se piden: las elegidas y, en tiempo real, el modo.
+func match_options() -> Dictionary:
+	var out: Dictionary = options.duplicate()
+	if mode == "rts":
+		out["mode"] = mode
+	return out
 
 
 func _players_column() -> Control:
@@ -187,7 +231,7 @@ func _show_options() -> void:
 			if values[k]["value"] == options[id]:
 				(_option_selects[id] as OptionButton).select(k)
 				var hint: Label = _option_hints[id]
-				hint.text = values[k]["description"]
+				hint.text = String(values[k]["description"]).replace("Unos 100 turnos.", "Lo de siempre." if mode == "rts" else "Unos 100 turnos.")
 				hint.visible = options[id] != _data.option_default(id)
 
 
@@ -237,7 +281,7 @@ func _refresh() -> void:
 	_count_label.text = "Jugadores: %d de %d%s" % [players.size(), MAX_PLAYERS, note]
 	var civ: String = players[0]["civ"]
 	if watch:
-		_civ_hint.text = "Los turnos pasan solos y se ve todo el mapa. Puedes pausar y cambiar la velocidad."
+		_civ_hint.text = "%s y se ve todo el mapa. Puedes pausar y cambiar la velocidad." % ("La partida se juega sola" if mode == "rts" else "Los turnos pasan solos")
 		return
 	_civ_hint.text = "Tu civilización se elige al azar." if civ == "" else "%s\n%s" % [_data.civ_description(civ), _data.civ_culture(civ, 1)]
 
@@ -381,12 +425,12 @@ static func _swatch(color: String) -> Texture2D:
 func _start() -> void:
 	if _go.disabled:
 		return
-	var chosen: Dictionary = {"players": players.duplicate(true), "map_type": map_type, "map_size": map_size, "options": options.duplicate()}
+	var chosen: Dictionary = {"players": players.duplicate(true), "map_type": map_type, "map_size": map_size, "options": match_options()}
 	if online:
 		_last_online = chosen
 	else:
 		_last = chosen
-	start_requested.emit(seed_from(seed_edit.text, int(Time.get_unix_time_from_system())), players, map_type, map_size, options.duplicate())
+	start_requested.emit(seed_from(seed_edit.text, int(Time.get_unix_time_from_system())), players, map_type, map_size, match_options())
 
 
 ## Civilización del jugador `i`: índice en `_civ_ids`, o -1 para al azar.

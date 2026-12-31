@@ -12,7 +12,15 @@ var speed: float = 1.0
 var paused: bool = false
 ## Fracción (0 a 1) del pulso siguiente que ya ha pasado: para dibujar entre pulso y pulso.
 var part: float = 0.0
+## Se está haciendo una orden que ha llegado por la red.
+var applying: bool = false
 var _brains: Dictionary = {}
+## Cada cuántos segundos se avisa a la pantalla de que hay algo nuevo (`state_changed`): repintarla en cada pulso no hace falta.
+const REFRESH := 0.25
+var _since: float = 0.0
+## Lo que ha entrado de cada recurso en cada uno de los últimos turnos de los datos: [{tipo: cuánto}], el de ahora el último.
+var _income: Array[Dictionary] = [{}]
+const INCOME_TURNS := 5
 
 
 func _begin() -> void:
@@ -47,6 +55,10 @@ func advance(delta: float, most: int = 6) -> void:
 		step()
 		if is_over():
 			return
+	_since += delta
+	if n > 0 and _since >= REFRESH:
+		_since = 0.0
+		state_changed.emit()
 
 
 ## Un pulso: piensan las máquinas y pasa el tiempo.
@@ -61,16 +73,34 @@ func step() -> void:
 	var turn: int = state.turn
 	var events: Array[Dictionary] = rts.step(state, data)
 	if state.turn != turn:
+		_income.append({})
+		if _income.size() > INCOME_TURNS + 1:
+			_income.pop_front()
 		_brains = {} # empieza de cero en cada turno: quien carga la partida aquí juega igual que quien ya estaba
 		MatchHistory.record(state, data)
 	if state.winner != "":
 		is_resolving = true
+	_count_income(events)
 	ticked.emit(events)
 	if state.turn != turn:
 		turn_started.emit(state.turn)
 	if state.winner != "":
 		state_changed.emit()
 		game_over.emit(state.winner)
+
+
+func _count_income(events: Array[Dictionary]) -> void:
+	for ev in events:
+		var type: String = ev["type"]
+		var got: bool = type == "deposited" or (type == "gathered" and int(ev["resource_id"]) < 0)
+		if got:
+			var u: Unit = state.units.get(int(ev["unit_id"]))
+			got = u != null and u.owner == me
+		elif type == "hunt_bounty":
+			got = ev["owner"] == me
+		if got:
+			var now: Dictionary = _income[-1]
+			now[ev["resource_type"]] = int(now.get(ev["resource_type"], 0)) + int(ev["amount"])
 
 
 func _think(rts: Rts) -> void:
@@ -142,10 +172,34 @@ func _rec(_f: String, _args: Array, _who_orders: String) -> void:
 
 ## En red, manda la orden del jugador de esta pantalla en vez de hacerla. true si ya está mandada.
 func _send(f: String, args: Array, who: String) -> bool:
-	if not net or who != me or replaying or _log_muted > 0 or state == null or is_resolving:
+	if not _remote(who) or state == null or is_resolving:
 		return false
 	ordered.emit(f, args)
 	return true
+
+
+func _remote(who: String) -> bool:
+	return net and not applying and _who(who) == me and _log_muted == 0
+
+
+## Respuesta de una orden mandada: se da por buena, y si al llegar ya no vale, no se hace.
+func _sent(ids: Array[int]) -> Dictionary:
+	return {"ok": true, "reason": "", "ids": ids, "gather_ids": [] as Array[int], "building_ids": [] as Array[int], "skipped": []}
+
+
+## Hace en este pulso una orden que ha llegado por la red.
+func apply_order(entry: Dictionary, who: String) -> void:
+	applying = true
+	var log: OrderLog = OrderLog.from_variant([entry])
+	log.apply(self, who)
+	applying = false
+
+
+## La IA dice cuántos aldeanos quiere en cada cosa; repartirlos va en otro paso (`RtsAI`), para no hacerlo dos veces por turno.
+func set_work_goals(goals: Dictionary, who: String = "") -> void:
+	who = _who(who)
+	if state != null and not is_resolving:
+		state.work_split[who] = goals.duplicate()
 
 
 func my_turn() -> bool:
@@ -160,6 +214,245 @@ func open_round() -> void:
 	pass
 
 
-## La cuenta de lo que se recogerá (por turnos) aquí no se usa: la pantalla enseña lo que entra por minuto.
+## Lo que ha entrado de cada recurso en los últimos segundos, por minuto.
 func forecast_stock_delta(_who_asks: String = "") -> Dictionary:
-	return {}
+	var out: Dictionary = {}
+	var spent: float = 1.0 / 60.0
+	if state != null and state.rts != null:
+		var rts: Rts = state.rts
+		spent = rts.seconds((_income.size() - 1) * rts.turn_ticks() + rts.tick % rts.turn_ticks()) / 60.0
+	for type: String in GameData.RESOURCE_TYPES:
+		var sum: int = 0
+		for one in _income:
+			sum += int(one.get(type, 0))
+		out[type] = roundi(sum / maxf(spent, 0.1))
+	return out
+
+
+# --- Las órdenes del jugador en red ---
+# Se mandan en vez de hacerse; quien no juega en red pasa de largo.
+
+func order_move(unit_ids: Array[int], target: Vector2i, who: String = "", look: Vector2i = Vector2i.ZERO) -> void:
+	if _send("order_move", [unit_ids, target, look], _who(who)):
+		return
+	super.order_move(unit_ids, target, who, look)
+
+
+func cancel_orders(unit_ids: Array[int], who: String = "") -> bool:
+	if _send("cancel_orders", [unit_ids], _who(who)):
+		return true
+	return super.cancel_orders(unit_ids, who)
+
+
+func order_next(unit_ids: Array[int], kind: String, target: Vector2i, target_id: int = -1, who: String = "", look: Vector2i = Vector2i.ZERO) -> Dictionary:
+	if _send("order_next", [unit_ids, kind, target, target_id, look], _who(who)):
+		return _sent(unit_ids)
+	return super.order_next(unit_ids, kind, target, target_id, who, look)
+
+
+func order_explore(unit_ids: Array[int], who: String = "") -> bool:
+	if _send("order_explore", [unit_ids], _who(who)):
+		return true
+	return super.order_explore(unit_ids, who)
+
+
+func merge_squads(unit_ids: Array[int], who: String = "") -> bool:
+	if _send("merge_squads", [unit_ids], _who(who)):
+		return true
+	return super.merge_squads(unit_ids, who)
+
+
+func order_gather(unit_ids: Array[int], resource_id: int, who: String = "") -> Dictionary:
+	if _send("order_gather", [unit_ids, resource_id], _who(who)):
+		return _sent(unit_ids)
+	return super.order_gather(unit_ids, resource_id, who)
+
+
+func order_attack(unit_ids: Array[int], target_id: int, who: String = "") -> Dictionary:
+	if _send("order_attack", [unit_ids, target_id], _who(who)):
+		return _sent(unit_ids)
+	return super.order_attack(unit_ids, target_id, who)
+
+
+func order_spare(unit_id: int, target_id: int, who: String = "") -> Dictionary:
+	if _send("order_spare", [unit_id, target_id], _who(who)):
+		return _sent([])
+	return super.order_spare(unit_id, target_id, who)
+
+
+func order_attack_building(unit_ids: Array[int], building_id: int, who: String = "") -> Dictionary:
+	if _send("order_attack_building", [unit_ids, building_id], _who(who)):
+		return _sent(unit_ids)
+	return super.order_attack_building(unit_ids, building_id, who)
+
+
+func queue_unit(building_id: int, unit_kind: String, who: String = "") -> bool:
+	if _send("queue_unit", [building_id, unit_kind], _who(who)):
+		return true
+	return super.queue_unit(building_id, unit_kind, who)
+
+
+func cancel_queued(building_id: int, index: int, who: String = "") -> bool:
+	if _send("cancel_queued", [building_id, index], _who(who)):
+		return true
+	return super.cancel_queued(building_id, index, who)
+
+
+func research_tech(building_id: int, tech_id: String, who: String = "") -> bool:
+	if _send("research_tech", [building_id, tech_id], _who(who)):
+		return true
+	return super.research_tech(building_id, tech_id, who)
+
+
+func set_rally_point(building_id: int, target: Vector2i, resource_id: int = -1, who: String = "") -> bool:
+	if _send("set_rally_point", [building_id, target, resource_id], _who(who)):
+		return true
+	return super.set_rally_point(building_id, target, resource_id, who)
+
+
+func clear_rally_point(building_id: int, who: String = "") -> void:
+	if _send("clear_rally_point", [building_id], _who(who)):
+		return
+	super.clear_rally_point(building_id, who)
+
+
+func toggle_repeat(building_id: int, kind: String, who: String = "") -> bool:
+	if _send("toggle_repeat", [building_id, kind], _who(who)):
+		return true
+	return super.toggle_repeat(building_id, kind, who)
+
+
+func set_shelter(on: int, who: String = "") -> Array[int]:
+	if _send("set_shelter", [on], _who(who)):
+		return [] as Array[int]
+	return super.set_shelter(on, who)
+
+
+func order_build(unit_ids: Array[int], kind: String, origin: Vector2i, who: String = "") -> Dictionary:
+	if _remote(who) and can_place(kind, origin, "", unit_ids) != "":
+		return {"ok": false, "reason": can_place(kind, origin, "", unit_ids)}
+	if _send("order_build", [unit_ids, kind, origin], _who(who)):
+		return _sent(unit_ids)
+	return super.order_build(unit_ids, kind, origin, who)
+
+
+func build_next(unit_ids: Array[int], kind: String, origin: Vector2i, who: String = "") -> Dictionary:
+	if _remote(who) and can_place(kind, origin, "", unit_ids) != "":
+		return {"ok": false, "reason": can_place(kind, origin, "", unit_ids)}
+	if _send("build_next", [unit_ids, kind, origin], _who(who)):
+		return _sent(unit_ids)
+	return super.build_next(unit_ids, kind, origin, who)
+
+
+func build_wall_line(unit_ids: Array[int], desde: Vector2i, hasta: Vector2i, who: String = "") -> Dictionary:
+	if _send("build_wall_line", [unit_ids, desde, hasta], _who(who)):
+		return _sent(unit_ids)
+	return super.build_wall_line(unit_ids, desde, hasta, who)
+
+
+func order_help_build(unit_ids: Array[int], building_id: int, who: String = "") -> Dictionary:
+	if _send("order_help_build", [unit_ids, building_id], _who(who)):
+		return _sent(unit_ids)
+	return super.order_help_build(unit_ids, building_id, who)
+
+
+func order_farm(unit_ids: Array[int], building_id: int, who: String = "") -> Dictionary:
+	if _send("order_farm", [unit_ids, building_id], _who(who)):
+		return _sent(unit_ids)
+	return super.order_farm(unit_ids, building_id, who)
+
+
+func cancel_construction(building_id: int, who: String = "") -> bool:
+	if _send("cancel_construction", [building_id], _who(who)):
+		return true
+	return super.cancel_construction(building_id, who)
+
+
+func repair_building(building_id: int, who: String = "") -> Dictionary:
+	if _send("repair_building", [building_id], _who(who)):
+		return _sent([])
+	return super.repair_building(building_id, who)
+
+
+func clear_ruins(building_id: int, who: String = "") -> bool:
+	if _send("clear_ruins", [building_id], _who(who)):
+		return true
+	return super.clear_ruins(building_id, who)
+
+
+func demolish_building(building_id: int, who: String = "") -> bool:
+	if _send("demolish_building", [building_id], _who(who)):
+		return true
+	return super.demolish_building(building_id, who)
+
+
+func relocate_building(building_id: int, target: Vector2i, who: String = "") -> bool:
+	if _send("relocate_building", [building_id, target], _who(who)):
+		return true
+	return super.relocate_building(building_id, target, who)
+
+
+func toggle_double(building_id: int, who: String = "") -> bool:
+	if _send("toggle_double", [building_id], _who(who)):
+		return true
+	return super.toggle_double(building_id, who)
+
+
+func set_school(building_id: int, kind: String, who: String = "") -> bool:
+	if _send("set_school", [building_id, kind], _who(who)):
+		return true
+	return super.set_school(building_id, kind, who)
+
+
+func name_vizier(id: String, who: String = "") -> bool:
+	if _send("name_vizier", [id], _who(who)):
+		return true
+	return super.name_vizier(id, who)
+
+
+func choose_dynasty(choice_id: String, who: String = "") -> bool:
+	if _send("choose_dynasty", [choice_id], _who(who)):
+		return true
+	return super.choose_dynasty(choice_id, who)
+
+
+func set_trade_route(building_id: int, target_id: int, who: String = "") -> bool:
+	if _send("set_trade_route", [building_id, target_id], _who(who)):
+		return true
+	return super.set_trade_route(building_id, target_id, who)
+
+
+func set_trader_route(unit_ids: Array[int], target_id: int, who: String = "") -> bool:
+	if _send("set_trader_route", [unit_ids, target_id], _who(who)):
+		return true
+	return super.set_trader_route(unit_ids, target_id, who)
+
+
+func set_trade_paused(building_id: int, paused: int, who: String = "") -> bool:
+	if _send("set_trade_paused", [building_id, paused], _who(who)):
+		return true
+	return super.set_trade_paused(building_id, paused, who)
+
+
+func exchange(type: String, lots: int, who: String = "") -> String:
+	if _send("exchange", [type, lots], _who(who)):
+		return ""
+	return super.exchange(type, lots, who)
+
+
+func order_trade(unit_ids: Array[int], who: String = "") -> bool:
+	if _send("order_trade", [unit_ids], _who(who)):
+		return true
+	return super.order_trade(unit_ids, who)
+
+
+func send_resources(building_id: int, ally: String, type: String, amount: int, who: String = "") -> String:
+	if _send("send_resources", [building_id, ally, type, amount], _who(who)):
+		return ""
+	return super.send_resources(building_id, ally, type, amount, who)
+
+
+func cancel_shipment(building_id: int, ally: String, type: String, who: String = "") -> bool:
+	if _send("cancel_shipment", [building_id, ally, type], _who(who)):
+		return true
+	return super.cancel_shipment(building_id, ally, type, who)

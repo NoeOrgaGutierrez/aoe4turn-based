@@ -52,6 +52,8 @@ extends SceneTree
 ##   iniciar_turno                como terminar_turno pero SIN esperar: con `esperar N` y `captura` se ve a mitad de la animación
 ##   esperar_turno                espera a que acabe el turno iniciado con `iniciar_turno`
 ##   saltar_turnos N              pasa N turnos sin animaciones (la IA del rival juega; para llegar a la parte que se quiere ver)
+##   pasar_segundos N             tiempo real: pasan N segundos de juego de golpe, sin dibujarlos
+##   clic_der_ctrl_casilla X Y    tiempo real: avanzar peleando (Ctrl y clic derecho)
 ##   mi_turno                     da mis órdenes de este turno como las daría la IA, una a una y por el camino del jugador (con sus animaciones)
 ##   jugar_solo N                 pasa N turnos sin animaciones dando mis órdenes con `mi_turno`: para llegar a una partida avanzada de verdad
 ##   danar TIPO FRACCION         deja los edificios (0 = ruinas) o las unidades de ese tipo con esa parte de su vida
@@ -255,6 +257,28 @@ func _orden(p: PackedStringArray) -> bool:
 			_main.camera.center_on(w2)
 			await _frames(5)
 			await _clic(_a_pantalla(w2), p[0].begins_with("clic_der"), p[0].contains("shift"))
+			return true
+		"clic_der_ctrl_casilla":
+			var w9: Vector2 = _main.view.cell_to_world(Vector2i(int(p[1]), int(p[2])))
+			_main.camera.center_on(w9)
+			await _frames(5)
+			var at9: Vector2 = _a_pantalla(w9)
+			await _mover_raton(at9)
+			for pressed: bool in [true, false]:
+				var e9 := InputEventMouseButton.new()
+				e9.position = at9
+				e9.global_position = at9
+				e9.button_index = MOUSE_BUTTON_RIGHT
+				e9.pressed = pressed
+				e9.ctrl_pressed = true
+				Input.parse_input_event(e9)
+				await _frames(2)
+			return true
+		"pasar_segundos":
+			for i in int(float(p[1]) * 10.0):
+				(_main.session as RtsSession).step()
+			_main.session.state_changed.emit()
+			await _frames(5)
 			return true
 		"raton":
 			await _mover_raton(Vector2(float(p[1]), float(p[2])))

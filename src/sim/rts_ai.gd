@@ -30,12 +30,19 @@ static func create(session: GameSession, owner: String) -> RtsAI:
 
 ## El ensayo de cada golpe del modo por turnos aquí no vale.
 func _p(key: String) -> int:
-	return 0 if key == "tactics" else super._p(key)
+	if key == "tactics":
+		return 0
+	var own: Dictionary = _level().get("set", {}) # lo que en tiempo real le conviene distinto
+	return int(own[key]) if own.has(key) else super._p(key)
 
 
 func rule(key: String) -> int:
+	return int(_level()[key])
+
+
+func _level() -> Dictionary:
 	var by_level: Dictionary = _data.rts["ai"]
-	return int((by_level.get(String(_state.ai.get(who, "normal")), by_level["normal"]) as Dictionary)[key])
+	return by_level.get(String(_state.ai.get(who, "normal")), by_level["normal"])
 
 
 ## Lo que le toca en este pulso. `phase`: pulsos desde el último cierre de turno; `seat`: su plaza.

@@ -10,6 +10,8 @@ var size: Vector2i = Vector2i(3, 3)
 ## `Progress`); el elemento 0 es el que avanza. Los guardados antiguos pueden traer un avance de edad {age, ...}, que se
 ## devuelve al cargar (`GameState.from_dict`).
 var queue: Array[Dictionary] = []
+## En tiempo real, parte del turno de producción de ahora que ya ha pasado (0 a 1), para enseñarla. No se guarda.
+var ticked: float = 0.0
 ## Punto de reunión: {pos: [x, y], resource_id, resource_type}; {} si no hay.
 var rally: Dictionary = {}
 ## Esfuerzo total de la obra (0 si no es una obra) y avance acumulado.

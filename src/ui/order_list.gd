@@ -107,6 +107,8 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 		var tr: Dictionary = _entry("trade", "trade", "", {}, state, resolving, "", data)
 		tr["active"] = trading == traders
 		out.append(tr)
+	if state.rts != null and men.any(func(u: Unit) -> bool: return data.is_military(u.kind) and u.attack > 0):
+		out.append(_entry("advance", "advance", "", {}, state, resolving, "", data))
 	if idle:
 		var de: Dictionary = _entry("defend", "defend", "", {}, state, resolving, "", data)
 		de["description"] = de["description"] % [100 - int(data.defend_rules()["taken_pct"]), int(data.defend_rules()["answer_pct"]) - 100]
@@ -277,7 +279,7 @@ static func queue_of(state: GameState, data: GameData, building_id: int, resolvi
 		else:
 			e["name"] = "%s%s" % ["2 × " if int(q.get("count", 1)) > 1 else "", data.display_name(kind)]
 		e["description"] = "%s Clic para cancelar y recuperar el coste." % ("Espera a que quepa: falta población o sitio." if turns == 0
-			else "Sale en 1 turno." if turns == 1 else "Sale en %d turnos." % turns)
+			else "Sale en %s." % IconText.wait_text(turns, b.ticked))
 		out.append(e)
 	return out
 

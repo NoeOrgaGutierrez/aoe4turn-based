@@ -12,6 +12,7 @@ extends RefCounted
 ## ([x, y]) que puede faltar.
 const FUNCS := {
 	"order_move": ["ids", "cell", "look?"],
+	"order_advance": ["ids", "cell"],
 	"cancel_orders": ["ids"],
 	"order_next": ["ids", "str", "cell", "int", "look?"],
 	"order_explore": ["ids"],
@@ -165,6 +166,9 @@ static func _look(a: Array, i: int) -> Vector2i:
 static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 	match f:
 		"order_move": s.order_move(a[0], a[1], who, _look(a, 2))
+		"order_advance":
+			if s is RtsSession:
+				(s as RtsSession).order_advance(a[0], a[1], who)
 		"cancel_orders": s.cancel_orders(a[0], who)
 		"order_next": s.order_next(a[0], a[1], a[2], a[3], who, _look(a, 4))
 		"order_explore": s.order_explore(a[0], who)

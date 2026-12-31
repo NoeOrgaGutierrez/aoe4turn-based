@@ -120,7 +120,7 @@ func refresh() -> void:
 	_bar.visible = not progress.is_empty()
 	if not progress.is_empty():
 		_bar.max_value = maxi(int(progress["max"]), 1)
-		_bar.value = int(progress["current"])
+		_bar.value = float(progress["current"])
 	_refresh_groups()
 	visible = true
 	if not _shown:

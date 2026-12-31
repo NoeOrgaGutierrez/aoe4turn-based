@@ -190,6 +190,8 @@ static func builders(state: GameState, who: String, site_id: int = -1) -> Array[
 
 ## Turnos que faltan para acabar la obra `site` con los grupos que van a ella, contando el camino. Sin ninguno, lo que tardaría un grupo.
 static func turns_left(state: GameState, data: GameData, site: Building) -> int:
+	if state.rts != null:
+		return ceili(state.rts.site_turns(site))
 	var left: int = site.effort - site.progress
 	var arrive: Dictionary = {} # turno en que empiezan -> figuras
 	var last: int = 0
@@ -354,6 +356,7 @@ class Places:
 	var _foes: Array[Dictionary] = []
 	var _danger: Dictionary = {} # casilla -> hay un enemigo cerca
 	var _fields: Dictionary = {} # tipo -> pasos desde cada casilla hasta un depósito
+	var _checks: int = -1 # caminos que aún se pueden mirar con enemigos cerca; -1 = todos. En tiempo real, unos cuantos: cada uno cuesta
 	var _walks: Dictionary = {} # aldeano y destino -> ese camino pasa cerca de un enemigo
 	var _routes: Dictionary = {} # id de recurso o de granja -> el viaje al depósito pasa cerca de un enemigo
 
@@ -364,6 +367,8 @@ class Places:
 		_rules = data.work_split_rules()
 		_enemy = EnemyBase.of(state, data, who)
 		_foes = Flee.foes(state, data, who)
+		if state.rts != null:
+			_checks = state.rts.rule("walk_checks")
 		recount()
 
 	## Vuelve a contar quién trabaja en cada sitio. Lo demás vale mientras no cambien el mapa, los edificios ni las posiciones.
@@ -474,6 +479,9 @@ class Places:
 				var at: Vector2i = (f["tower"] as Building).origin if f.has("tower") else f["pos"]
 				return box.grow(int(f["reach"]) + 3).has_point(at)):
 			return false
+		if _checks == 0:
+			return true # sin saberlo, no se arriesga: se vuelve a mirar en el repaso siguiente
+		_checks = maxi(_checks - 1, -1)
 		# Buscar la ruta es lo caro: si, por los pasos que son, ninguna de las más cortas puede pasar por donde alcanza alguien, sobra.
 		var steps: int = Pathfinder.steps_to_nearest(_state.map, u.pos, [stand] as Array[Vector2i], _who)[0]
 		if not _foes.any(func(f: Dictionary) -> bool: return _detour(f, u.pos) + _detour(f, stand) <= steps):

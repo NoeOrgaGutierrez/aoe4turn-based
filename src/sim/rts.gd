@@ -111,6 +111,18 @@ func seconds_left(b: Building, index: int = 0) -> float:
 	return maxf(seconds(turns * turn_ticks() - int(produced.get(b.id, 0))), 0.0)
 
 
+## Lo que le falta a la obra `site` con los que trabajan ahora en ella, en turnos de los datos; 0 si no hay nadie.
+func site_turns(site: Building) -> float:
+	var men: int = 0
+	for u: Unit in state.units.values() if state != null else []:
+		if not u.dead and u.order != null and u.order.is_active() and u.order.type == Order.TYPE_BUILD \
+				and u.order.target_building_id == site.id and site.is_adjacent(u.pos):
+			men += u.figures()
+	if men == 0:
+		return 0.0
+	return (site.effort - site.progress) * 1000.0 / (men * _work_permille()) * rule("work_ticks") / turn_ticks()
+
+
 ## Avanza un pulso y devuelve lo que ha pasado, con los mismos sucesos que `TurnResolver`.
 func step(on: GameState, with: GameData) -> Array[Dictionary]:
 	state = on
@@ -467,7 +479,7 @@ func _gather(u: Unit, b: RtsBody) -> void:
 		return
 	var rate: int = int(u.gather_rate.get(res.type, 0)) * u.figures()
 	if state.ai.has(u.owner):
-		rate = data.ai_gather(rate, state.ai[u.owner])
+		rate = _ai_rate(rate, u.owner)
 	var amount: int = Progress.gather_amount(state, data, u.owner, res.type, rate, res.remaining,
 		UnitTraits.gather_permille(state, data, u) * _work_permille() / 1000)
 	if amount <= 0:
@@ -478,6 +490,11 @@ func _gather(u: Unit, b: RtsBody) -> void:
 	events.append({"type": "gathered", "unit_id": u.id, "resource_id": res.id, "resource_type": res.type, "amount": amount, "pos": u.pos})
 	if res.remaining <= 0:
 		_exhaust(u, res)
+
+
+## Lo que recoge un aldeano de la máquina, según su dificultad.
+func _ai_rate(rate: int, who: String) -> int:
+	return maxi(rate * int(rules["ai"][state.ai[who]]["gather_pct"]) / 100, 1)
 
 
 func _exhaust(u: Unit, res: ResourceNode) -> void:
@@ -550,7 +567,7 @@ func _farm(u: Unit, b: RtsBody) -> void:
 			return
 	var food: int = data.food_rate(farm.kind) * u.figures()
 	if state.ai.has(u.owner):
-		food = data.ai_gather(food, state.ai[u.owner])
+		food = _ai_rate(food, u.owner)
 	var amount: int = Progress.gather_amount(state, data, u.owner, "food", food, TurnResolver.NO_LIMIT,
 		TurnResolver.farm_permille(state, data, farm) * UnitTraits.gather_permille(state, data, u) / 1000 * _work_permille() / 1000)
 	if amount > 0:
@@ -699,12 +716,15 @@ func _produce() -> void:
 			Building.queue_repeat(state, data, b)
 		if b.queue.is_empty():
 			produced.erase(id)
+			b.ticked = 0.0
 			continue
 		var done_ticks: int = int(produced.get(id, 0)) + SLOW
 		if done_ticks < turn_ticks():
 			produced[id] = done_ticks
+			b.ticked = done_ticks / float(turn_ticks())
 			continue
 		produced[id] = 0
+		b.ticked = 0.0
 		var steps: int = state.mods_of(b.owner, data).queue_steps(b.kind, state.turn)
 		while steps > 0 and not b.queue.is_empty():
 			steps -= 1
