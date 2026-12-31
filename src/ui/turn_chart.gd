@@ -112,7 +112,8 @@ func _refresh() -> void:
 	if _count() == 0:
 		return
 	var at: int = _at if _at >= 0 else _count() - 1
-	_when.text = "Turno %d" % int(_players[0]["rows"][at]["turn"])
+	_when.text = "Turno %d" % int(_players[0]["rows"][at]["turn"]) if IconText.turn_seconds <= 0.0 \
+		else IconText.span(int(_players[0]["rows"][at]["turn"]) * IconText.turn_seconds)
 	var order: Array = range(_players.size())
 	order.sort_custom(func(a: int, b: int) -> bool: return _value(a, at) > _value(b, at) if _value(a, at) != _value(b, at) else a < b)
 	for i in order.size():

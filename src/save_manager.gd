@@ -33,7 +33,13 @@ static func is_valid_slot(slot: int) -> bool:
 
 ## Nombre por defecto de una ranura manual.
 static func default_name(state: GameState) -> String:
-	return "Partida · Turno %d" % state.turn
+	return "Partida · Turno %d" % state.turn if state.rts == null else "Tiempo real · " + clock(state)
+
+
+## Lo que lleva jugado una partida en tiempo real, «12:34».
+static func clock(state: GameState) -> String:
+	var s: int = int(state.rts.seconds(state.rts.tick))
+	return "%d:%02d" % [s / 60, s % 60]
 
 
 ## Resumen de la ranura: {status: "empty"|"ok"|"incompatible", name, time, turn}. Nunca lanza errores.
@@ -48,6 +54,8 @@ static func slot_info(slot: int) -> Dictionary:
 	info["name"] = String(env.get("name", ""))
 	info["time"] = int(env.get("time", 0))
 	info["turn"] = int(env.get("turn", 0))
+	if env.has("clock"):
+		info["clock"] = String(env["clock"])
 	info["status"] = "ok"
 	return info
 
@@ -64,6 +72,8 @@ static func save(slot: int, state: GameState, slot_name: String = "", time: int 
 		"turn": state.turn,
 		"state": state.to_dict(),
 	}
+	if state.rts != null:
+		env["clock"] = clock(state)
 	if not ui_state.is_empty():
 		env["ui_state"] = ui_state.duplicate(true)
 	var f: FileAccess = FileAccess.open(path_of(slot), FileAccess.WRITE)

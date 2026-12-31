@@ -14,6 +14,8 @@ signal techs_pressed
 signal menu_pressed
 ## Llevar la cámara a una casilla (una novedad del turno).
 signal place_requested(cell: Vector2i)
+## Lo mismo con «Atacar al avanzar» (tiempo real).
+signal advance_requested
 ## El jugador pulsó "Mover" (las unidades seleccionadas esperan un destino en el mapa).
 signal move_requested
 ## El jugador confirmó que se rinde (#223).
@@ -202,6 +204,8 @@ func _build_resource_column() -> void:
 			"population": population_label = value
 
 
+## Cabecera de la columna de lo que cambia cada reserva.
+var _rate_head: IconText
 const STOCK_WIDTH := 76.0
 const WORK_WIDTH := 60.0
 const RATE_WIDTH := 44.0
@@ -217,6 +221,8 @@ func _column_heads() -> HBoxContainer:
 		l.show_text(column[0], DIM_HEAD, HORIZONTAL_ALIGNMENT_CENTER if column[1] == WORK_WIDTH else HORIZONTAL_ALIGNMENT_RIGHT)
 		l.custom_minimum_size = Vector2(column[1], 16)
 		l.tooltip_text = column[2]
+		if column[0] == "{turn}":
+			_rate_head = l
 		heads.add_child(l)
 	return heads
 
@@ -708,6 +714,8 @@ func _on_order_pressed(id: String) -> void:
 	match parts[0]:
 		"move":
 			move_requested.emit()
+		"advance":
+			advance_requested.emit()
 		"explore":
 			var given: bool = session.order_next(selected_ids, Order.TYPE_EXPLORE, Vector2i.ZERO)["ok"] if Input.is_key_pressed(KEY_SHIFT) \
 				else session.order_explore(selected_ids)
@@ -781,6 +789,9 @@ func _refresh_build_button() -> void:
 
 func bind(game_session: GameSession) -> void:
 	session = game_session
+	IconText.turn_seconds = 0.0
+	if session is RtsSession:
+		_build_rts()
 	if session.watching:
 		_build_watch()
 	fallen_banner.start(session.state)
@@ -789,6 +800,9 @@ func bind(game_session: GameSession) -> void:
 		_announce_fallen()
 		if session.watching:
 			watch_table.refresh(session.state, session.data)
+			return
+		if rts_bar != null:
+			_refresh_players()
 			return
 		_refresh_turn()
 		_refresh_players()
@@ -803,6 +817,65 @@ func bind(game_session: GameSession) -> void:
 	refresh()
 
 
+## Mandos del tiempo; null si la partida es por turnos.
+var rts_bar: RtsBar = null
+## Lo que ha pasado hace poco, para las novedades: a quién -> [cuándo, suceso].
+var _recent: Dictionary = {}
+const NEWS_SECONDS := 20.0
+
+
+## En tiempo real no hay turno que terminar: en su sitio va la pausa, y el reloj donde iba el número de turno.
+func _build_rts() -> void:
+	var live := session as RtsSession
+	IconText.turn_seconds = live.state.rts.seconds(live.state.rts.turn_ticks())
+	pending.only_workers = true
+	_rate_head.tooltip_text = "Lo que entra de cada recurso por minuto"
+	rts_bar = RtsBar.new(live)
+	rts_bar.theme = UI_THEME
+	rts_bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT) # en la línea del reloj
+	rts_bar.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	rts_bar.offset_right = -14.0
+	rts_bar.offset_top = -207.0
+	rts_bar.offset_bottom = -181.0
+	add_child(rts_bar)
+
+
+## Lo que ha pasado en este pulso: se junta con lo de los últimos segundos y sale en las novedades.
+func feed(events: Array[Dictionary]) -> void:
+	var now: float = _seconds()
+	for ev in events:
+		var type: String = ev["type"]
+		if type in ["attacked", "defense_shot"]:
+			var hurt: Variant = session.state.units.get(int(ev["victim_id"])) if ev.has("victim_id") else session.state.buildings.get(int(ev["building_id"]))
+			if hurt != null and hurt.owner == session.me:
+				_recent["hit%s%d" % ["u" if ev.has("victim_id") else "b", hurt.id]] = [now, ev]
+		elif type in ["died", "ruined", "built", "spawned", "researched"]:
+			_recent["%s%s" % [type, ev.get("victim_id", ev.get("unit_id", ev.get("building_id", ev.get("tech", ""))))]] = [now, ev]
+
+
+func _seconds() -> float:
+	var rts: Rts = session.state.rts
+	return rts.seconds(rts.tick)
+
+
+## Reloj y novedades, unas cuantas veces por segundo.
+func _refresh_live() -> void:
+	var live := session as RtsSession
+	var s: int = int(_seconds())
+	turn_label.show_text("{turn}  %d:%02d%s" % [s / 60, s % 60, "  · En pausa" if live.paused else ""], ACCENT_COLOR)
+	rts_bar.refresh()
+	if session.watching:
+		return
+	var events: Array[Dictionary] = []
+	for key: String in _recent.keys():
+		if s - float(_recent[key][0]) > NEWS_SECONDS:
+			_recent.erase(key)
+		else:
+			events.append(_recent[key][1])
+	_news = TurnNews.rows(events, session.state, session.data, session.me)
+	show_news(false)
+
+
 ## Mandos y marcador de quien mira una partida entre máquinas; null si se juega.
 var watch_bar: WatchBar = null
 var watch_table: WatchTable = null
@@ -812,11 +885,16 @@ var watch_table: WatchTable = null
 func _build_watch() -> void:
 	for n: CanvasItem in [resources_box, $BottomBar, age_label.get_parent(), left_column, group_bar, turn_news, turn_label, end_turn_button, surrender_button, $TechsButton]:
 		n.visible = false
+	if rts_bar != null:
+		turn_label.visible = true
 	var back: StyleBox = ($BottomBar as PanelContainer).get_theme_stylebox("panel")
 	($RightBar as Control).offset_left = -352.0
 	orders_panel.offset_left = 0.0
 	orders_panel.offset_right = 280.0
 	orders_panel.offset_top = 0.0
+	if rts_bar != null:
+		_build_watch_table()
+		return
 	watch_bar = WatchBar.new(session)
 	watch_bar.theme = UI_THEME
 	watch_bar.add_theme_stylebox_override("panel", back)
@@ -833,6 +911,10 @@ func _build_watch() -> void:
 	scene_plate.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	scene_plate.grow_horizontal = Control.GROW_DIRECTION_END
 	scene_plate.position = Vector2(12, 44)
+	_build_watch_table()
+
+
+func _build_watch_table() -> void:
 	fallen_banner.offset_top = 300.0 # debajo de la tabla con ocho jugadores
 	watch_table = WatchTable.new(art)
 	watch_table.theme = UI_THEME
@@ -938,7 +1020,8 @@ func refresh() -> void:
 		return
 	_announce_fallen()
 	if session.watching:
-		watch_bar.refresh()
+		if watch_bar != null:
+			watch_bar.refresh()
 		_refresh_turn()
 		_refresh_build_button()
 		return
@@ -979,6 +1062,9 @@ func refresh() -> void:
 
 
 func _refresh_turn() -> void:
+	if rts_bar != null:
+		_refresh_live()
+		return
 	turn_label.show_text("{turn} %d%s" % [session.state.turn, _whose_turn()], ACCENT_COLOR)
 
 
@@ -1016,7 +1102,9 @@ func _refresh_pending() -> void:
 			and not _turn_sent and session.my_turn():
 		text = pending.text(session.state, session.data, session.me)
 	pending_plate.visible = text != ""
-	force_end_turn_button.visible = text != ""
+	force_end_turn_button.visible = text != "" and rts_bar == null
+	if rts_bar != null: # no hay turno que terminar: el botón solo lleva a quien está parado
+		end_turn_button.visible = text != "" and not session.watching
 	pending_label.show_text("{alert} " + text.replace(" sin órdenes", ""), ACCENT_COLOR)
 	var end_icon: EndTurnIcon = end_turn_button.get_node("Icon")
 	end_icon.pending = text != ""
@@ -1024,6 +1112,9 @@ func _refresh_pending() -> void:
 	if _turn_sent:
 		end_turn_button.tooltip_text = "Ya has terminado el turno. Lo que ordenes ahora también cuenta, hasta que acaben tus compañeros." \
 			if session.my_turn() else "Mueven otros. Mientras tanto puedes mandar a tus aldeanos y edificios."
+		return
+	if rts_bar != null:
+		end_turn_button.tooltip_text = "%s: pulsa para ir (Intro)" % text
 		return
 	end_turn_button.tooltip_text = "Terminar turno" if text == "" else \
 		"%s: pulsa para ir. El botón de debajo (o Mayús+Intro) termina el turno de todas formas." % text

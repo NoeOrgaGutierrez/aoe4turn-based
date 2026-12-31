@@ -32,7 +32,7 @@ static func entries(state: GameState, data: GameData, who: String) -> Array[Dict
 			var e: Dictionary = queue[i]
 			if tech == "":
 				e["name"] = data.display_name(kind)
-			e["progress"] = clampf(1.0 - float(job["remaining"]) / total, 0.0, 1.0)
+			e["progress"] = clampf(1.0 - (float(job["remaining"]) - (b.ticked if i == 0 else 0.0)) / total, 0.0, 1.0)
 			_add(by_id, "tech:" + tech if tech != "" else "unit:" + kind, e, b.id, int(job.get("count", 1)))
 	var out: Array[Dictionary] = []
 	for id: String in by_id:
@@ -52,7 +52,7 @@ static func entries(state: GameState, data: GameData, who: String) -> Array[Dict
 static func when_text(turns: int, count: int) -> String:
 	if turns <= 0:
 		return "Nadie trabaja en ello."
-	return "%s en %d %s." % ["Listo" if count == 1 else "%d en marcha; el primero," % count, turns, "turno" if turns == 1 else "turnos"]
+	return "%s en %s." % ["Listo" if count == 1 else "%d en marcha; el primero," % count, IconText.wait_text(turns)]
 
 
 static func _site(state: GameState, data: GameData, b: Building, who: String) -> Dictionary:
@@ -95,7 +95,7 @@ func _init(art: ArtCatalog = null) -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)
 	add_child(box)
-	_title.tooltip_text = "En marcha en todo tu imperio: tropas, mejoras y obras, con los turnos que faltan"
+	_title.tooltip_text = "En marcha en todo tu imperio: tropas, mejoras y obras, con lo que les falta"
 	box.add_child(_title)
 	box.add_child(_grid)
 
@@ -103,7 +103,7 @@ func _init(art: ArtCatalog = null) -> void:
 func refresh(session: GameSession) -> void:
 	var list: Array[Dictionary] = entries(session.state, session.data, session.me)
 	visible = not list.is_empty()
-	_title.show_text("{turn} %d" % list.reduce(func(n: int, e: Dictionary) -> int: return n + int(e["count"]), 0), Color(0.85, 0.72, 0.42))
+	_title.show_text(("{turn}  %d" if IconText.turn_seconds > 0.0 else "{turn} %d") % list.reduce(func(n: int, e: Dictionary) -> int: return n + int(e["count"]), 0), Color(0.85, 0.72, 0.42))
 	_grid.show_orders(list)
 	reset_size()
 

@@ -4,6 +4,8 @@ extends RefCounted
 
 ## Centros urbanos ya recordados este turno.
 var _seen: Dictionary = {}
+## En tiempo real, las tropas paradas no piden nada: se defienden solas. Solo cuentan los aldeanos.
+var only_workers: bool = false
 ## Unidades por las que ya se ha pasado en esta vuelta.
 var _visited: Dictionary = {}
 
@@ -60,11 +62,16 @@ func idle_centers(state: GameState, data: GameData, who: String) -> Array[int]:
 	return out
 
 
+func _asking(state: GameState, data: GameData, who: String) -> Array[Array]:
+	var all: Array[Array] = groups(state, data, who)
+	return all if not only_workers else all.filter(func(g: Array) -> bool: return data.can_work((state.units[g[0]] as Unit).kind))
+
+
 ## Rótulo de lo que falta; "" si se puede terminar el turno.
 func text(state: GameState, data: GameData, who: String) -> String:
 	var workers: int = 0
 	var troops: int = 0
-	for g in groups(state, data, who):
+	for g in _asking(state, data, who):
 		if data.can_work((state.units[g[0]] as Unit).kind):
 			workers += g.size()
 		else:
@@ -82,7 +89,7 @@ func text(state: GameState, data: GameData, who: String) -> String:
 ## Lo siguiente que atender: {"units": ids}, {"building": id} (queda recordado) o {} si no falta nada. Desde lo que hay
 ## seleccionado (`current`) pasa a lo más cercano que no se haya visto en esta vuelta; vistas todas, empieza otra.
 func next(state: GameState, data: GameData, who: String, current: Array[int]) -> Dictionary:
-	var all: Array[Array] = groups(state, data, who)
+	var all: Array[Array] = _asking(state, data, who)
 	if not all.is_empty():
 		for id in current:
 			_visited[id] = true

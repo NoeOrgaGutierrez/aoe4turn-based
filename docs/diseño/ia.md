@@ -6,6 +6,8 @@ Un segundo jugador, controlado por la máquina, empieza en la zona 2 del mapa, c
 ataca la base del jugador. Para poder jugar una partida entera uno solo. Juega con **las mismas reglas** que el
 jugador y **sin trampas**: solo usa lo que ve su propia niebla.
 
+En el modo en tiempo real usa la misma cabeza para la base y otra para las tropas (`tiempo_real.md`).
+
 ## Alcance
 
 - Entra: de 0 a 7 rivales con IA, cada uno con su dificultad (tres en los datos), por equipos o todos contra todos (ver «Equipos» en `turnos.md`).

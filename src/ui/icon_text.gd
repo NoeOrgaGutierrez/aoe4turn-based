@@ -25,6 +25,10 @@ static var _swaps: Array[Array] = [
 ]
 static var _art: ArtCatalog = null
 
+## Segundos que dura el «turno» de los datos en la partida que se ve; 0 si es por turnos. En tiempo real los turnos se enseñan como tiempo.
+static var turn_seconds: float = 0.0
+static var _of_turns: Array[RegEx] = [RegEx.create_from_string("\\{turn\\} (\\d+)"), RegEx.create_from_string("(\\d+) (\\{turn\\}|turnos?\\b(\\(s\\))?)")]
+
 var _shown: Array = []
 
 
@@ -40,6 +44,7 @@ func _init(font_size: int = 16, wrap: float = 0.0) -> void:
 
 ## Pinta `source` con sus iconos. Si es lo mismo que ya había, no lo rehace.
 func show_text(source: String, color: Color = DEFAULT_COLOR, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> void:
+	source = in_time(source)
 	if _shown == [source, color, align]:
 		return
 	_shown = [source, color, align]
@@ -57,6 +62,36 @@ func show_text(source: String, color: Color = DEFAULT_COLOR, align: HorizontalAl
 		at = m.get_end()
 	add_text(source.substr(at))
 	pop_all()
+
+
+## En tiempo real, `source` con los turnos en segundos: «{turn} 3» -> «{turn} 24 s». Por turnos, tal cual.
+static func in_time(source: String) -> String:
+	if turn_seconds <= 0.0 or not (source.contains("turn")):
+		return source
+	source = _swap(_swap(source, _of_turns[0], "{TURN} "), _of_turns[1], "").replace("{TURN}", "{turn}")
+	var every: String = "cada %d s" % roundi(turn_seconds)
+	return source.replace("cada turno", every).replace("por turno", every).replace("/{turn}", "/%d s" % roundi(turn_seconds))
+
+
+static func _swap(source: String, found: RegEx, before: String) -> String:
+	var all: Array[RegExMatch] = found.search_all(source)
+	all.reverse()
+	for m in all:
+		source = source.substr(0, m.get_start()) + before + span(float(m.get_string(1)) * turn_seconds) + source.substr(m.get_end())
+	return source
+
+
+## Un rato en segundos o en minutos: «24 s», «2:40 min».
+static func span(seconds: float) -> String:
+	var n: int = maxi(ceili(seconds), 0)
+	return "%d s" % n if n < 100 else "%d:%02d min" % [n / 60, n % 60]
+
+
+## «3 turnos» o, en tiempo real, lo que son en segundos. `gone`: parte del primero que ya ha pasado.
+static func wait_text(turns: int, gone: float = 0.0) -> String:
+	if turn_seconds > 0.0:
+		return span((turns - gone) * turn_seconds)
+	return "1 turno" if turns == 1 else "%d turnos" % turns
 
 
 ## Lado del icono que acompaña a una letra de ese tamaño.

@@ -7,6 +7,8 @@ crea la partida y pasa un código o un enlace a los demás. Se juega por bandos,
 equipo mueven sus tropas a la vez, después las del equipo siguiente, y la base de todos se resuelve al final. **Lo que hace cada uno lo ven
 los demás al momento.** Se puede jugar seguido o "por correspondencia" (un turno hoy y otro mañana): el servidor guarda la partida.
 
+El modo en tiempo real usa las mismas salas y el mismo servidor, pero otra forma de repartir las órdenes (`tiempo_real.md`, «En línea»).
+
 ## Alcance
 
 - Entra: partidas por internet de 2 a 8 bandos, con al menos 2 personas y el resto máquinas o personas, por equipos o todos contra todos, desde el navegador, con amigos, gratis.

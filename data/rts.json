@@ -1,0 +1,27 @@
+{
+  "ticks_per_second": 10,
+  "turn_ticks": 80,
+  "cell_ticks": 36,
+  "min_cell_ticks": 3,
+  "work_ticks": 20,
+  "strike_ticks": 15,
+  "strike_pct": 25,
+  "building_pct": 25,
+  "shot_ticks": 20,
+  "shot_pct": 35,
+  "parry_ticks": 45,
+  "spot_ticks": 5,
+  "respot_ticks": 15,
+  "leash": 9,
+  "raze_radius": 9,
+  "paths_per_tick": 8,
+  "walk_checks": 30,
+  "autosave_turns": 8,
+  "net": { "pulse_ms": 250, "lead_ticks": 3, "report_ticks": 40, "max_lag_ticks": 60, "save_turns": 6 },
+  "ai": {
+    "easy": { "think_ticks": 80, "micro_ticks": 0, "focus": 0, "kite": 0, "gather_pct": 85, "set": { "first_attack_turn": 75 } },
+    "normal": { "think_ticks": 40, "micro_ticks": 0, "focus": 0, "kite": 0, "gather_pct": 100, "set": { "attack_pct": 125, "retreat_pct": 80, "first_attack_turn": 40 } },
+    "hard": { "think_ticks": 25, "micro_ticks": 10, "focus": 1, "kite": 0, "gather_pct": 120, "set": {} },
+    "devil": { "think_ticks": 10, "micro_ticks": 3, "focus": 1, "kite": 1, "gather_pct": 135, "set": { "attack_pct": 125, "hold_pct": 55, "max_barracks": 3, "farm_after_turn": 12, "second_barracks_villagers": 18, "archery_after_pop": 13, "stable_after_pop": 18, "tower_after_pop": 21, "wall_after_pop": 23 } }
+  }
+}

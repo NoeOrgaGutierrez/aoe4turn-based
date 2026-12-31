@@ -77,6 +77,8 @@ var winner: String = ""
 var stats: Dictionary = {}
 ## Cómo iba cada jugador al acabar cada turno (`MatchHistory`), para el tablero final. Opcional al cargar.
 var history: Dictionary = {}
+## Solo en las partidas en tiempo real: el reloj y lo que hace cada unidad entre casilla y casilla. null = por turnos.
+var rts: Rts = null
 ## Edad de cada jugador (1-6), civilización ("" = ninguna), mejoras investigadas (ids) y resto de recolección en
 ## milésimas por recurso (un multiplicador fraccionario no pierde cantidades). Ver `epocas.md`. Opcionales al
 ## cargar: un guardado sin ellos arranca en la edad 1, sin civilización ni mejoras.
@@ -472,6 +474,8 @@ func to_dict() -> Dictionary:
 	out["stats"] = stats.duplicate(true)
 	if not history.is_empty():
 		out["history"] = history.duplicate(true)
+	if rts != null:
+		out["rts"] = rts.to_dict()
 	if not starts.is_empty():
 		out["starts"] = starts.map(func(p: Vector2i) -> Array: return [p.x, p.y])
 		out["start_radius"] = start_radius
@@ -631,6 +635,8 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 				if not data.buildings.has(String(known.seen_buildings[id]["kind"])): # recursos raros
 					known.seen_buildings.erase(id)
 	s.update_visions(data)
+	if d.has("rts"):
+		s.rts = Rts.from_dict(d["rts"], s, data)
 	return s
 
 

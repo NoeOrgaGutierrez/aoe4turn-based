@@ -19,7 +19,8 @@ static func describe(slot: int, info: Dictionary) -> String:
 	var label: String = "Auto" if slot == SaveManager.AUTO_SLOT else str(slot)
 	match String(info["status"]):
 		"ok":
-			return "%s · %s · %s · Turno %d" % [label, info["name"], format_time(int(info["time"])), info["turn"]]
+			return "%s · %s · %s · %s" % [label, info["name"], format_time(int(info["time"])),
+				"Tiempo real, " + String(info["clock"]) if info.has("clock") else "Turno %d" % int(info["turn"])]
 		"incompatible":
 			return "%s · incompatible (guardado ilegible o de otra versión)" % label
 	return "%s · vacía" % label

@@ -4,6 +4,7 @@ extends SceneTree
 ## la cambia). Si recibe un código (y un nombre) como argumentos, se une a esa sala en vez de crearla. Sale al acabar la partida.
 ##   AOE_SERVIDOR=ws://127.0.0.1:8787 godot --headless --script tools/red/amigo_bot.gd -- [CODIGO [NOMBRE]]
 ## Con BOT_ESPERA=N tarda N segundos más en terminar cada turno, para probar lo que se ve mientras se le espera.
+## Con BOT_RTS=1 la sala que crea es en tiempo real (y si se une a una que lo sea, también juega).
 ## Con BOT_ALIADO=easy|normal|hard la sala que crea es de los dos juntos contra una máquina de esa dificultad.
 
 var _p: PartidaRed
@@ -21,9 +22,6 @@ func _run() -> void:
 	RedGuardado.carpeta = "user://amigo_bot"
 	_p = PartidaRed.new()
 	root.add_child(_p)
-	_s = GameSession.new()
-	_j = JuegoRed.new(_s, _p)
-	root.add_child(_j)
 	_p.fallo.connect(func(t: String) -> void: print("bot: ", t))
 	_p.sala_recibida.connect(_on_sala)
 	_p.amigo_entra.connect(func(n: String) -> void:
@@ -32,17 +30,14 @@ func _run() -> void:
 			_p.empezar_ya()
 		_on_sala(_p.sala))
 	_p.empieza.connect(func() -> void: _on_sala(_p.sala))
-	_j.turno_cambiado.connect(func() -> void: _jugar.call_deferred())
-	_s.game_over.connect(func(w: String) -> void:
-		print("bot: fin, gana ", w)
-		quit())
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	if args.is_empty():
 		var mesa: Array = [{"ai": "", "civ": "", "color": "", "team": 1}, {"ai": "", "civ": "", "color": "", "team": 2}]
 		if OS.get_environment("BOT_ALIADO") != "":
 			mesa[1]["team"] = 1
 			mesa.append({"ai": OS.get_environment("BOT_ALIADO"), "civ": "", "color": "", "team": 2})
-		_p.crear("Bot", 777, mesa, "llanura", 48, {"start_age": 2, "resources": "high"})
+		_p.crear("Bot", 777, mesa, "llanura", 48, {"start_age": 2, "resources": "high"}.merged(
+			{"mode": "rts"} if OS.get_environment("BOT_RTS") != "" else {}))
 	else:
 		_p.unirse(args[0], args[1] if args.size() > 1 else "Bot")
 
@@ -60,10 +55,44 @@ func _on_sala(sala: Dictionary) -> void:
 
 func _empezar(sala: Dictionary) -> void:
 	_jugando = true
+	var vivo: bool = String(sala.get("mesa", {}).get("opciones", {}).get("mode", "")) == "rts"
+	_s = RtsSession.new() if vivo else GameSession.new()
+	_j = JuegoRts.new(_s, _p) if vivo else JuegoRed.new(_s, _p)
+	root.add_child(_j)
+	_j.turno_cambiado.connect(func() -> void: _jugar.call_deferred())
+	_s.game_over.connect(func(w: String) -> void:
+		print("bot: fin, gana ", w)
+		quit())
 	_j.empezar(sala)
+	if vivo:
+		_j.aviso.connect(func(tipo: String, turno: int) -> void: print("bot: aviso ", tipo, " ", turno))
+		_jugar_vivo()
+		return
 	_s.hold_resolution = false
 	_j._al_dia()
 	_jugar()
+
+
+## En tiempo real: cada 2 s manda a los aldeanos parados a lo más cercano, encarga otro grupo y dice por dónde va.
+func _jugar_vivo() -> void:
+	while not _s.is_over():
+		await create_timer(2.0).timeout
+		var town: Building = null
+		for b: Building in _s.state.buildings.values():
+			if b.owner == _s.me and b.kind == "town_center":
+				town = b
+		if town != null and town.queue.size() < 2:
+			_s.queue_unit(town.id, "villager")
+		var tipo: int = 0
+		for u: Unit in _s.state.units.values():
+			if u.owner != _s.me or u.kind != "villager" or not u.is_idle():
+				continue
+			var cerca: Array = _s.state.resources.values().filter(func(r: ResourceNode) -> bool: return r.type == ["food", "wood"][tipo % 2])
+			tipo += 1
+			cerca.sort_custom(func(a: ResourceNode, b: ResourceNode) -> bool: return (a.pos - u.pos).length_squared() < (b.pos - u.pos).length_squared())
+			if not cerca.is_empty():
+				_s.order_gather([u.id] as Array[int], cerca[0].id)
+		print("bot: pulso %d, suma %d, %s" % [_s.state.rts.tick, _s.state.rts.checksum(_s.state), _j._estado()])
 
 
 var _turno_hecho: int = 0

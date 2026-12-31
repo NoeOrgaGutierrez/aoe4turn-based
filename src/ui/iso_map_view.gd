@@ -2111,7 +2111,7 @@ class _EntityDrawer extends Node2D:
 			if not view.art.has_entry(icon):
 				icon = "icon/villager"
 			total = maxi(total, 1)
-			var ratio: float = clampf(1.0 - float(item.get("remaining", 0)) / float(total), 0.0, 1.0)
+			var ratio: float = clampf(1.0 - (float(item.get("remaining", 0)) - b.ticked) / float(total), 0.0, 1.0)
 			var bar := Rect2(Vector2(center.x - 20, top + 12), Vector2(40, 6))
 			if model != "":
 				draw_texture(view.art.portrait_texture(model, view.team_color(b.owner), 28), Vector2(center.x - 14, top - 18))

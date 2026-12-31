@@ -72,7 +72,7 @@ func refresh() -> void:
 	if count == 0:
 		info += "Aún no tienes ninguno: entrena uno para que salga."
 	elif to != null:
-		info += "Tienes %d y el camino son unos %d turnos." % [count, Trade.trip_turns(data, market, to)]
+		info += "Tienes %d y el camino son unos %s." % [count, IconText.wait_text(Trade.trip_turns(data, market, to))]
 	_line(info)
 	var send: Button = add_button("Enviar", _send, _body)
 	send.name = "Enviar"

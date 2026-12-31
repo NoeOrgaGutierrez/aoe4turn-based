@@ -9,6 +9,7 @@ extends Node2D
 ## Punto activo (punta) de la flecha dibujada en `ui/cursor`; el reloj lo tiene en el centro.
 const ARROW_HOTSPOT := Vector2(5, 4)
 const WAIT_HOTSPOT := Vector2(16, 16)
+const LIVE_SHORTCUTS := "Espacio: parar el tiempo o seguir (parado también puedes dar órdenes)\nIntro: ir al siguiente grupo de aldeanos parado\nInicio: centrar en el centro urbano (otra vez: en el siguiente)\nF2: ver todas las mejoras\nCtrl y clic derecho: las tropas avanzan y pelean con lo que encuentran\nClic derecho mantenido y arrastrar: poner a las tropas en formación mirando hacia allí\nMayús y clic en una tropa: añadirla a la selección o quitarla\nMayús al dar una orden o colocar un edificio: encolarlo detrás de lo que ya tiene\nSupr: cancelar orden, cola u obra, o eliminar el edificio\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar"
 
 var session: GameSession = GameSession.new()
 
@@ -141,9 +142,32 @@ func _enter_game() -> void:
 
 func _start_new(seed_value: int, players: Array, map_type: String = "", map_size: int = 0, options: Dictionary = {}) -> void:
 	_enter_game()
+	if String(options.get("mode", "")) == "rts":
+		_go_live()
 	session.hold_resolution = true # la vista libera la resolución al acabar las animaciones
 	session.new_match(seed_value, players, map_type, map_size, options)
 	_wire()
+
+
+## Partida en tiempo real: otra sesión y otra forma de dibujar el mapa. Todo lo demás es lo mismo.
+func _go_live() -> void:
+	var live := RtsSession.new()
+	live.me = session.me
+	live.rival_ai_enabled = session.rival_ai_enabled
+	session = live
+	var fresh := RtsMapView.new()
+	fresh.camera = camera
+	var at: int = view.get_index()
+	remove_child(view)
+	view.queue_free()
+	fresh.name = "IsoMapView"
+	add_child(fresh)
+	move_child(fresh, at)
+	view = fresh
+
+
+func _live() -> RtsSession:
+	return session as RtsSession
 
 
 ## Carga la ranura y empieza a jugar con ella. Si no se puede (incompatible, vacía) avisa y se queda donde estaba.
@@ -153,6 +177,8 @@ func _start_loaded(slot: int) -> bool:
 		_notify("No se puede cargar la ranura: guardado incompatible o vacío.")
 		return false
 	_enter_game()
+	if r["state"].rts != null:
+		_go_live()
 	session.hold_resolution = true
 	if not session.load_game(r["state"]):
 		return false
@@ -175,9 +201,10 @@ func _wire() -> void:
 	_center_on_start()
 	hud.minimap.bind(session, view, camera)
 	hud.minimap.view_requested.connect(camera.center_on)
-	var tip := CombatTip.new()
-	hud.add_child(tip)
-	tip.bind(session, view, selection)
+	if _live() == null: # cuenta el combate por turnos
+		var tip := CombatTip.new()
+		hud.add_child(tip)
+		tip.bind(session, view, selection)
 	selection.selection_changed.connect(_on_selection_changed)
 	selection.building_selected.connect(_on_building_selected)
 	selection.center_selected_requested.connect(_on_center_selected)
@@ -208,6 +235,7 @@ func _wire() -> void:
 	selection.groups_changed.connect(hud.refresh_groups)
 	hud.refresh_groups()
 	hud.move_requested.connect(selection.start_move)
+	hud.advance_requested.connect(selection.start_advance)
 	selection.message.connect(hud.show_message)
 	view.animation_finished.connect(session.finish_resolution)
 	view.animation_finished.connect(func() -> void:
@@ -236,8 +264,35 @@ func _wire() -> void:
 	else:
 		hud.surrender_confirmed.connect(session.surrender)
 	session.game_over.connect(_on_game_over)
-	if session.watching:
+	if _live() != null:
+		_live().ticked.connect(_on_ticked)
+		hud.rts_bar.pause_pressed.connect(_toggle_pause)
+		if session.watching:
+			hud.watch_table.player_pressed.connect(_center_on_base)
+	elif session.watching:
 		_wire_watch()
+
+
+## Parar el tiempo o dejarlo correr; en línea, para todos.
+func _toggle_pause() -> void:
+	if session.is_over():
+		return
+	if _juego_red != null: # se para para todos
+		(_juego_red as JuegoRts).pausar(not _live().paused)
+		return
+	_live().paused = not _live().paused
+	hud.refresh()
+
+
+## Lo que ha pasado en un pulso: novedades, mensajes y música.
+func _on_ticked(events: Array[Dictionary]) -> void:
+	if events.is_empty():
+		return
+	_situacion.apuntar(events, session.state, _music_player())
+	if session.watching:
+		return
+	hud.feed(events)
+	_tell(events)
 
 
 ## Partida entre máquinas: los turnos pasan solos y los mandos están en `WatchBar`.
@@ -268,6 +323,10 @@ func _apply_view_options(options: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
+	if _started and _live() != null:
+		if not _menu_open():
+			_live().advance(delta)
+		return
 	if _started:
 		_end_if_arrived()
 	if not _started or not session.watching:
@@ -330,6 +389,11 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	if _message_turn != session.state.turn: # cada aviso dura un turno, aunque nadie pulse nada que lo quite
 		_message_turn = session.state.turn
 		hud.show_message("")
+	_tell(events)
+
+
+## Avisos de lo que ha pasado en `events`: avances de era, envíos, reliquias y dinastías.
+func _tell(events: Array[Dictionary]) -> void:
 	var news: String = Hud.ages_news(session.state, session.data, events, session.me)
 	if news != "": # antes que lo propio, que manda si coinciden
 		hud.show_message(news)
@@ -343,7 +407,7 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 			hud.show_message("Has recibido %s%s." % [what, session.state.of_whom(String(event["owner"]), session.data)] if got
 				else "Tu envío ha llegado: %s para %s." % [what, session.state.name_of(String(event["to"]), session.data)])
 		elif String(event.get("type", "")) == "relic" and String(event.get("owner", "")) == session.me:
-			hud.show_message("Has recogido una reliquia: tus torres pegan más y da oro cada turno.")
+			hud.show_message("Has recogido una reliquia: tus torres pegan más y da oro %s." % ("cada turno" if _live() == null else IconText.in_time("cada turno")))
 		elif String(event.get("type", "")) == "dynasty_choice_required" \
 				and String(event.get("owner", "")) == session.me:
 			_show_dynasty_choice(int(event["age"]), event.get("options", []))
@@ -368,6 +432,8 @@ func _show_dynasty_choice(age: int, choices: Array) -> void:
 ## Autoguardado de cada turno, en su ranura. Se guarda el estado ya resuelto, no uno a medias.
 func _autosave(_turn: int) -> void:
 	if session.is_over() or _juego_red != null: # en red la partida vive en el servidor
+		return
+	if _live() != null and session.state.turn % int(session.data.rts["autosave_turns"]) != 0:
 		return
 	if SaveManager.autosave(session.state, _ui_state()):
 		_unsaved = false
@@ -526,9 +592,26 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			or not find_children("*", "EndScreen", false, false).is_empty():
 		return
 	if session.watching and k.keycode in [KEY_ENTER, KEY_KP_ENTER]:
-		hud.watch_bar.toggle()
+		if hud.watch_bar != null:
+			hud.watch_bar.toggle()
 		get_viewport().set_input_as_handled()
 		return
+	if _live() != null:
+		match k.keycode:
+			KEY_SPACE:
+				_toggle_pause()
+			KEY_F1:
+				hud.show_shortcuts(LIVE_SHORTCUTS)
+			_:
+				_order_key(k)
+				return
+		get_viewport().set_input_as_handled()
+		return
+	_order_key(k)
+
+
+## Las demás teclas, iguales en los dos modos.
+func _order_key(k: InputEventKey) -> void:
 	if view.animator is TurnShow and not (session.watching and k.keycode == KEY_ESCAPE):
 		if k.keycode == KEY_SPACE: # las demás teclas no hacen nada: así no se salta el turno sin querer
 			view.skip_animation()
@@ -641,6 +724,9 @@ func _notify(text: String) -> void:
 ## Vuelve al menú principal: sustituye esta escena por una nueva (también vale si no es la escena actual).
 func _reload() -> void:
 	remove_from_group("main")
+	if _live() != null:
+		_live().close()
+		IconText.turn_seconds = 0.0
 	var fresh: Node = (load(scene_file_path) as PackedScene).instantiate()
 	var was_current: bool = get_tree().current_scene == self
 	get_parent().add_child.call_deferred(fresh)
@@ -703,7 +789,7 @@ func _on_end_turn_pressed() -> void:
 	elif next.has("building"):
 		_go_to_building(next["building"])
 		hud.refresh()
-	else:
+	elif _live() == null:
 		_end_when_arrived()
 
 
@@ -718,7 +804,7 @@ func _go_to_building(id: int) -> void:
 
 ## Terminar turno de todas formas, aunque quede algo por ordenar.
 func _on_force_end_turn_pressed() -> void:
-	if session.is_resolving or session.is_over():
+	if session.is_resolving or session.is_over() or _live() != null:
 		return
 	_end_when_arrived()
 
@@ -826,7 +912,13 @@ func _start_network(sala: Dictionary) -> void:
 	for m: Node in find_children("*", "MenuLayer", false, false):
 		m.queue_free()
 	_enter_game()
-	_juego_red = JuegoRed.new(session, _red)
+	var mesa: Dictionary = sala["mesa"] if sala.get("mesa") is Dictionary else {}
+	var opciones: Dictionary = mesa["opciones"] if mesa.get("opciones") is Dictionary else {}
+	if String(opciones.get("mode", "")) == "rts":
+		_go_live()
+		_juego_red = JuegoRts.new(session, _red)
+	else:
+		_juego_red = JuegoRed.new(session, _red)
 	_juego_red.name = "JuegoRed"
 	add_child(_juego_red)
 	_juego_red.estado_texto.connect(hud.set_status)

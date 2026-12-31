@@ -61,6 +61,8 @@ var build_kind: String = ""
 var relocate_building_id: int = -1
 ## Modo "Mover": el siguiente clic izquierdo en el mapa da la orden (y solo entonces se dibuja la ruta).
 var move_mode: bool = false
+## En tiempo real, el sitio que se elija en ese modo es para avanzar peleando.
+var advancing: bool = false
 ## En ese modo ya se ha encolado algo: se sigue encolando hasta soltar Mayús.
 var _chaining: bool = false
 var _press_pos: Vector2 = Vector2.ZERO
@@ -143,7 +145,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				if session.set_rally_point(selected_building, c):
 					view.add_marker("rally", c)
 		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed and not selected.is_empty():
-			if not _start_aim(mb):
+			if mb.ctrl_pressed and _can_advance():
+				_advance_to(get_global_mouse_position())
+				cancel_move()
+			elif not _start_aim(mb):
 				if not (mb.shift_pressed and _queue_at(get_global_mouse_position())):
 					_order_at(get_global_mouse_position())
 				cancel_move()
@@ -168,6 +173,27 @@ func _update_cursor() -> void:
 	Input.set_default_cursor_shape(Input.CURSOR_CROSS if aim else Input.CURSOR_ARROW)
 
 
+## Modo «Atacar al avanzar» (solo en tiempo real): el clic siguiente dice hasta dónde.
+func start_advance() -> void:
+	if _can_advance():
+		start_move()
+		advancing = true
+		message.emit("Pulsa en el mapa hasta dónde avanzan peleando (clic derecho o Esc cancela)")
+
+
+func _can_advance() -> bool:
+	return session is RtsSession and selected.any(func(id: int) -> bool:
+		return session.state.units.has(id) and session.data.is_military(session.state.units[id].kind))
+
+
+func _advance_to(mouse: Vector2) -> void:
+	var cell: Vector2i = view.world_to_cell(mouse)
+	if session.state.map.in_bounds(cell):
+		(session as RtsSession).order_advance(selected, cell)
+		view.add_marker("attack", cell)
+		_sonar_orden()
+
+
 ## Activa el modo "Mover" con las unidades seleccionadas.
 func start_move() -> void:
 	if session == null or selected.is_empty() or session.is_resolving:
@@ -178,6 +204,7 @@ func start_move() -> void:
 
 func cancel_move() -> void:
 	_chaining = false
+	advancing = false
 	if not move_mode:
 		return
 	move_mode = false
@@ -189,6 +216,10 @@ func cancel_move() -> void:
 func _move_input(event: InputEvent) -> bool:
 	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 		var button: int = (event as InputEventMouseButton).button_index
+		if button == MOUSE_BUTTON_LEFT and advancing:
+			_advance_to(get_global_mouse_position())
+			cancel_move()
+			return true
 		if button == MOUSE_BUTTON_LEFT:
 			if _start_aim(event as InputEventMouseButton):
 				return true
@@ -928,6 +959,8 @@ func _update_preview() -> void:
 	var chain: bool = cell.x >= 0 and Input.is_key_pressed(KEY_SHIFT) \
 		and ids.any(func(id: int) -> bool: return not (session.state.units[id] as Unit).is_idle())
 	var look: Vector2i = _aim_look()
+	if session is RtsSession and not chain and look == Vector2i.ZERO:
+		cell = Vector2i(-1, -1) # van ya: la ruta solo se enseña al ponerlas en formación
 	var key: Array = [cell, ids, chain, look]
 	if key == _preview_key:
 		return
@@ -938,6 +971,9 @@ func _update_preview() -> void:
 		view.set_preview(-1, [] as Array[Vector2i], 0)
 		return
 	var pv: Dictionary = session.preview_group(ids, cell, look)
+	if session is RtsSession:
+		view.set_preview(pv["unit_id"], [] as Array[Vector2i], 0, [] as Array[int], pv["places"])
+		return
 	view.set_preview(pv["unit_id"], pv["path"], pv["turns"], pv["stops"], pv["places"])
 
 

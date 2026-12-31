@@ -35,6 +35,8 @@ var fauna_data: Dictionary = {}
 var world_data: Dictionary = {}
 ## Opciones que se eligen al crear la partida (`data/match_options.json`, `docs/diseño/opciones.md`).
 var options_data: Dictionary = {}
+## Ritmo y combate del modo en tiempo real (`Rts`).
+var rts: Dictionary = {}
 ## Las de la partida en curso, ya limpias (`use_options`), y lo que cambian.
 var start_age: int = 1
 var end_age: int = 0 # 0 = la última que haya
@@ -70,6 +72,7 @@ func load_all(dir: String = "res://data") -> bool:
 	fauna_data = _read(dir + "/fauna.json")
 	world_data = _read(dir + "/world.json")
 	options_data = _read(dir + "/match_options.json")
+	rts = _read(dir + "/rts.json")
 	_base_layout = {}
 	_size_overridden = false
 	use_options({})
@@ -1313,6 +1316,8 @@ func option_values(id: String) -> Array[Dictionary]:
 ## Las opciones que no son las de siempre, para enseñarlas: «Ritmo: Rápido · Era final: Edad del Hierro»; "" si no hay ninguna.
 func options_text(chosen: Dictionary) -> String:
 	var out: PackedStringArray = []
+	if String(chosen.get("mode", "")) == "rts":
+		out.append("Tiempo real (RTS)")
 	for id in option_ids():
 		for v in option_values(id):
 			if chosen.has(id) and str(v["value"]) == _plain(chosen[id]) and str(option_default(id)) != str(v["value"]):

@@ -3,7 +3,8 @@
 ## Core Principles
 
 ### I. Originalidad (NO NEGOCIABLE)
-El juego es un título de estrategia por turnos original inspirado en el género RTS histórico.
+El juego es un título de estrategia por turnos original inspirado en el género RTS histórico, con un modo aparte en tiempo real
+(`docs/diseño/tiempo_real.md`).
 - NO se usan nombres, textos, arte, audio, iconos, mapas ni otros recursos de Age of Empires
   ni de ningún otro juego comercial.
 - Las civilizaciones, unidades y edificios pueden basarse en la historia real, pero sus nombres
