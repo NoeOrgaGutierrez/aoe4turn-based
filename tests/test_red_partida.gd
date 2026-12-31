@@ -500,7 +500,9 @@ func test_tres_personas_y_una_maquina_llegan_a_lo_mismo() -> void:
 				continue
 			var s: GameSession = srv.juegos[i][0]
 			assert_true(s.my_turn(), "turno %d, plaza %d" % [turn, i])
-			s.order_explore([_explorador(s).id] as Array[int])
+			var scouts: Array = s.state.units.values().filter(func(u: Unit) -> bool: return u.owner == s.me and u.kind == "scout")
+			if not scouts.is_empty(): # en cuatro turnos se lo pueden haber matado
+				s.order_explore([scouts[0].id] as Array[int])
 			srv.juegos[i][2].terminar_turno()
 			srv.repartir()
 		assert_true(srv.iguales(), "turno %d" % turn)
