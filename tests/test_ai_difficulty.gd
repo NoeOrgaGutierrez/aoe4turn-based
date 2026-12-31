@@ -19,7 +19,7 @@ func _rival_villagers(s: GameSession) -> int:
 func test_los_tres_niveles_salen_de_los_datos() -> void:
 	var d := GameData.new()
 	assert_true(d.load_all(), "datos válidos: %s" % str(d.errors))
-	assert_eq(d.ai_difficulties(), ["easy", "normal", "hard"] as Array[String], "tres niveles")
+	assert_eq(d.ai_difficulties(), ["easy", "normal", "hard", "devil"] as Array[String], "cuatro niveles")
 	assert_eq(d.ai_default_difficulty(), "normal", "normal por defecto")
 	assert_eq(d.ai_param("villager_target", "easy"), 20)
 	assert_eq(d.ai_param("villager_target", "normal"), 36)

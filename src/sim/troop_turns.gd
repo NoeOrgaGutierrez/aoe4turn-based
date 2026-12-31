@@ -31,8 +31,8 @@ static func civilians(state: GameState, data: GameData) -> Array[int]:
 
 ## Hace ya las órdenes de `ids`. Los que atacan van de uno en uno, primero los que tiran de más lejos, y paran en cuanto cae el
 ## objetivo; los demás andan a la vez. Los aldeanos andan hacia su trabajo; lo que hagan allí se cuenta al cerrar la ronda. Devuelve los
-## sucesos, en el orden en que pasan.
-static func act(state: GameState, data: GameData, ids: Array[int]) -> Array[Dictionary]:
+## sucesos, en el orden en que pasan. `seer`: solo pone al día lo que ve ese bando (la máquina da muchas órdenes seguidas; `finish` lo hace para todos).
+static func act(state: GameState, data: GameData, ids: Array[int], seer: String = "") -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	TurnResolver._remove_dead(state)
 	var fighters: Array[Unit] = []
@@ -54,7 +54,7 @@ static func act(state: GameState, data: GameData, ids: Array[int]) -> Array[Dict
 	_strike_all(state, data, fighters, out)
 	_walk(state, data, walkers, out)
 	out.append_array(TurnResolver.walk_to_work(state, data, workers))
-	_settle(state, data, out)
+	_settle(state, data, out, seer)
 	return out
 
 
@@ -71,7 +71,7 @@ static func finish(state: GameState, data: GameData, who: String) -> Array[Dicti
 	ids.sort()
 	for id in ids:
 		var u: Unit = state.units[id]
-		if u.owner != who or u.acted == Unit.ACT_STRUCK or not is_troop(data, u) or (u.is_idle() and not machine):
+		if u.owner != who or u.acted == Unit.ACT_STRUCK or not is_troop(data, u) or (u.is_idle() and (not machine or u.guard)):
 			continue
 		if u.is_idle() and u.spent > 0:
 			u.acted = Unit.ACT_HALTED # se queda donde la han puesto: solo pega a quien tenga a tiro
@@ -90,7 +90,7 @@ static func finish(state: GameState, data: GameData, who: String) -> Array[Dicti
 	if machine:
 		for id in ids: # a quien ha acabado al lado de un enemigo sin pegar no se le escapa el golpe
 			var u: Unit = state.units.get(id)
-			if u == null or u.dead or u.owner != who or u.acted == Unit.ACT_STRUCK or not _soldier(data, u):
+			if u == null or u.dead or u.owner != who or u.acted == Unit.ACT_STRUCK or u.guard or not _soldier(data, u):
 				continue
 			TurnResolver._hold_aim(state, data, TurnResolver._chase(u, null, null))
 			if u.attack_unit_id >= 0 and _worth(state, data, u, state.units[u.attack_unit_id]):
@@ -183,11 +183,14 @@ static func _blows(state: GameState, data: GameData, men: Array[Unit], out: Arra
 			u.acted = Unit.ACT_HALTED
 
 
-static func _settle(state: GameState, data: GameData, events: Array[Dictionary]) -> void:
+static func _settle(state: GameState, data: GameData, events: Array[Dictionary], seer: String = "") -> void:
 	if events.is_empty():
 		return
 	for ev in events:
 		if ev["type"] == "moved":
 			Treasures.claim(state, (state.units[ev["unit_id"]] as Unit).owner, ev["path"])
 	TurnResolver._count_stats(state, events)
-	state.update_visions(data)
+	if seer == "":
+		state.update_visions(data)
+	elif state.vision_of(seer) != null and events.any(func(ev: Dictionary) -> bool: return ev["type"] == "moved"):
+		state.vision_of(seer).update(state, data)
