@@ -1,0 +1,31 @@
+{
+  "resources": {
+    "name": "Recursos",
+    "default": "normal",
+    "values": {
+      "low": { "name": "Escasos", "description": "Menos reservas al empezar y menos en cada árbol, mina y animal.", "stocks_pct": 60, "amount_pct": 70 },
+      "normal": { "name": "Normales", "description": "Las reservas y el mapa de siempre.", "stocks_pct": 100, "amount_pct": 100 },
+      "high": { "name": "Abundantes", "description": "El doble de reservas y la mitad más en el mapa.", "stocks_pct": 200, "amount_pct": 150 },
+      "very_high": { "name": "Muy abundantes", "description": "Cuatro veces las reservas y el doble en el mapa.", "stocks_pct": 400, "amount_pct": 200 }
+    }
+  },
+  "pace": {
+    "name": "Ritmo",
+    "default": "normal",
+    "values": {
+      "slow": { "name": "Lento", "description": "Partida más larga: se recoge más despacio y todo tarda la mitad más.", "gather_pct": 75, "work_pct": 150 },
+      "normal": { "name": "Normal", "description": "Unos 100 turnos.", "gather_pct": 100, "work_pct": 100 },
+      "fast": { "name": "Rápido", "description": "Se recoge la mitad más y todo tarda un tercio menos.", "gather_pct": 150, "work_pct": 67 },
+      "very_fast": { "name": "Muy rápido", "description": "Se recoge el doble y todo tarda la mitad.", "gather_pct": 200, "work_pct": 50 }
+    }
+  },
+  "start_age": {
+    "name": "Era inicial",
+    "description": "Todos empiezan en esta era, con las mejoras de las anteriores hechas y más reservas.",
+    "stocks_pct_per_age": 50
+  },
+  "end_age": {
+    "name": "Era final",
+    "description": "Nadie puede avanzar más allá de esta era."
+  }
+}

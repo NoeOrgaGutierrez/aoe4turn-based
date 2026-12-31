@@ -1,0 +1,110 @@
+{
+  "wood_axes": {
+    "name": "Hachas de piedra", "description": "Los leñadores recogen un 20 % más de madera.",
+    "building": "lumber_camp", "icon": "ui/wood", "age": 1, "cost": { "wood": 100 }, "turns": 3,
+    "effects": [{ "type": "gather_mult", "target": "wood", "value": 1.2 }]
+  },
+  "wood_saw": {
+    "name": "Sierra", "description": "Otro 20 % más de madera.",
+    "building": "lumber_camp", "icon": "ui/wood", "age": 3, "cost": { "wood": 200, "gold": 100 }, "turns": 4,
+    "requires": "wood_axes",
+    "effects": [{ "type": "gather_mult", "target": "wood", "value": 1.2 }]
+  },
+  "mining_picks": {
+    "name": "Picos de piedra", "description": "Los mineros recogen un 20 % más de oro y piedra.",
+    "building": "mining_camp", "icon": "ui/stone", "age": 1, "cost": { "wood": 100 }, "turns": 3,
+    "effects": [
+      { "type": "gather_mult", "target": "gold", "value": 1.2 },
+      { "type": "gather_mult", "target": "stone", "value": 1.2 }
+    ]
+  },
+  "mining_drills": {
+    "name": "Taladros", "description": "Otro 20 % más de oro y piedra.",
+    "building": "mining_camp", "icon": "ui/stone", "age": 3, "cost": { "wood": 200, "gold": 100 }, "turns": 4,
+    "requires": "mining_picks",
+    "effects": [
+      { "type": "gather_mult", "target": "gold", "value": 1.2 },
+      { "type": "gather_mult", "target": "stone", "value": 1.2 }
+    ]
+  },
+  "plough": {
+    "name": "Arado", "description": "Granjas y bayas dan un 20 % más de comida.",
+    "building": "mill", "icon": "ui/food", "age": 2, "cost": { "food": 100, "wood": 50 }, "turns": 3,
+    "effects": [{ "type": "gather_mult", "target": "food", "value": 1.2 }]
+  },
+  "irrigation": {
+    "name": "Riego", "description": "Otro 20 % más de comida.",
+    "building": "mill", "icon": "ui/food", "age": 3, "cost": { "food": 200, "gold": 100 }, "turns": 4,
+    "requires": "plough",
+    "effects": [{ "type": "gather_mult", "target": "food", "value": 1.2 }]
+  },
+  "baskets": {
+    "name": "Cestas", "description": "Los aldeanos cargan 5 más.",
+    "building": "town_center", "icon": "ui/villager", "age": 1, "cost": { "food": 100 }, "turns": 3,
+    "effects": [{ "type": "carry_add", "target": "villager", "value": 5 }]
+  },
+  "melee_1": {
+    "name": "Armas de bronce", "description": "Infantería, lanceros y caballería: +1 de ataque.",
+    "building": "blacksmith", "icon": "ui/swordsman", "age": 2, "cost": { "food": 150, "gold": 50 }, "turns": 4,
+    "effects": [
+      { "type": "stat_add", "target": "infantry", "stat": "attack", "value": 1 },
+      { "type": "stat_add", "target": "spear", "stat": "attack", "value": 1 },
+      { "type": "stat_add", "target": "cavalry", "stat": "attack", "value": 1 }
+    ]
+  },
+  "melee_2": {
+    "name": "Armas de acero", "description": "Infantería, lanceros y caballería: otro +1 de ataque.",
+    "building": "blacksmith", "icon": "ui/swordsman", "age": 4, "cost": { "food": 300, "gold": 150 }, "turns": 5,
+    "requires": "melee_1",
+    "effects": [
+      { "type": "stat_add", "target": "infantry", "stat": "attack", "value": 1 },
+      { "type": "stat_add", "target": "spear", "stat": "attack", "value": 1 },
+      { "type": "stat_add", "target": "cavalry", "stat": "attack", "value": 1 }
+    ]
+  },
+  "ranged_1": {
+    "name": "Puntería", "description": "Arqueros y armas de fuego: +1 de ataque.",
+    "building": "blacksmith", "icon": "ui/archer", "age": 2, "cost": { "wood": 150, "gold": 50 }, "turns": 4,
+    "effects": [
+      { "type": "stat_add", "target": "archer", "stat": "attack", "value": 1 },
+      { "type": "stat_add", "target": "gun", "stat": "attack", "value": 1 }
+    ]
+  },
+  "ranged_2": {
+    "name": "Tiro certero", "description": "Arqueros y armas de fuego: otro +1 de ataque.",
+    "building": "blacksmith", "icon": "ui/archer", "age": 4, "cost": { "wood": 300, "gold": 150 }, "turns": 5,
+    "requires": "ranged_1",
+    "effects": [
+      { "type": "stat_add", "target": "archer", "stat": "attack", "value": 1 },
+      { "type": "stat_add", "target": "gun", "stat": "attack", "value": 1 }
+    ]
+  },
+  "armor_1": {
+    "name": "Tropas curtidas", "description": "Todas las unidades terrestres: +10 % de vida.",
+    "building": "blacksmith", "icon": "ui/blacksmith", "age": 2, "cost": { "food": 150, "gold": 100 }, "turns": 4,
+    "effects": [{ "type": "stat_mult", "target": "land", "stat": "hp", "value": 1.1 }]
+  },
+  "armor_2": {
+    "name": "Tropas veteranas", "description": "Todas las unidades terrestres: otro +10 % de vida.",
+    "building": "blacksmith", "icon": "ui/blacksmith", "age": 4, "cost": { "food": 300, "gold": 200 }, "turns": 5,
+    "requires": "armor_1",
+    "effects": [{ "type": "stat_mult", "target": "land", "stat": "hp", "value": 1.1 }]
+  },
+  "evolve_archer": { "unit": "archer", "building": "archery_range", "age": 2, "cost": { "food": 50, "wood": 25 }, "turns": 2 },
+  "evolve_crossbowman": { "unit": "crossbowman", "building": "archery_range", "age": 3, "cost": { "food": 100, "gold": 100 }, "turns": 3, "requires": "evolve_archer" },
+  "evolve_musketeer": { "unit": "musketeer", "building": "archery_range", "age": 4, "cost": { "food": 175, "gold": 225 }, "turns": 4, "requires": "evolve_crossbowman" },
+  "evolve_rifleman": { "unit": "rifleman", "building": "archery_range", "age": 5, "cost": { "food": 250, "gold": 350 }, "turns": 4, "requires": "evolve_musketeer" },
+  "evolve_soldier": { "unit": "soldier", "building": "archery_range", "age": 6, "cost": { "food": 400, "gold": 500 }, "turns": 5, "requires": "evolve_rifleman" },
+  "evolve_spearman": { "unit": "spearman", "building": "barracks", "age": 2, "cost": { "food": 50, "wood": 25 }, "turns": 2 },
+  "evolve_swordsman": { "unit": "swordsman", "building": "barracks", "age": 3, "cost": { "food": 100, "gold": 100 }, "turns": 3, "requires": "evolve_spearman" },
+  "evolve_halberdier": { "unit": "halberdier", "building": "barracks", "age": 4, "cost": { "food": 175, "gold": 225 }, "turns": 4, "requires": "evolve_swordsman" },
+  "evolve_machine_gunner": { "unit": "machine_gunner", "building": "barracks", "age": 5, "cost": { "food": 250, "gold": 350 }, "turns": 4, "requires": "evolve_halberdier" },
+  "evolve_anti_tank": { "unit": "anti_tank", "building": "barracks", "age": 6, "cost": { "food": 400, "gold": 500 }, "turns": 5, "requires": "evolve_machine_gunner" },
+  "evolve_knight": { "unit": "knight", "building": "stable", "age": 3, "cost": { "food": 125, "gold": 125 }, "turns": 3 },
+  "evolve_cuirassier": { "unit": "cuirassier", "building": "stable", "age": 4, "cost": { "food": 225, "gold": 275 }, "turns": 4, "requires": "evolve_knight" },
+  "evolve_dragoon": { "unit": "dragoon", "building": "stable", "age": 5, "cost": { "food": 325, "gold": 400 }, "turns": 4, "requires": "evolve_cuirassier" },
+  "evolve_tank": { "unit": "tank", "building": "stable", "age": 6, "cost": { "food": 500, "gold": 700 }, "turns": 6, "requires": "evolve_dragoon" },
+  "evolve_cannon": { "unit": "cannon", "building": "siege_workshop", "age": 4, "cost": { "wood": 175, "gold": 225 }, "turns": 4 },
+  "evolve_artillery": { "unit": "artillery", "building": "siege_workshop", "age": 5, "cost": { "wood": 250, "gold": 350 }, "turns": 4, "requires": "evolve_cannon" },
+  "evolve_rocket_launcher": { "unit": "rocket_launcher", "building": "siege_workshop", "age": 6, "cost": { "wood": 350, "gold": 550 }, "turns": 5, "requires": "evolve_artillery" }
+}
