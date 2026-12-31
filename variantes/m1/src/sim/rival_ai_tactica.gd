@@ -7,8 +7,6 @@ extends RefCounted
 const NONE := Pathfinder.NO_CELL
 ## Lo que vale rematar, en % del valor de la víctima: deja de pegar, de contestar y de cortar el paso.
 const KILL_PCT := 35
-## Más de este `ratio`, va a por todas.
-const CRUSH := 220
 
 var _ai: RivalAI
 var _state: GameState
@@ -21,37 +19,79 @@ var _stops: Dictionary = {}
 var _bold: bool = false
 
 
-## Pelea con `men` contra `foes` este turno: da los golpes que convienen y coloca a los demás.
+## Maneras de jugar el turno que ensaya: la de las demás dificultades (`spread`), golpe a golpe con más o menos cuidado, esperar defendiéndose y
+## apartarse.
+enum Style { SPREAD, STRIKE, CAREFUL, ALL_IN, HOLD, LEAVE }
+
+var _fear: int = 0
+var _care: int = 100
+
+
+## Pelea con `men` contra `foes` este turno: ensaya cada manera de jugarlo y hace la que mejor acaba.
 static func fight(ai: RivalAI, men: Array[Unit], foes: Array[Unit]) -> void:
+	var ready: Array[Unit] = men.filter(func(u: Unit) -> bool: return not u.dead and u.acted != Unit.ACT_STRUCK)
+	if ready.is_empty() or foes.is_empty():
+		return
+	var mem: Dictionary = ai._mem()
+	var before: Array = mem.get("standoff", [0, -1]) # turnos seguidos frente a frente sin que nadie pegue, y el último
+	var waited: int = int(before[0]) if ai._state.turn - int(before[1]) <= 1 else 0
+	var style: int = RivalAIEnsayo.best(ai, ready, foes, waited >= ai._p("tactics_patience"))
+	play(ai, ready, foes, style)
+	var hit: bool = ready.any(func(u: Unit) -> bool: return u.dead or u.acted == Unit.ACT_STRUCK) or style == Style.SPREAD
+	if hit:
+		waited = 0
+	elif int(before[1]) != ai._state.turn:
+		waited += 1
+	mem["standoff"] = [waited, ai._state.turn]
+
+
+## De camino, el que va delante anda primero: si descubre a alguien, los demás aún pueden elegir qué hacer este turno.
+static func look_ahead(ai: RivalAI, men: Array[Unit], at: Vector2i) -> void:
+	var lead: Unit = null
+	for u in men:
+		if u.acted == Unit.ACT_FREE and not u.is_idle() and (lead == null or RivalAI._cheb(u.pos, at) < RivalAI._cheb(lead.pos, at)):
+			lead = u
+	if lead == null or men.size() < 2:
+		return
+	ai._s.act_ai([lead.id] as Array[int])
+	var foes: Array[Unit] = RivalAIGuerra.visible_foes(ai).filter(func(f: Unit) -> bool:
+		return f.attack > 0 and ai._data.is_military(f.kind) and RivalAI._cheb(f.pos, lead.pos) <= RivalAIGuerra.LOCAL)
+	if not foes.is_empty():
+		fight(ai, men, foes)
+
+
+## Juega el turno de `men` a la manera `style`.
+static func play(ai: RivalAI, men: Array[Unit], foes: Array[Unit], style: int) -> void:
+	if style == Style.SPREAD:
+		RivalAIGuerra.spread(ai, men, foes)
+		return
 	var t := RivalAITactica.new()
 	t._ai = ai
 	t._state = ai._state
 	t._data = ai._data
 	t._towers = CombatForecast._known_towers(ai._state, ai._data, ai._vision, ai.who)
-	t._fight(men, foes)
+	t._fear = 50 if style == Style.CAREFUL else 0
+	t._care = 60 if style == Style.ALL_IN else 100
+	t._bold = style == Style.ALL_IN
+	t._fight(men, foes, style)
 
 
-func _fight(men: Array[Unit], foes: Array[Unit]) -> void:
-	var mem: Dictionary = _ai._mem()
+func _fight(men: Array[Unit], foes: Array[Unit], style: int) -> void:
 	_look()
-	var free: Array[Unit] = men.filter(func(u: Unit) -> bool: return not u.dead and u.acted != Unit.ACT_STRUCK)
+	if style == Style.HOLD:
+		for u in men:
+			_hold(u)
+		return
+	var free: Array[Unit] = men.duplicate()
 	var targets: Array[Unit] = foes.duplicate()
 	for f in _foes:
 		if not targets.has(f):
 			targets.append(f)
-	var odds: int = RivalAIGuerra.ratio(_ai, men, _armed)
-	var before: Array = mem.get("standoff", [0, -1]) # turnos seguidos frente a frente sin que nadie pegue, y el último
-	var waited: int = int(before[0]) if _state.turn - int(before[1]) <= 1 else 0
-	_bold = odds >= CRUSH or waited >= _ai._p("tactics_patience")
-	var hits: int = _strike(free, targets)
-	if hits > 0:
-		waited = 0
-	elif int(before[1]) != _state.turn:
-		waited += 1
-	mem["standoff"] = [waited, _state.turn]
-	free = free.filter(func(u: Unit) -> bool: return not u.dead and u.acted != Unit.ACT_STRUCK)
-	_look()
-	_place(free, targets.filter(func(f: Unit) -> bool: return not f.dead), odds)
+	if style != Style.LEAVE:
+		_strike(free, targets)
+		free = free.filter(func(u: Unit) -> bool: return not u.dead and u.acted != Unit.ACT_STRUCK)
+		_look()
+	_place(free, targets.filter(func(f: Unit) -> bool: return not f.dead), style == Style.LEAVE)
 
 
 ## Lo que ve ahora del enemigo.
@@ -124,7 +164,7 @@ func _plan(u: Unit, t: Unit, cells: Dictionary, danger: Dictionary, taken: Dicti
 	var answers: bool = t.attack > 0 and _data.is_military(t.kind) and _data.can_target(t, u)
 	var back: int = _lost(u, mini(UnitTraits.answer(_state, _data, t, u), u.hp)) if answers else 0
 	if back > 0 and _data.is_military(t.kind):
-		gain += _lost(t, hit) * _data.ai_param("tactics_focus_pct", _level()) / 100 # lo que ya no pegará después
+		gain += _lost(t, hit) * _ai._p("tactics_focus_pct") / 100 # lo que ya no pegará después
 	var their_reach: int = _data.unit_range(t)
 	var best: Dictionary = {}
 	for c: Vector2i in cells:
@@ -134,16 +174,12 @@ func _plan(u: Unit, t: Unit, cells: Dictionary, danger: Dictionary, taken: Dicti
 		if c != u.pos and not TurnResolver._sees(_state, _data, _ai.who, t.pos):
 			continue
 		var loss: int = back if gap <= their_reach else 0
-		if not _bold:
-			loss += _exposed(u, c, danger, t if hit >= t.hp else null) * _data.ai_param("tactics_fear_pct", _level()) / 100
-		var net: int = gain * 100 - loss * (60 if _bold else 100)
+		if _fear > 0:
+			loss += _exposed(u, c, danger, t if hit >= t.hp else null) * _fear / 100
+		var net: int = gain * 100 - loss * _care
 		if best.is_empty() or net > int(best["net"]) or (net == int(best["net"]) and int(cells[c]) < int(cells[best["cell"]])):
 			best = {"u": u, "t": t, "cell": c, "net": net}
 	return best
-
-
-func _level() -> String:
-	return String(_state.ai.get(_ai.who, "normal"))
 
 
 ## Lo que le pueden quitar a `u` en `c` durante el turno del enemigo, en recursos; `fallen` ya no cuenta.
@@ -178,7 +214,7 @@ func _lost(u: Unit, damage: int) -> int:
 
 
 ## Los que no pegan: si los de enfrente les pueden, se apartan; si no, esperan defendiéndose fuera de su alcance o avanzan hasta su borde.
-func _place(free: Array[Unit], foes: Array[Unit], odds: int) -> void:
+func _place(free: Array[Unit], foes: Array[Unit], leave: bool) -> void:
 	if foes.is_empty():
 		return
 	var taken: Dictionary = TurnResolver._counts(_state.units)
@@ -191,23 +227,29 @@ func _place(free: Array[Unit], foes: Array[Unit], odds: int) -> void:
 		for f in foes:
 			if RivalAI._cheb(f.pos, u.pos) < RivalAI._cheb(goal, u.pos):
 				goal = f.pos
-		var fragile: bool = _data.unit_range(u) > 1 or u.hp * 100 < u.max_hp * 50
+		var fragile: bool = _data.unit_range(u) > 1 or u.hp * 100 < u.max_hp * _ai._p("tactics_hurt_pct")
+		if not leave and not fragile and not _bold and _exposed(u, u.pos, danger) > 0:
+			_hold(u) # ya la alcanzan: quieta pega más y recibe menos que huyendo
+			continue
 		var best: Vector2i = u.pos
 		var best_key: Array = []
 		for c: Vector2i in cells:
 			if c != u.pos and taken.has(c):
 				continue
 			var risk: int = 0 if _bold else _exposed(u, c, danger)
-			if c == u.pos and not fragile:
-				risk = risk / 2 # quieta, se defiende
-			var key: Array = [-risk, -RivalAI._cheb(c, goal) if odds >= 70 else 0, -int(cells[c])]
+			var key: Array = [-risk, -RivalAI._cheb(c, goal) if not leave else 0, -int(cells[c])]
 			if best_key.is_empty() or key > best_key:
 				best = c
 				best_key = key
 		if best == u.pos:
-			_ai._s.cancel_orders([u.id] as Array[int], _ai.who)
-			u.guard = true
+			_hold(u)
 			continue
 		taken.erase(u.pos)
 		taken[best] = 1
 		_ai._s.order_move([u.id] as Array[int], best, _ai.who)
+
+
+## Se queda defendiéndose, sin salir detrás de nadie.
+func _hold(u: Unit) -> void:
+	_ai._s.cancel_orders([u.id] as Array[int], _ai.who)
+	u.guard = true
