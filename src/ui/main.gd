@@ -649,11 +649,12 @@ func _reload() -> void:
 	queue_free()
 
 
-## Partida acabada (#223): pantalla final con el resumen. «Seguir mirando» la cierra (el mapa queda congelado) y
+## Partida acabada (#223): pantalla final con el resumen. El mapa se destapa entero; «Ver el mapa» la cierra (queda congelado) y
 ## «Nueva partida» y «Menú» vuelven al menú principal (la primera, con el panel de nueva partida abierto).
 func _on_game_over(_winner: String) -> void:
 	_set_busy(false)
 	hud.set_game_over()
+	session.reveal_map()
 	Enganches.al_terminar_partida(session.watching or session.state.winner_for(session.me) == session.me)
 	var screen := EndScreen.new(session.state, session.me, _red.nombre_amigo() if _juego_red != null and session.state.names.is_empty() else "", session.data)
 	add_child(screen)

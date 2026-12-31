@@ -203,7 +203,10 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
 - Al acabar la resolución de un turno con ganador (tras las animaciones) aparece `EndScreen`: título «¡Victoria!»,
   «Derrota» o «Empate» y una tabla con una columna por jugador, con su nombre y su color: turnos jugados, comida, madera, oro y piedra
   recogidos, unidades producidas, perdidas y matadas (`EndScreen.summary_rows`, con test).
-- Botones: «Seguir mirando» cierra la pantalla y deja ver el mapa congelado (sin órdenes ni terminar turno) y «Nueva
+- Al salir, **se destapa todo el mapa** (Noe, 31 dic 2026), también en el minimapa: terreno, recursos, edificios y tropas de todos, y se
+  ve detrás del resumen. Solo cambia lo que se dibuja (`GameSession.reveal_map` y `screen_vision`); la niebla guardada no se toca. Quien
+  cae mientras los demás siguen jugando no lo ve hasta que acaba la partida. Tests en `tests/test_victory.gd`.
+- Botones: «Ver el mapa» cierra la pantalla y deja ver el mapa congelado (sin órdenes ni terminar turno) y «Nueva
   partida» vuelve al menú principal con el panel «Nueva partida» abierto y «Menú» al menú principal.
 - «Rendirse» es un botón arriba a la derecha, con confirmación (`Esc` cierra la confirmación si está abierta);
   lleva a la pantalla de Derrota. `Esc` en partida abre la pausa (#225).

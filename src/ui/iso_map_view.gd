@@ -542,8 +542,8 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 func _pick_scenes(events: Array[Dictionary]) -> Array[Dictionary]:
 	if camera == null or not guided_camera or anim_speed == "skip" or _at_once:
 		return []
-	var v: Vision = _shown_vision if _shown_vision != null else session.state.vision_of(session.me)
-	var after: Vision = session.state.vision_of(session.me)
+	var v: Vision = _shown_vision if _shown_vision != null else session.screen_vision()
+	var after: Vision = session.screen_vision()
 	return TurnScenes.pick(events, session.state, session.data, session.me,
 		func(cell: Vector2i) -> bool: return v == null or v.is_visible(cell),
 		func(cell: Vector2i) -> bool: return after == null or after.is_visible(cell))
@@ -551,7 +551,7 @@ func _pick_scenes(events: Array[Dictionary]) -> Array[Dictionary]:
 
 ## ¿Se ve algo de lo que pasa en `events`?
 func _any_seen(events: Array[Dictionary]) -> bool:
-	var after: Vision = session.state.vision_of(session.me)
+	var after: Vision = session.screen_vision()
 	if after == null:
 		return true
 	var before: Vision = _shown_vision if _shown_vision != null else after
@@ -603,7 +603,7 @@ func _play(events: Array[Dictionary], hints: Dictionary) -> void:
 ## Combates del último turno que ha visto el jugador: `[{title, lines}]`.
 func fights() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var v: Vision = session.state.vision_of(session.me)
+	var v: Vision = session.screen_vision()
 	for scene in TurnScenes.pick(_all_events, session.state, session.data, session.me,
 			func(cell: Vector2i) -> bool: return v == null or v.is_visible(cell)):
 		if not scene.has("fight"):
@@ -989,7 +989,7 @@ const SIGHTED_RADIUS := 3
 
 ## Abre la niebla alrededor de las unidades propias según andan y, al llegar a su escena, alrededor de los enemigos avistados.
 func _open_fog() -> void:
-	var after: Vision = session.state.vision_of(session.me)
+	var after: Vision = session.screen_vision()
 	if _shown_vision == null or after == null:
 		return
 	var lit: Array = []
@@ -1032,7 +1032,7 @@ func _show_resource(id: int, seen: Dictionary) -> void:
 func _drawn_vision() -> Vision:
 	if _animating and _shown_vision != null:
 		return _shown_vision
-	return session.state.vision_of(session.me)
+	return session.screen_vision()
 
 
 ## Color de la barra de vida: verde (> 50 %), amarillo (> 25 %) o rojo.
@@ -1168,7 +1168,7 @@ var _synced: Array = []
 
 ## Copia los recursos del estado a lo que se muestra (también al cargar: sin transición, FR-010).
 func _sync_shown_resources() -> void:
-	var mine: Vision = session.state.vision_of(session.me) if session != null and session.state != null else null
+	var mine: Vision = session.screen_vision() if session != null else null
 	var key: Array = [] if mine == null else [mine, mine._revision, mine.visible, mine.explored, mine.seen_resources.size()]
 	if mine != null and key == _synced:
 		if ground.update_from(session.state.map, mine, _dirt_cells()):
