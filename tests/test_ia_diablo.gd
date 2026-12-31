@@ -1,0 +1,110 @@
+extends "res://tests/base_test.gd"
+## Modo diablo (`RivalAITactica`): cada golpe se elige viendo cómo ha salido el anterior, y a quien no le conviene pegar no pega.
+
+
+func _field(level: String = "devil") -> GameSession:
+	var s := GameSession.new()
+	s.new_game(7)
+	s.rival_ai_enabled = false
+	s.state.ai["rival"] = level
+	s.state.units.clear()
+	s.state.resources.clear()
+	s.state.map = GameMap.create(s.state.map.width, s.state.map.height)
+	s.state.rebuild_occupancy()
+	return s
+
+
+func _unit(s: GameSession, kind: String, owner: String, pos: Vector2i) -> Unit:
+	var u := Unit.create(s.state.new_id(), kind, pos, s.data)
+	u.owner = owner
+	s.state.units[u.id] = u
+	return u
+
+
+func _ai(s: GameSession) -> RivalAI:
+	s.state.update_visions(s.data)
+	var ai := RivalAI.new()
+	ai.who = "rival"
+	ai._s = s
+	ai._state = s.state
+	ai._data = s.data
+	ai._vision = s.state.vision_of("rival")
+	ai._tc = ai._find_tc()
+	return ai
+
+
+func _side(s: GameSession, owner: String) -> Array[Unit]:
+	var out: Array[Unit] = []
+	for u: Unit in s.state.units.values():
+		if u.owner == owner and not u.dead:
+			out.append(u)
+	return out
+
+
+func _fight(s: GameSession) -> void:
+	RivalAITactica.fight(_ai(s), _side(s, "rival"), _side(s, "player"))
+
+
+func _mid(s: GameSession) -> Vector2i:
+	return Vector2i(s.state.map.width, s.state.map.height) / 2
+
+
+func test_se_puede_elegir_y_no_recolecta_de_mas() -> void:
+	var s := _field()
+	assert_eq(s.data.ai_param("gather_pct", "devil"), 100, "recoge lo mismo que el jugador")
+	for level in s.data.ai_difficulties():
+		assert_true(NewGamePanel.NAMES.has(level) and NewGamePanel.HINTS.has(level), "nombre y explicación de %s" % level)
+
+
+func test_tira_desde_donde_no_le_contestan() -> void:
+	var s := _field()
+	var at: Vector2i = _mid(s)
+	var archer: Unit = _unit(s, "archer", "rival", at)
+	var foe: Unit = _unit(s, "spearman", "player", at + Vector2i(1, 0))
+	foe.hp = 20
+	_fight(s)
+	assert_true(foe.hp < 20, "le ha dado")
+	assert_eq(archer.hp, archer.max_hp, "sin recibir respuesta")
+
+
+func test_no_ataca_a_quien_le_gana_y_se_aparta() -> void:
+	var s := _field()
+	var at: Vector2i = _mid(s)
+	var archer: Unit = _unit(s, "archer", "rival", at)
+	archer.hp = 15
+	for i in 4:
+		_unit(s, "swordsman", "player", at + Vector2i(5, i - 1))
+	_fight(s)
+	s.state.turn += 1
+	TroopTurns.finish(s.state, s.data, "rival")
+	assert_eq(archer.hp, 15, "no se ha metido")
+	assert_true(_side(s, "player").all(func(f: Unit) -> bool: return RivalAI._cheb(f.pos, archer.pos) > f.move_per_turn + 1), "fuera de su alcance, en %s" % archer.pos)
+
+
+func test_remata_al_malherido_antes_que_empezar_otro() -> void:
+	var s := _field()
+	var at: Vector2i = _mid(s)
+	_unit(s, "archer", "rival", at)
+	_unit(s, "archer", "rival", at + Vector2i(0, 1))
+	_unit(s, "archer", "player", at + Vector2i(4, 0))
+	var weak: Unit = _unit(s, "archer", "player", at + Vector2i(4, 1))
+	weak.hp = 18
+	_fight(s)
+	assert_true(weak.dead or weak.hp <= 0, "ha caído el malherido, le quedan %d" % weak.hp)
+
+
+func test_los_golpes_de_su_turno_van_numerados_sin_repetir() -> void:
+	var events: Array[Dictionary] = [{"type": "attacked", "order": 0}, {"type": "attacked", "order": 1}]
+	GameSession._add_events(events, [{"type": "attacked", "order": 0}] as Array[Dictionary])
+	assert_eq(events.map(func(e: Dictionary) -> int: return e["order"]), [0, 1, 2])
+
+
+func test_dos_partidas_iguales_salen_iguales() -> void:
+	var sums: Array = []
+	for _n in 2:
+		var s := GameSession.new()
+		s.new_match(9, [{"civ": "francia", "ai": "devil"}, {"civ": "rus", "ai": "hard"}], "", 56)
+		for _i in 45:
+			s.end_turn()
+		sums.append(s.checksum())
+	assert_eq(sums[0], sums[1])

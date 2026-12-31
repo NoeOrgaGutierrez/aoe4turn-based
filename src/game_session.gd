@@ -26,12 +26,14 @@ var data: GameData = null
 var hold_resolution: bool = false
 ## Si es true, el rival (#222) da sus órdenes con `RivalAI` al terminar el turno del jugador, antes de resolver.
 var rival_ai_enabled: bool = true
+## Lo que ya han hecho las tropas de la máquina que está jugando (`act_ai`).
+var _ai_events: Array[Dictionary] = []
 ## >0 mientras una orden llama a otra: solo se apunta la de fuera.
 var _log_muted: int = 0
 
 
 ## Genera mapa, centro urbano y aldeanos; turno 1. `map_type` vacío y `map_size` 0 usan los valores por defecto.
-## `difficulty`: dificultad de la IA del rival ("easy", "normal", "hard"); vacío = la de `data/ai.json`.
+## `difficulty`: dificultad de la IA del rival ("easy", "normal", "hard", "devil"); vacío = la de `data/ai.json`.
 ## `player_civ` / `rival_civ`: civilización de cada jugador (`data/civilizations.json`); vacía = la del jugador por
 ## defecto (`valle`) y, para el rival, una de las otras elegida por la semilla.
 func new_game(seed_value: int, difficulty: String = "", player_civ: String = "", rival_civ: String = "",
@@ -1607,6 +1609,21 @@ func _act_now(ids: Array[int], who: String) -> void:
 		_show_acts(TroopTurns.act(state, data, ids))
 
 
+## Hace ya las órdenes de `ids`, que lleva la máquina a la que le toca jugar: así elige cada golpe viendo cómo ha salido el anterior
+## (`RivalAITactica`), igual que una persona.
+func act_ai(ids: Array[int]) -> void:
+	_add_events(_ai_events, TroopTurns.act(state, data, ids))
+
+
+## Añade `more` detrás de `events`, con los golpes numerados a continuación.
+static func _add_events(events: Array[Dictionary], more: Array[Dictionary]) -> void:
+	var base: int = events.size()
+	for ev in more:
+		if ev.has("order"):
+			ev["order"] = int(ev["order"]) + base
+		events.append(ev)
+
+
 ## ¿Se hacen al momento las órdenes que da ahora `who`?
 func _acts_now(who: String) -> bool:
 	return _log_muted == 0 and not _ai_playing and (moving.has(who) if net else who == me)
@@ -1653,12 +1670,15 @@ func _next_phase() -> void:
 			set_block_signals(true)
 			is_resolving = false
 			_ai_playing = true
+			_ai_events = []
 			RivalAI.play(self, who)
 			_ai_playing = false
 			is_resolving = true
 			set_block_signals(blocked)
+		_add_events(events, _ai_events)
+		_ai_events = []
 		if not state.eliminated.has(who):
-			events.append_array(TroopTurns.finish(state, data, who))
+			_add_events(events, TroopTurns.finish(state, data, who))
 	if team.is_empty():
 		events = TurnResolver.resolve(state, data, _troop_events)
 		_troop_events = []

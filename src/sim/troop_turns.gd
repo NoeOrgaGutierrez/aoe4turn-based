@@ -71,7 +71,7 @@ static func finish(state: GameState, data: GameData, who: String) -> Array[Dicti
 	ids.sort()
 	for id in ids:
 		var u: Unit = state.units[id]
-		if u.owner != who or u.acted == Unit.ACT_STRUCK or not is_troop(data, u) or (u.is_idle() and not machine):
+		if u.owner != who or u.acted == Unit.ACT_STRUCK or not is_troop(data, u) or (u.is_idle() and (not machine or u.guard)):
 			continue
 		if u.is_idle() and u.spent > 0:
 			u.acted = Unit.ACT_HALTED # se queda donde la han puesto: solo pega a quien tenga a tiro
@@ -90,7 +90,7 @@ static func finish(state: GameState, data: GameData, who: String) -> Array[Dicti
 	if machine:
 		for id in ids: # a quien ha acabado al lado de un enemigo sin pegar no se le escapa el golpe
 			var u: Unit = state.units.get(id)
-			if u == null or u.dead or u.owner != who or u.acted == Unit.ACT_STRUCK or not _soldier(data, u):
+			if u == null or u.dead or u.owner != who or u.acted == Unit.ACT_STRUCK or u.guard or not _soldier(data, u):
 				continue
 			TurnResolver._hold_aim(state, data, TurnResolver._chase(u, null, null))
 			if u.attack_unit_id >= 0 and _worth(state, data, u, state.units[u.attack_unit_id]):

@@ -228,6 +228,9 @@ static func _ids(men: Array[Unit]) -> Array[int]:
 ## Manda a `men` contra `foes`. Con `focus`, primero tumba este turno a los que pueda, con los golpes justos y empezando por el que más daño
 ## hace para la vida que le queda; los que sobran van cada uno al que mejor castiga.
 static func engage(ai: RivalAI, men: Array[Unit], foes: Array[Unit]) -> void:
+	if ai._p("tactics") > 0:
+		RivalAITactica.fight(ai, men, foes)
+		return
 	var free: Array[Unit] = men.duplicate()
 	var left: Array[Unit] = foes.duplicate()
 	if ai._p("focus") > 0:
