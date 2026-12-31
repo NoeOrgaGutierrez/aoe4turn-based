@@ -373,24 +373,6 @@ static func nearest_with_room(map: GameMap, from: Vector2i, counts: Dictionary,
 	return NO_CELL
 
 
-## Como `nearest_with_room`, con la rejilla (`GameMap.walkable_grid`) y el campo de distancias (`distance_field`)
-## ya calculados: para preguntar varias veces desde la misma casilla con recuentos distintos.
-static func nearest_with_room_in(map: GameMap, walk: PackedByteArray, field: PackedInt32Array, counts: Dictionary) -> Vector2i:
-	var w: int = map.width
-	var best: Vector2i = NO_CELL
-	var best_d: int = -1
-	for y in map.height:
-		for x in w:
-			var d: int = field[y * w + x]
-			if d < 0 or (best_d >= 0 and d >= best_d) or walk[y * w + x] == 0:
-				continue
-			var p := Vector2i(x, y)
-			if not Squads.full(int(counts.get(p, 0))):
-				best = p
-				best_d = d
-	return best
-
-
 ## Pasos de ruta desde `from` a cada casilla (BFS de 8 vecinos, sin cortar esquinas); -1 si es
 ## inalcanzable. Índice `y * ancho + x`. `who`: dueño cuyas puertas se cruzan (sin él, todas cerradas).
 static func distance_field(map: GameMap, from: Vector2i, who: String = "") -> PackedInt32Array:

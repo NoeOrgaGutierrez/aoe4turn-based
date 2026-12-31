@@ -170,7 +170,7 @@ func _update_memory(state: GameState) -> void:
 		if p.x < 0 or p.y < 0 or p.x >= width or p.y >= height or visible[p.y * width + p.x] == 0:
 			continue
 		var known: Dictionary = seen_resources.get(id, {})
-		if known.is_empty() or known["remaining"] != r.remaining or known["pos"] != p or known["type"] != r.type or known["kind"] != r.kind:
+		if known.is_empty() or known["remaining"] != r.remaining or known["pos"] != p or known["type"] != r.type or known.get("kind", "") != r.kind:
 			_remember_resource(r)
 	for id in seen_resources.keys():
 		if not state.resources.has(id) and is_visible(seen_resources[id]["pos"]):

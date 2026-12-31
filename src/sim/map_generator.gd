@@ -237,6 +237,9 @@ static func _place_cluster(s: GameState, tc: Building, rng: RandomNumberGenerato
 			taken[pick] = true
 		if cells.size() < count:
 			continue
+		# Un árbol rodeado de árboles no es alcanzable: se prueba otra forma aquí, porque si no se tiraba después el mapa entero.
+		if near and cells.any(func(c: Vector2i) -> bool: return _shut_in(s, c, taken, used)):
+			continue
 		for c in cells:
 			var r := ResourceNode.new()
 			r.id = s.new_id()
@@ -247,6 +250,14 @@ static func _place_cluster(s: GameState, tc: Building, rng: RandomNumberGenerato
 			used[c] = true
 		return true
 	return false
+
+
+## ¿Tiene `p` ocupadas las 8 casillas de alrededor?
+static func _shut_in(s: GameState, p: Vector2i, taken: Dictionary, used: Dictionary) -> bool:
+	for d in Pathfinder.NEIGHBORS:
+		if not taken.has(p + d) and not used.has(p + d) and s.map.is_walkable(p + d):
+			return false
+	return true
 
 
 ## `open`: 1 en las casillas donde puede ir (`y * ancho + x`).
