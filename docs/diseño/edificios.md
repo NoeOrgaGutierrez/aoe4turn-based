@@ -155,7 +155,7 @@ tropas y atajo de teclado son los mismos, y los guardados no cambian.
 
 ## Producción en el centro urbano
 
-- Los aldeanos se encargan con un botón, de cuatro en cuatro (200 de comida, 4 turnos), y con «Repetir» se siguen encargando solos.
+- Los aldeanos se encargan con un botón, de cuatro en cuatro (200 de comida, 4 turnos), y con «Crear sin parar» se siguen encargando solos.
 - El centro urbano ofrece el explorador desde la primera edad (80 de comida, 3 turnos).
 - El centro urbano también ofrece «Avanzar a…», que abre la ventana para elegir el monumento de la edad siguiente
   (`civilizaciones.md`); muestra el coste y el motivo si no se puede.
@@ -165,14 +165,16 @@ tropas y atajo de teclado son los mismos, y los guardados no cambian.
 - Punto de reunión: clic derecho con el centro urbano seleccionado; las unidades nuevas van allí; si es un recurso, los aldeanos se ponen a
   recogerlo. Se ve mientras el centro urbano está seleccionado.
 
-## Repetir
+## Crear sin parar
 
-- Botón en los edificios que crean unidades (`Building.repeat`, `GameSession.toggle_repeat`). Encendido, cada unidad que sale se
-  vuelve a encargar al final de la cola y se paga en ese momento; con varias distintas, se van turnando.
-- Si no se puede pagar o no cabe en la población, espera (`Building.waiting`) y se intenta cada turno, en orden. El panel dice
-  por qué espera.
-- Cancelar un encargo deja de repetirlo. Apagar el botón olvida lo que esperaba; lo que ya está en cola termina. Las mejoras no
-  se repiten.
+- Se enciende en el retrato de una tropa (Noe, 31 dic 2026), con su flecha de la esquina o con clic derecho, y **solo en una por
+  edificio**: encenderlo en otra lo cambia (`Building.repeat`, `GameSession.toggle_repeat`). El retrato queda dorado.
+- Al encenderlo se encarga una, si no había ya en cola. Cuando sale la última de esa tropa, se encarga otra al final de la cola y se
+  paga en ese momento.
+- Si no se puede pagar o no cabe en la población, se intenta cada turno (`Building.queue_repeat`). Se puede encender sin recursos. El
+  panel dice por qué espera.
+- Lo demás se encarga a mano, como siempre, y no se repite. Las mejoras tampoco.
+- Apagarlo no toca lo que ya está en cola. Cancelar la última de esa tropa también lo apaga. Si la tropa evoluciona, sigue con la nueva.
 
 ## Mejoras (#226)
 

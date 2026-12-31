@@ -26,7 +26,7 @@ const FUNCS := {
 	"research_tech": ["int", "str"],
 	"set_rally_point": ["int", "cell", "int"],
 	"clear_rally_point": ["int"],
-	"toggle_repeat": ["int"],
+	"toggle_repeat": ["int", "str"],
 	"set_shelter": ["int"],
 	"order_build": ["ids", "str", "cell"],
 	"build_next": ["ids", "str", "cell"],
@@ -179,7 +179,7 @@ static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 		"research_tech": s.research_tech(a[0], a[1], who)
 		"set_rally_point": s.set_rally_point(a[0], a[1], a[2], who)
 		"clear_rally_point": s.clear_rally_point(a[0], who)
-		"toggle_repeat": s.toggle_repeat(a[0], who)
+		"toggle_repeat": s.toggle_repeat(a[0], a[1], who)
 		"set_shelter": s.set_shelter(a[0], who)
 		"order_build": s.order_build(a[0], a[1], a[2], who)
 		"build_next": s.build_next(a[0], a[1], a[2], who)

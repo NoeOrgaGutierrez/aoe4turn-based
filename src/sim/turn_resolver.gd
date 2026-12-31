@@ -881,7 +881,7 @@ static func _produce(state: GameState, data: GameData, occupied: Dictionary) -> 
 		var b: Building = state.buildings[id]
 		if b.is_ruined() or b.relocate_remaining > 0:
 			continue
-		Building.queue_waiting(state, data, b)
+		Building.queue_repeat(state, data, b)
 		# Lo que sobra de un paso extra (`queue_haste`) pasa al encargo siguiente.
 		var steps: int = state.mods_of(b.owner, data).queue_steps(b.kind, state.turn)
 		while steps > 0 and not b.queue.is_empty():
@@ -894,12 +894,9 @@ static func _produce(state: GameState, data: GameData, occupied: Dictionary) -> 
 				b.queue.remove_at(0) # mejora: se aplica y no ocupa casilla
 				out.append_array(Progress.complete(state, data, b, job))
 				continue
-			var done: String = String(job["unit_kind"])
 			if not _spawn_job(state, data, b, job, occupied, out):
 				break
-			if b.repeat and not (done == "villager" and state.work_split.has(b.owner)): # los aldeanos los encarga el contador
-				b.waiting.append(done)
-				Building.queue_waiting(state, data, b)
+			Building.queue_repeat(state, data, b)
 	return out
 
 

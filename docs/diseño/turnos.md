@@ -150,7 +150,7 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
 - **Aldeanos** (Noe, 30 dic 2026): un grupo parado es una unidad más de la lista y se atiende igual. No lo son los que esperan a
   que pase un peligro para volver a lo suyo ni los que se ponen a salvo.
 - Un **centro urbano sin nada en cola** que podría entrenar algo se recuerda una vez por turno, después de las unidades: así no se olvida
-  encargar aldeanos. Con «Repetir» no hace falta.
+  encargar aldeanos. Con «Crear sin parar» no hace falta.
 - Para que una unidad quieta a propósito deje de salir: «Defenderse» (`Unit.guard`, `GameSession.defend`), hasta que reciba otra orden.
 
 ## La cámara enseña el turno

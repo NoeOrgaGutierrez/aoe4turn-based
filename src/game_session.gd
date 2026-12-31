@@ -945,17 +945,21 @@ func toggle_double(building_id: int, who: String = "") -> bool:
 	return true
 
 
-## Enciende o apaga «Repetir» en el edificio: cada unidad que salga se vuelve a encargar.
-func toggle_repeat(building_id: int, who: String = "") -> bool:
+## Enciende o apaga «Crear sin parar» con esa tropa: se encarga ya, si se puede, y otra vez cada vez que sale. Solo una por
+## edificio: al encenderlo en otra, cambia.
+func toggle_repeat(building_id: int, kind: String, who: String = "") -> bool:
 	who = _who(who)
-	_rec("toggle_repeat", [building_id], who)
+	_rec("toggle_repeat", [building_id, kind], who)
 	if state == null or data == null or is_resolving or not _own_building(building_id, who):
 		return false
 	var b: Building = state.buildings[building_id]
-	if (data.buildings[b.kind].get("produces", []) as Array).is_empty():
+	if b.repeat == kind:
+		b.repeat = ""
+	elif Building.can_queue(state, data, b, kind) in Building.CANNOT_REPEAT:
 		return false
-	b.repeat = not b.repeat
-	b.waiting.clear()
+	else:
+		b.repeat = kind
+		Building.queue_repeat(state, data, b)
 	state_changed.emit()
 	return true
 
@@ -1055,8 +1059,12 @@ func cancel_queued(building_id: int, index: int, who: String = "") -> bool:
 	_rec("cancel_queued", [building_id, index], who)
 	if state == null or not _own_building(building_id, who):
 		return false
-	if not Building.cancel(state, state.buildings[building_id], index, is_resolving):
+	var b: Building = state.buildings[building_id]
+	var repeated: bool = b.repeat != "" and b.has_queued(b.repeat)
+	if not Building.cancel(state, b, index, is_resolving):
 		return false
+	if repeated and not b.has_queued(b.repeat):
+		b.repeat = "" # cancelar la última deja de crearla
 	state_changed.emit()
 	return true
 

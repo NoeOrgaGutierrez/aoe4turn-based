@@ -182,10 +182,10 @@ func _actions(market: Building, traders: Array[Dictionary], places: Array[Dictio
 	train.disabled = not can["ok"]
 	train.tooltip_text = "Un comerciante más: %s" % OrderList.cost_text(session.data.units["trader"]["cost"]) if can["ok"] \
 		else String(OrderList.REASONS.get(can["reason"], can["reason"]))
-	var again: Button = _button("", "Repetir", _order.bind(func() -> bool: return session.toggle_repeat(market_id)), row)
-	IconText.icon_button(again, "repeat", "Repetir: al acabar un comerciante empieza otro")
+	var again: Button = _button("", "Crear sin parar", _order.bind(func() -> bool: return session.toggle_repeat(market_id, "trader")), row)
+	IconText.icon_button(again, "repeat", "Crear comerciantes sin parar")
 	again.custom_minimum_size.x = 38
-	_toggle(again, market.repeat)
+	_toggle(again, market.repeat == "trader")
 	var split: Button = _button("Repartir", "Repartir", _spread, row)
 	split.tooltip_text = "Repartir los comerciantes por igual entre todos los destinos"
 	split.disabled = places.size() < 2 or traders.size() < 2

@@ -223,7 +223,7 @@ static func complete(state: GameState, data: GameData, b: Building, job: Diction
 
 
 ## Pasa a la tropa del paso `step` todas las de `owner` que iban por detrás en esa línea, con la misma parte de vida, y
-## también las que están en cola, en «Repetir» o en la escuela. Devuelve el tipo que era cada una: id -> tipo.
+## también las que están en cola, en «Crear sin parar» o en la escuela. Devuelve el tipo que era cada una: id -> tipo.
 static func evolve(state: GameState, data: GameData, owner: String, step: String) -> Dictionary:
 	var into: String = data.version_of(step, state.civ_of(owner))
 	var mods: Modifiers = state.mods_of(owner, data)
@@ -239,9 +239,8 @@ static func evolve(state: GameState, data: GameData, owner: String, step: String
 			if data.is_before(String(job.get("unit_kind", "")), step):
 				job["unit_kind"] = into
 				job["men"] = maxi(data.squad(into), 1)
-		for i in b.waiting.size():
-			if data.is_before(b.waiting[i], step):
-				b.waiting[i] = into
+		if data.is_before(b.repeat, step):
+			b.repeat = into
 		if data.is_before(b.school_kind, step):
 			b.school_kind = into
 	return changed

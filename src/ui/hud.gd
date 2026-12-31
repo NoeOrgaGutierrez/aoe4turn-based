@@ -726,7 +726,7 @@ func _on_order_pressed(id: String) -> void:
 		"vizier":
 			session.name_vizier(parts[1])
 		"repeat":
-			session.toggle_repeat(selected_building)
+			session.toggle_repeat(selected_building, parts[1])
 		"shelter":
 			session.set_shelter(int(parts[1]))
 		"double":
