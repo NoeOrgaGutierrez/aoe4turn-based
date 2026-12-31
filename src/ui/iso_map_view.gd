@@ -1292,6 +1292,8 @@ class _EntityDrawer extends Node2D:
 	const CULL_MARGIN := 256.0
 	## Dónde arde un edificio cuyo dibujo antiguo no tiene hoja de daños (píxeles desde el centro de la huella).
 	const GENERIC_FIRES := [[10, -26], [-20, -30], [4, -52]]
+	## De dónde salen los disparos de fuego de un edificio: a esta parte de su alto, contando desde arriba.
+	const MUZZLE_DEPTH := 0.28
 
 	var view: IsoMapView
 	# Dónde se está dibujando: una fila de `DepthLayer` o, para lo que va encima de todo, este nodo.
@@ -1779,8 +1781,10 @@ class _EntityDrawer extends Node2D:
 			if v != null and not v.is_visible(view.layer.local_to_map(sh["from"] as Vector2)) \
 					and not v.is_visible(view.layer.local_to_map(sh["to"] as Vector2)):
 				continue
+			var shot: String = String(sh["kind"]) if sh.has("kind") else _shot_kind(int(sh["unit_id"]))
+			if shot != "flecha" and sh.has("building"):
+				_shoot_from_top(sh)
 			var dir: Vector2 = sh["dir"]
-			var shot: String = _shot_kind(int(sh["unit_id"]))
 			for off: Vector2 in sh["offs"]: # un disparo por figura
 				var one: Dictionary = sh.duplicate()
 				one["from"] += off
@@ -1788,6 +1792,21 @@ class _EntityDrawer extends Node2D:
 					_draw_powder_shot(shot, one, (sh["pos"] as Vector2) + off, dir)
 				else:
 					_draw_arrow((sh["pos"] as Vector2) + off, dir)
+
+	## Las armas de fuego de un edificio disparan desde lo alto de su dibujo, no desde el pie, y las balas van rectas.
+	func _shoot_from_top(sh: Dictionary) -> void:
+		var b: Building = view.session.state.buildings.get(int(sh["building"])) if view.session != null else null
+		if b == null:
+			return
+		var entry: Dictionary = view.art.get_entry(_building_sheet(b, false))
+		if not entry.has("body"):
+			return
+		var body: Array = entry["body"]
+		var top: float = float(entry["anchor"][1]) - float(body[1]) - float(body[3]) * MUZZLE_DEPTH
+		var mouth: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0 + Vector2(0, -top)
+		sh["mouth"] = mouth
+		sh.merge(TurnAnimator.flight(mouth, (sh["to"] as Vector2) + Vector2(0, -14), sh["t"],
+			0.05 if sh["kind"] == "obus" else 0.0), true)
 
 	func _draw_arrow(tip: Vector2, dir: Vector2) -> void:
 		var tail: Vector2 = tip - dir * 15.0
@@ -1801,8 +1820,9 @@ class _EntityDrawer extends Node2D:
 	func _draw_powder_shot(shot: String, sh: Dictionary, tip: Vector2, dir: Vector2) -> void:
 		var t: float = sh["t"]
 		if shot != "piedra" and t < 0.25: # fogonazo y humo en la boca del arma
-			var boca: Vector2 = (sh["from"] as Vector2) + Vector2(0, -22) + dir * (14.0 if shot == "bala" else 24.0)
-			var r: float = 4.0 if shot == "bala" else 7.0
+			var small: bool = shot in ["bala", "rafaga"]
+			var boca: Vector2 = (sh.get("mouth", (sh["from"] as Vector2) + Vector2(0, -22)) as Vector2) + dir * (14.0 if small else 24.0)
+			var r: float = 4.0 if small else 7.0
 			draw_circle(boca, r * (1.0 + t * 4.0), Color(0.85, 0.84, 0.80, 0.55 * (1.0 - t * 4.0)))
 			if t < 0.12:
 				draw_circle(boca, r, Color(1.0, 0.72, 0.20, 0.95))
@@ -1814,6 +1834,13 @@ class _EntityDrawer extends Node2D:
 			"bala":
 				draw_line(tip - dir * 14.0, tip, Color(1.0, 0.80, 0.35, 0.55), 2.0)
 				draw_line(tip - dir * 5.0, tip, Color(1.0, 0.96, 0.78), 2.0)
+			"rafaga": # trazadoras seguidas
+				for i in 4:
+					var p: Vector2 = tip - dir * (i * 20.0)
+					if sh.has("mouth") and (p - (sh["mouth"] as Vector2)).dot(dir) < 0.0:
+						break # aún no ha salido
+					draw_line(p - dir * 9.0, p, Color(1.0, 0.80, 0.35, 0.6), 2.0)
+					draw_line(p - dir * 4.0, p, Color(1.0, 0.96, 0.78), 2.0)
 			"obus":
 				draw_circle(tip, 4.5, Color(0.05, 0.05, 0.06))
 				draw_circle(tip + Vector2(-1.2, -1.2), 1.4, Color(0.55, 0.56, 0.60))
