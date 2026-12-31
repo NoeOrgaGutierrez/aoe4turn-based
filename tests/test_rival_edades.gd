@@ -95,8 +95,8 @@ func test_ahorra_para_la_edad_con_un_enemigo_suelto_cerca() -> void:
 	assert_true(_saving(army).is_empty(), "con un ejército encima, antes las tropas")
 
 
-func test_facil_sigue_parandose_con_cualquier_enemigo() -> void:
-	assert_true(_saving(["scout"], "easy").is_empty(), "fácil no distingue")
+func test_facil_tampoco_se_para_por_un_enemigo_suelto() -> void:
+	assert_true(not _saving(["scout"], "easy").is_empty(), "un explorador no la para")
 
 
 func test_manda_a_un_grupo_a_lo_que_no_recoge_nadie() -> void:
@@ -140,6 +140,17 @@ func test_normal_llega_a_la_edad_3_a_tiempo() -> void:
 	while s.state.turn < 85 and not s.is_over():
 		s.end_turn()
 	assert_true(s.state.age_of("player") >= 3 or s.state.age_of("rival") >= 3, "edades %d y %d en el turno 85" % [s.state.age_of("player"), s.state.age_of("rival")])
+
+
+## Noe, 31 dic 2026: «que la IA sea competente en cualquier dificultad». Va más despacio, pero no se queda en el Bronce ni sin oro.
+func test_facil_avanza_y_recoge_oro() -> void:
+	var s := GameSession.new()
+	s.new_match(3025, [{"civ": "francia", "ai": "easy"}, {"civ": "rus", "ai": "easy"}], "continental", 72)
+	while s.state.turn < 110 and not s.is_over():
+		s.end_turn()
+	assert_true(s.state.age_of("player") >= 3 and s.state.age_of("rival") >= 3, "edades %d y %d en el turno 110" % [s.state.age_of("player"), s.state.age_of("rival")])
+	for who in ["player", "rival"]:
+		assert_true(int(s.state.stats[who]["gathered"]["gold"]) > 0, "%s ha recogido oro" % who)
 
 
 ## Noe, 31 dic 2026: en una partida de 159 turnos las máquinas no recogieron nada de piedra. Llega con la edad 3, que es cuando la pide lo demás.

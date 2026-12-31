@@ -21,7 +21,7 @@ func test_los_tres_niveles_salen_de_los_datos() -> void:
 	assert_true(d.load_all(), "datos válidos: %s" % str(d.errors))
 	assert_eq(d.ai_difficulties(), ["easy", "normal", "hard"] as Array[String], "tres niveles")
 	assert_eq(d.ai_default_difficulty(), "normal", "normal por defecto")
-	assert_eq(d.ai_param("villager_target", "easy"), 16)
+	assert_eq(d.ai_param("villager_target", "easy"), 20)
 	assert_eq(d.ai_param("villager_target", "normal"), 36)
 	assert_eq(d.ai_param("villager_target", "hard"), 48)
 	assert_eq(d.ai_param("first_attack_turn", "normal"), 30)
@@ -117,4 +117,4 @@ func test_el_retraso_al_reaccionar_aplaza_la_defensa() -> void:
 			turns += 1
 		result[level] = turns
 	assert_eq(result["normal"], 0, "normal reacciona al instante")
-	assert_eq(result["easy"], 3, "fácil tarda 3 turnos")
+	assert_eq(result["easy"], 2, "fácil tarda 2 turnos")

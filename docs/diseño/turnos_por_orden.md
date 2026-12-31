@@ -45,14 +45,14 @@ pegan también: las de cuerpo a cuerpo, si están pegadas a él; las que tiran d
 - **Se contrarresta** disparando a los de delante desde el máximo alcance (los de detrás ya no llegan), gastándoles antes el apoyo con otra
   tropa, o atacando a quien quede apartado.
 - Antes de atacar, el cuadro dice cuántas apoyan y cuánto quitan, y se marcan en rojo en el mapa. Solo las que se ven.
-- La máquina lo cuenta al decidir si le compensa atacar, y sus tropas de casa que están juntas también forman ejército (menos en fácil).
+- La máquina lo cuenta al decidir si le compensa atacar, y sus tropas de casa que están juntas también forman ejército.
 
 **Atacar con varias a la vez.** Van de una en una, primero las de más alcance, y paran cuando cae el enemigo: las que no han hecho
 falta siguen elegidas y libres.
 
 **La IA** juega con las mismas reglas: decide con lo que ve al empezar su turno, cuando los anteriores ya han movido, y sus
 tropas atacan también con las de más alcance por delante. A las que no están en una oleada les compensa atacar a quien ven solo si, por lo
-que cuesta cada una, quitan al menos `brave_pct` de cada 100 de lo que pierden (`data/ai.json`); si no, se defienden. En fácil atacan siempre.
+que cuesta cada una, quitan al menos `brave_pct` de cada 100 de lo que pierden (`data/ai.json`); si no, se defienden.
 
 ## Órdenes que ya no valen
 

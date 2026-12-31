@@ -36,7 +36,7 @@ cambian.
 
 **La IA** juega con las mismas reglas. Los turnos de su plan (`age<N>_turn`, `first_attack_turn`, `farm_after_turn`,
 `farm_wait_turns`, `age_patience`, `wave_patience`) se miden con el ritmo, los de avanzar de edad cuentan desde la era inicial, y el `max_age`
-de su dificultad también: la fácil avanza una era como mucho, empiece donde empiece.
+de su dificultad también.
 
 ## Cómo se usa
 
