@@ -624,6 +624,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func set_game_over() -> void:
 	if session.watching:
 		watch_table.refresh(session.state, session.data)
+	else:
+		_refresh_players() # los mismos puntos que en el tablero final
 	surrender_button.visible = false
 	surrender_confirm.visible = false
 	end_turn_button.disabled = true

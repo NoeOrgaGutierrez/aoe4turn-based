@@ -1639,6 +1639,7 @@ func my_turn() -> bool:
 
 ## En red: empieza la ronda por el primer equipo.
 func open_round() -> void:
+	_start_history()
 	_phases = _team_order()
 	_phases.append([])
 	_troop_events = []
@@ -1718,6 +1719,12 @@ func _team_order() -> Array[Array]:
 	return out
 
 
+## Apunta de dónde parte cada jugador, antes del primer turno (o del primero tras cargar un guardado sin historial).
+func _start_history() -> void:
+	if state.history.is_empty():
+		MatchHistory.record(state, data)
+
+
 ## Juega el siguiente equipo o, si ya han jugado todos, cierra la ronda.
 func _next_phase() -> void:
 	var team: Array = _phases.pop_front()
@@ -1738,6 +1745,7 @@ func _next_phase() -> void:
 			events.append_array(TroopTurns.finish(state, data, who))
 	if team.is_empty():
 		events = TurnResolver.resolve(state, data, _troop_events)
+		MatchHistory.record(state, data)
 		_troop_events = []
 		if not net and not is_over():
 			_review_orders([me])
@@ -1760,6 +1768,7 @@ func end_turn() -> void:
 	if state == null or is_resolving or is_over():
 		return
 	is_resolving = true
+	_start_history()
 	_phases = _team_order()
 	_phases.append([])
 	_next_phase()
