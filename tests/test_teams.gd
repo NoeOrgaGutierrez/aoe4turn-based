@@ -119,7 +119,7 @@ func test_the_team_wins_together() -> void:
 	assert_eq(s.state.winner, "p3")
 	assert_eq(EndScreen.outcome_for(s.state.winner_for("player")), "win", "gana también el que había caído")
 	assert_eq(EndScreen.outcome_for(s.state.winner_for("rival"), "rival"), "loss")
-	assert_eq(EndScreen.summary_rows(s.state)[0], ["Equipo", 1, 2, 1, 2])
+	assert_eq(EndBoard.player_name(s.state, s.data, "player", "player"), "Tú (1)", "el tablero dice el equipo")
 
 
 func test_surrender_with_an_ally_alive_is_a_defeat() -> void:

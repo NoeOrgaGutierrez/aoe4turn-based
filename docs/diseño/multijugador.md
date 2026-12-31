@@ -176,7 +176,7 @@ Nombres de hasta 20 caracteres (vacío = «Jugador 1» / «Jugador 2»).
 - **Hecho (parte 4)**: `GameSession.me` (por defecto `player`); las órdenes con `who` vacío son de `me` y rendirse da la
   victoria a `opponent_of(me)`. La niebla del mapa y del minimapa, las reservas, los recolectores, los inactivos, el
   color de selección (lo de `me` azul/verde, lo demás rojo), qué edificios tienen órdenes, «Del rival» en el resumen, la
-  producción que se dibuja, la cámara inicial y la pantalla final (`EndScreen.outcome_for(winner, me)`, columnas «Tú» y
+  producción que se dibuja, la cámara inicial y la pantalla final (`EndScreen.outcome_for(winner, me)`, nombres «Tú» y
   el otro) salen de `me`. Para probarlo sin red: `--como=rival` (metadato `como`; en `tools/jugar`,
   `JUGAR_COMO=rival`) juega como el segundo jugador sin IA. Tests en `tests/test_viewer.gd`.
 
