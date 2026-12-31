@@ -277,11 +277,11 @@
       "hurt_pct": 35,
       "villager_per_age": 9,
       "builders_per_site": 1,
-      "max_farms": 10,
+      "max_farms": 16,
       "farm_sites": 2,
       "attack_pct": 125,
       "retreat_pct": 85,
-      "hold_pct": 55,
+      "hold_pct": 100,
       "wave_per_age": 6,
       "raid_size": 3,
       "loot_distance": 55,
@@ -296,7 +296,7 @@
       "army_pct": 90,
       "age_army_pct": 40,
       "center_after_villagers": 28,
-      "max_barracks": 3,
+      "max_barracks": 2,
       "max_archery_ranges": 2,
       "age2_turn": 13,
       "age3_turn": 42,
@@ -308,7 +308,13 @@
       "wall_half_length": 4,
       "stone_share": 10,
       "react_delay": 0,
-      "gather_pct": 100
+      "farm_after_turn": 8,
+      "second_barracks_villagers": 44,
+      "archery_after_pop": 24,
+      "stable_after_pop": 44,
+      "tower_after_pop": 60,
+      "wall_after_pop": 80,
+      "gather_pct": 120
     }
   }
 }
