@@ -7,11 +7,12 @@ extends MenuLayer
 ## `players` y `options`: los que pide `GameSession.new_match`, contigo el primero.
 signal start_requested(seed_value: int, players: Array, map_type: String, map_size: int, options: Dictionary)
 
-const NAMES := {"easy": "IA fácil", "normal": "IA normal", "hard": "IA difícil"}
+const NAMES := {"easy": "IA fácil", "normal": "IA normal", "hard": "IA difícil", "devil": "IA diablo"}
 const HINTS := {
 	"easy": "Con menos aldeanos y tropas; ataca más tarde.",
 	"normal": "Equilibrada.",
 	"hard": "Con más aldeanos y tropas, ataca antes y recolecta un 20 % más.",
+	"devil": "La más dura. No recolecta más que tú: gana porque elige cada golpe, remata y no regala tropas.",
 }
 const PERSON := "Una persona"
 const YOU := "Tú"

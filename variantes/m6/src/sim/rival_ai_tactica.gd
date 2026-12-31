@@ -40,10 +40,15 @@ func _fight(men: Array[Unit], foes: Array[Unit]) -> void:
 		if not targets.has(f):
 			targets.append(f)
 	var odds: int = RivalAIGuerra.ratio(_ai, men, _armed)
-	var waited: int = int(mem.get("standoff", 0))
+	var before: Array = mem.get("standoff", [0, -1]) # turnos seguidos frente a frente sin que nadie pegue, y el último
+	var waited: int = int(before[0]) if _state.turn - int(before[1]) <= 1 else 0
 	_bold = odds >= CRUSH or waited >= _ai._p("tactics_patience")
 	var hits: int = _strike(free, targets)
-	mem["standoff"] = 0 if hits > 0 else waited + 1
+	if hits > 0:
+		waited = 0
+	elif int(before[1]) != _state.turn:
+		waited += 1
+	mem["standoff"] = [waited, _state.turn]
 	free = free.filter(func(u: Unit) -> bool: return not u.dead and u.acted != Unit.ACT_STRUCK)
 	_look()
 	_place(free, targets.filter(func(f: Unit) -> bool: return not f.dead), odds)

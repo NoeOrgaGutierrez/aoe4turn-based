@@ -33,7 +33,7 @@ var _log_muted: int = 0
 
 
 ## Genera mapa, centro urbano y aldeanos; turno 1. `map_type` vacío y `map_size` 0 usan los valores por defecto.
-## `difficulty`: dificultad de la IA del rival ("easy", "normal", "hard"); vacío = la de `data/ai.json`.
+## `difficulty`: dificultad de la IA del rival ("easy", "normal", "hard", "devil"); vacío = la de `data/ai.json`.
 ## `player_civ` / `rival_civ`: civilización de cada jugador (`data/civilizations.json`); vacía = la del jugador por
 ## defecto (`valle`) y, para el rival, una de las otras elegida por la semilla.
 func new_game(seed_value: int, difficulty: String = "", player_civ: String = "", rival_civ: String = "",
