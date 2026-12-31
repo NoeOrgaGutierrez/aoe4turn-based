@@ -195,6 +195,47 @@ static func from_dict(d: Dictionary) -> Unit:
 	return u
 
 
+## Copia suelta, igual que pasar por `to_dict` y `from_dict` (lo que no se guarda empieza de cero) pero mucho más rápida: los planes y los
+## ensayos de la máquina copian miles por turno.
+func copy() -> Unit:
+	var u := Unit.new()
+	u.id = id
+	u.kind = kind
+	u.pos = pos
+	if order != null:
+		u.order = order.copy()
+	u.path.assign(path)
+	for o in queue:
+		u.queue.append(o.copy())
+	u.carry_type = carry_type
+	u.carry_amount = carry_amount
+	u.state = state
+	u.move_per_turn = move_per_turn
+	u.carry_capacity = carry_capacity
+	u.gather_rate = gather_rate.duplicate()
+	u.owner = owner
+	u.hp = hp
+	u.max_hp = max_hp
+	u.attack = attack
+	u.squad = squad
+	u.range_bonus = range_bonus
+	u.vision_bonus = vision_bonus
+	u.flying = flying
+	u.dead = dead
+	u.attack_unit_id = attack_unit_id
+	u.attack_building_id = attack_building_id
+	u.post = post
+	u.guard = guard
+	u.market = market
+	u.route = route
+	u.cargo_to = cargo_to
+	u.spent = spent
+	u.acted = acted
+	u.defending = defending
+	u.parried = parried
+	return u
+
+
 ## Casillas que aún puede andar este turno.
 func steps_left() -> int:
 	return maxi(move_per_turn - spent, 0) if acted == ACT_FREE else 0

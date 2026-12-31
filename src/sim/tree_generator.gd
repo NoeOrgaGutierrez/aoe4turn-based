@@ -22,14 +22,18 @@ static func fill(s: GameState, data: GameData, used: Dictionary, multiplier: flo
 	var scale: int = maxi(int(data.tree_param("grove_scale", 9.0)), 2)
 	var threshold: float = data.tree_param("grove_threshold", 0.5)
 	var amount: int = data.resource_amount("wood")
+	var bands: PackedByteArray = band_grid(s.map.width, s.map.height, s.seed, data)
+	var densities: Array[float] = []
+	for id in ids:
+		densities.append(float(data.biome(id).get("tree_density", 0.0)) * multiplier)
 	for y in s.map.height:
 		for x in s.map.width:
 			var p := Vector2i(x, y)
-			if used.has(p) or not s.map.is_walkable(p) or not s.map.is_buildable_ground(p) or in_band(p, s.seed, data):
+			if used.has(p) or not s.map.is_walkable(p) or not s.map.is_buildable_ground(p) or bands[y * s.map.width + x] == 1:
 				continue
 			if _near_start(p, starts, radius):
 				continue
-			var density: float = float(data.biome(ids[s.map.get_biome(p)]).get("tree_density", 0.0)) * multiplier
+			var density: float = densities[s.map.get_biome(p)]
 			if density <= 0.0:
 				continue
 			if BiomeGenerator._noise(s.seed + 7001, p, scale) < threshold:
@@ -63,6 +67,27 @@ static func band_center(k: int, along: int, axis_salt: int, seed_value: int, dat
 	var wobble: float = data.tree_param("band_wobble", 4.0)
 	var n: float = BiomeGenerator._noise(seed_value + 7100 + axis_salt * 13 + k * 17, Vector2i(along, k * 3), 24)
 	return k * spacing + spacing / 2 + roundi((n * 2.0 - 1.0) * wobble)
+
+
+## Todas las casillas de `in_band` de una vez (1 = banda; `y * ancho + x`): preguntar casilla a casilla era casi todo lo que tardaba el mapa.
+static func band_grid(w: int, h: int, seed_value: int, data: GameData) -> PackedByteArray:
+	var out := PackedByteArray()
+	out.resize(w * h)
+	var spacing: int = int(data.tree_param("band_spacing", 32.0))
+	var width: int = int(data.tree_param("band_width", 2.0))
+	for axis in 2:
+		var across: int = w if axis == 0 else h
+		for k in across / spacing + 2:
+			for along in (h if axis == 0 else w):
+				var c: int = band_center(k, along, axis, seed_value, data)
+				for i in range(maxi(c, 0), mini(c + width, across)):
+					out[along * w + i if axis == 0 else i * w + along] = 1
+	var radius: int = zone_radius(data)
+	for z in data.start_positions():
+		for y in range(maxi(z.y - radius, 0), mini(z.y + radius, h - 1) + 1):
+			for x in range(maxi(z.x - radius, 0), mini(z.x + radius, w - 1) + 1):
+				out[y * w + x] = 0
+	return out
 
 
 ## ¿La casilla está en una banda de paso libre de árboles?

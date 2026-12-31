@@ -112,10 +112,20 @@ static func _noise(seed_value: int, p: Vector2i, scale: int) -> float:
 	var y0: int = floori(fy)
 	var tx: float = smoothstep(0.0, 1.0, fx - x0)
 	var ty: float = smoothstep(0.0, 1.0, fy - y0)
-	var a: float = _unit(seed_value, x0, y0, 1)
-	var b: float = _unit(seed_value, x0 + 1, y0, 1)
-	var c: float = _unit(seed_value, x0, y0 + 1, 1)
-	var d: float = _unit(seed_value, x0 + 1, y0 + 1, 1)
+	# `_unit` de las cuatro esquinas, escrito aquí: son un millón por mapa y llamar cuesta más que la cuenta.
+	var base: int = (seed_value * 73856093) ^ 2654435761
+	var ha: int = base ^ (x0 * 19349663) ^ (y0 * 83492791)
+	var hb: int = base ^ ((x0 + 1) * 19349663) ^ (y0 * 83492791)
+	var hc: int = base ^ (x0 * 19349663) ^ ((y0 + 1) * 83492791)
+	var hd: int = base ^ ((x0 + 1) * 19349663) ^ ((y0 + 1) * 83492791)
+	ha = (ha ^ (ha >> 13)) * 1274126177
+	hb = (hb ^ (hb >> 13)) * 1274126177
+	hc = (hc ^ (hc >> 13)) * 1274126177
+	hd = (hd ^ (hd >> 13)) * 1274126177
+	var a: float = float((ha ^ (ha >> 16)) & 0xffffff) / 16777216.0
+	var b: float = float((hb ^ (hb >> 16)) & 0xffffff) / 16777216.0
+	var c: float = float((hc ^ (hc >> 16)) & 0xffffff) / 16777216.0
+	var d: float = float((hd ^ (hd >> 16)) & 0xffffff) / 16777216.0
 	return lerpf(lerpf(a, b, tx), lerpf(c, d, tx), ty)
 
 

@@ -290,7 +290,9 @@ func mover_musica(delta: float) -> void:
 			_musica.stop()
 			lista.al_terminar()
 		return
-	var pista: int = lista.actualizar(delta, PRESUPUESTO_US, desbloqueado)
+	# Si el equipo ya va justo (menos de 40 fotogramas por segundo), la música se prepara más despacio.
+	@warning_ignore("integer_division")
+	var pista: int = lista.actualizar(delta, PRESUPUESTO_US if delta < 0.025 else PRESUPUESTO_US / 3, desbloqueado)
 	if pista < 0:
 		return
 	_musica.stream = lista.stream(pista)

@@ -113,12 +113,12 @@ func _reveal(origin: Vector2i, size: Vector2i, r: int) -> void:
 	var y1: int = mini(origin.y + size.y - 1 + r, height - 1)
 	for y in range(y0, y1 + 1):
 		var dy: int = maxi(maxi(origin.y - y, 0), y - (origin.y + size.y - 1))
-		for x in range(x0, x1 + 1):
-			var dx: int = maxi(maxi(origin.x - x, 0), x - (origin.x + size.x - 1))
-			if dx * dx + dy * dy <= r2:
-				var i: int = y * width + x
-				visible[i] = 1
-				explored[i] = 1
+		var half: int = r # lo que sobresale de la huella en esta fila
+		while half * half + dy * dy > r2:
+			half -= 1
+		for i in range(y * width + maxi(origin.x - half, x0), y * width + mini(origin.x + size.x - 1 + half, x1) + 1):
+			visible[i] = 1
+			explored[i] = 1
 
 
 ## Abre la niebla que se dibuja mientras se anima el turno: descubre `lit` ([casilla, radio] cada uno), solo lo que `after` (la
@@ -166,7 +166,11 @@ func _remember_building(b: Building) -> void:
 func _update_memory(state: GameState) -> void:
 	for id in state.resources:
 		var r: ResourceNode = state.resources[id]
-		if is_visible(r.pos):
+		var p: Vector2i = r.pos
+		if p.x < 0 or p.y < 0 or p.x >= width or p.y >= height or visible[p.y * width + p.x] == 0:
+			continue
+		var known: Dictionary = seen_resources.get(id, {})
+		if known.is_empty() or known["remaining"] != r.remaining or known["pos"] != p or known["type"] != r.type or known.get("kind", "") != r.kind:
 			_remember_resource(r)
 	for id in seen_resources.keys():
 		if not state.resources.has(id) and is_visible(seen_resources[id]["pos"]):

@@ -20,10 +20,11 @@ static func place(s: GameState, data: GameData, used: Dictionary, reach: PackedB
 	var out: Array[int] = []
 	var spots: Dictionary = {}
 	var starts: Array[Vector2i] = data.start_positions()
+	var clear: PackedByteArray = _clear(s, used)
 	for y in range(1, s.map.height - 1):
 		for x in range(1, s.map.width - 1):
 			var p := Vector2i(x, y)
-			if reach[y * s.map.width + x] == 1 and MapGenerator._far_from(p, starts, data.start_radius() + 3) and _clear(s, used, p):
+			if clear[y * s.map.width + x] == 1 and reach[y * s.map.width + x] == 1 and MapGenerator._far_from(p, starts, data.start_radius() + 3):
 				spots[p] = true
 	var free: Array = spots.keys()
 	if free.is_empty():
@@ -46,14 +47,23 @@ static func place(s: GameState, data: GameData, used: Dictionary, reach: PackedB
 	return out
 
 
-## ¿Libres y edificables la casilla y sus 8 vecinas? Así una veta nunca corta un paso y siempre se puede trabajar.
-static func _clear(s: GameState, used: Dictionary, p: Vector2i) -> bool:
-	for dy in range(-1, 2):
-		for dx in range(-1, 2):
-			var q := p + Vector2i(dx, dy)
-			if used.has(q) or not s.map.is_walkable(q) or not s.map.is_buildable_ground(q):
-				return false
-	return true
+## 1 en las casillas (`y * ancho + x`) libres y edificables con sus 8 vecinas también. Así una veta nunca corta un paso y siempre se puede
+## trabajar.
+static func _clear(s: GameState, used: Dictionary) -> PackedByteArray:
+	var w: int = s.map.width
+	var h: int = s.map.height
+	var out := PackedByteArray()
+	out.resize(w * h)
+	out.fill(1)
+	for y in h:
+		for x in w:
+			var p := Vector2i(x, y)
+			if not used.has(p) and s.map.is_walkable(p) and s.map.is_buildable_ground(p):
+				continue
+			for j in range(maxi(y - 1, 0), mini(y + 1, h - 1) + 1):
+				for i in range(maxi(x - 1, 0), mini(x + 1, w - 1) + 1):
+					out[j * w + i] = 0
+	return out
 
 
 ## Veta de `count` minas pegadas a partir de `first`, todas en casillas de `spots` (menos si no caben).
