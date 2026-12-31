@@ -184,6 +184,11 @@ static func al_ser_atacado() -> bool:
 	return _sonar(Sonidos.AVISO_ATAQUE)
 
 
+## Un jugador queda fuera de la partida (aviso: suena aunque su base esté fuera de pantalla).
+static func al_caer_jugador() -> bool:
+	return _sonar(Sonidos.COMBATE_EDIFICIO_CAE)
+
+
 ## Mi civilización avanza de época (aviso).
 static func al_avanzar_epoca() -> bool:
 	return _sonar(Sonidos.AVISO_EPOCA)

@@ -37,6 +37,10 @@ el mapa comparten aspecto (`HudStyle`).
   anulada 1» (rojo) son las unidades a las que hay que volver a mandar algo (`StaleOrders`). «En peligro 2» (rojo) son
   los grupos de aldeanos con un enemigo cerca, que no se apartan solos (`economia.md`). Hasta 7 líneas y «y N más». Duran hasta terminar el turno.
   Donde te han hecho daño sale un aro rojo en el minimapa, que late 3 segundos.
+- **Queda fuera un jugador** (`FallenBanner`; Noe, 30 dic 2026: no bastaba con la calavera de la lista): aviso grande arriba en el centro, con la
+  calavera, su nombre y su color, 6 segundos, y un sonido. Sale al acabar la animación, no tapa los clics, y dice si se ha rendido. La
+  primera línea de las novedades lo recuerda hasta terminar el turno (en rojo si era un aliado). También al mirar una partida entre máquinas y
+  cuando alguien se rinde en red. Con el último rival sale directamente la pantalla final. Tests: `tests/test_fallen_banner.gd`.
 - **Jugadores**: color, nombre, edad y **puntuación** (`Score`), que se actualiza al empezar el turno. Puntos = economía (recogido / 10) +
   ejército (coste de las tropas vivas / 10, y 10 por cada enemigo matado) + imperio (coste de edificios en pie y mejoras / 10, y 100 por era).
   Pesos en `score` de `data/game_config.json`. No decide quién gana. El desglose solo se ve en el propio: el de los demás diría lo que esconde la niebla.
