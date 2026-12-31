@@ -192,15 +192,7 @@ func test_misma_semilla_mismo_resultado() -> void:
 	assert_eq(out[0], out[1], "determinista")
 
 
-func test_pantalla_final_construye_tabla() -> void:
-	var s := _game()
-	s.state.stats["player"]["gathered"]["gold"] = 40
-	s.state.stats["rival"]["killed"] = 2
-	s.surrender()
-	var rows: Array = EndScreen.summary_rows(s.state)
-	assert_eq(rows.size(), 8, "8 filas")
-	assert_eq(rows[3], ["Oro recogido", 40, 0], "oro")
-	assert_eq(rows[7], ["Unidades matadas", 0, 2], "matadas")
+func test_pantalla_final_titulos() -> void:
 	assert_eq(EndScreen.title_for("rival"), "Derrota", "título")
 	assert_eq(EndScreen.title_for("player"), "¡Victoria!", "título")
 

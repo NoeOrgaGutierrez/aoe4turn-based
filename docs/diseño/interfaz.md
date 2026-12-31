@@ -200,8 +200,17 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
 ## Pantalla final y rendirse (#223)
 
 - Al acabar la resolución de un turno con ganador (tras las animaciones) aparece `EndScreen`: título «¡Victoria!»,
-  «Derrota» o «Empate» y una tabla con una columna por jugador, con su nombre y su color: turnos jugados, comida, madera, oro y piedra
-  recogidos, unidades producidas, perdidas y matadas (`EndScreen.summary_rows`, con test).
+  «Derrota» o «Empate» y el tablero de la partida.
+- **Tablero final** (`EndBoard`; Noe, 31 dic 2026: «un tablero de puntuaciones final con el desglose de las estadísticas por turnos»), con tres pestañas:
+  - **Puntuación**: una fila por jugador, del que más puntos tiene al que menos (los puntos no deciden quién gana): edad, economía, ejército,
+    imperio y total (`Score`), lo recogido de cada recurso y unidades producidas, matadas y perdidas. En dorado, el que más tiene de cada
+    cosa; los eliminados, apagados.
+  - **Gráficas** (`TurnChart`): una línea por jugador, de su color, con la cosa que se elija arriba (puntos y sus tres partes, aldeanos,
+    tropas, recursos recogidos y unidades). Al pasar el ratón, a la derecha sale el valor de cada uno en ese turno, de más a menos; señalar un nombre destaca su línea.
+  - **Turno a turno**: una tabla por jugador con una fila por turno. Edad, puntos, aldeanos y tropas son los que había al acabarlo; recursos y
+    unidades creadas, matadas y perdidas, solo lo de ese turno. En dorado, el turno en que avanza de edad.
+  - Los datos se apuntan al cerrar cada turno (`MatchHistory`, `GameState.history`) y se guardan con la partida. Un guardado anterior empieza
+    a contar donde se cargó. Tests: `tests/test_match_history.gd`.
 - Al salir, **se destapa todo el mapa** (Noe, 31 dic 2026), también en el minimapa: terreno, recursos, edificios y tropas de todos, y se
   ve detrás del resumen. Solo cambia lo que se dibuja (`GameSession.reveal_map` y `screen_vision`); la niebla guardada no se toca. Quien
   cae mientras los demás siguen jugando no lo ve hasta que acaba la partida. Tests en `tests/test_victory.gd`.

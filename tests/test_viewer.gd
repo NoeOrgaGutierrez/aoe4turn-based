@@ -91,14 +91,11 @@ func test_pantalla_final_desde_el_segundo_jugador() -> void:
 	assert_eq(EndScreen.title_for("player", "rival"), "Derrota")
 	assert_eq(EndScreen.title_for("draw", "rival"), "Empate")
 	assert_eq(EndScreen.title_for("player"), "¡Victoria!", "contra la IA, como siempre")
-	var st := GameState.new()
-	st.turn = 5
-	st.stats["player"]["produced"] = 3
-	st.stats["rival"]["produced"] = 7
-	var rows: Array = EndScreen.summary_rows(st, "rival")
-	for r: Array in rows:
-		if r[0] == EndScreen.ROW_NAMES["produced"]:
-			assert_eq([r[1], r[2]], [7, 3], "primera columna (Tú) = el segundo jugador")
+	var s := _as_rival()
+	s.state.stats["rival"]["produced"] = 7
+	for row in EndBoard.score_rows(s.state, s.data, s.me):
+		assert_eq(row["name"] == "Tú", row["who"] == "rival", "«Tú» es el segundo jugador")
+		assert_eq(row["produced"], 7 if row["who"] == "rival" else 0)
 
 
 func test_mi_vision_es_la_del_segundo_jugador() -> void:
