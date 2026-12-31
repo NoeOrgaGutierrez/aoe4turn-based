@@ -109,8 +109,10 @@ static func construir(events: Array[Dictionary], animador: TurnAnimator, cell_to
 					aviso_ataque = t
 			"defense_shot": # torre o centro urbano
 				var suelta: float = animador.blow_start(ev)
-				_poner(out, suelta + acc * TurnAnimator.SHOT_START, Sonidos.COMBATE_FLECHA, ev["from"], String(ev["owner"]), cell_to_world, ctx)
-				_poner(out, suelta + acc * TurnAnimator.SHOT_END, Sonidos.COMBATE_FLECHA_IMPACTO, ev["to"], String(ev["owner"]), cell_to_world, ctx)
+				var sonido: StringName = Enganches.sonido_de_disparo(String(ev.get("shot", "flecha")))
+				_poner(out, suelta + acc * TurnAnimator.SHOT_START, sonido, ev["from"], String(ev["owner"]), cell_to_world, ctx)
+				if Enganches.sonido_de_impacto(sonido) != &"":
+					_poner(out, suelta + acc * TurnAnimator.SHOT_END, Enganches.sonido_de_impacto(sonido), ev["to"], String(ev["owner"]), cell_to_world, ctx)
 			"died":
 				var uid: int = int(ev["victim_id"])
 				_poner(out, animador.action_start(uid) + acc * 0.05, Sonidos.COMBATE_MUERTE, ev["pos"],

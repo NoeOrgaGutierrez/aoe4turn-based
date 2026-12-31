@@ -1,7 +1,6 @@
 class_name PendingOrders
 extends RefCounted
-## Lo que falta por ordenar antes de terminar el turno. Las tropas y los aldeanos sin órdenes lo impiden y se atienden de uno en uno (un
-## ejército, entero). Un centro urbano parado solo se recuerda una vez por turno. Lee el estado, no lo cambia.
+## Lo que falta por ordenar antes de terminar el turno. Las tropas y los aldeanos sin órdenes lo impiden y se atienden de uno en uno. Un centro urbano parado solo se recuerda una vez por turno. Lee el estado, no lo cambia.
 
 ## Centros urbanos ya recordados este turno.
 var _seen: Dictionary = {}
@@ -35,7 +34,7 @@ static func can_strike(state: GameState, data: GameData, u: Unit) -> bool:
 			and TurnResolver._cheb(u.pos, t.pos) <= data.unit_range(u))
 
 
-## Unidades de `who` sin órdenes, cada una por su lado y cada ejército junto, por id de la primera.
+## Unidades de `who` sin órdenes, cada una por su lado, por id.
 static func groups(state: GameState, data: GameData, who: String) -> Array[Array]:
 	var left: Array[Unit] = []
 	for u: Unit in state.units.values():
@@ -43,15 +42,8 @@ static func groups(state: GameState, data: GameData, who: String) -> Array[Array
 			left.append(u)
 	left.sort_custom(func(a: Unit, b: Unit) -> bool: return a.id < b.id)
 	var out: Array[Array] = []
-	var armies: Dictionary = {}
 	for u in left:
-		if u.army > 0 and armies.has(u.army):
-			(armies[u.army] as Array[int]).append(u.id)
-			continue
-		var ids: Array[int] = [u.id]
-		out.append(ids)
-		if u.army > 0:
-			armies[u.army] = ids
+		out.append([u.id] as Array[int])
 	return out
 
 

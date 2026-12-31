@@ -40,6 +40,15 @@ func test_la_flecha_de_un_edificio_suena() -> void:
 	assert_true(sounds.has(Sonidos.COMBATE_FLECHA) and sounds.has(Sonidos.COMBATE_FLECHA_IMPACTO), str(sounds))
 
 
+func test_la_torre_moderna_no_suena_a_flecha() -> void:
+	var events: Array[Dictionary] = [{"type": "defense_shot", "building_id": 10, "victim_id": 2, "damage": 5, "from": Vector2i(1, 1),
+		"to": Vector2i(4, 1), "hp": 10, "owner": Unit.OWNER_PLAYER, "shot": "rafaga"}]
+	var sounds: Array = GuionSonoro.construir(events, _animador(), Callable(self, "_celda_a_mundo"), _contexto()) \
+		.map(func(cue: Dictionary) -> StringName: return cue["sonido"])
+	assert_true(sounds.has(Sonidos.COMBATE_FUSIL), str(sounds))
+	assert_true(not sounds.has(Sonidos.COMBATE_FLECHA) and not sounds.has(Sonidos.COMBATE_FLECHA_IMPACTO), str(sounds))
+
+
 func test_avisos_de_produccion_obra_ataque_y_epoca_son_globales() -> void:
 	var events: Array[Dictionary] = [
 		{"type": "spawned", "unit_id": 3, "building_id": 10, "pos": Vector2i(1, 1)},

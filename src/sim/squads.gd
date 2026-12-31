@@ -81,54 +81,60 @@ static func _join(state: GameState, data: GameData, lead: Unit, others: Array[Un
 	lead.hp = clampi(hp, 1, lead.max_hp)
 
 
-## Junta las escuadras a medias de cada ejército de `who`: las de la misma tropa que caben en una y están a `merge_steps` pasos o menos.
-## Solo las que aún no han hecho nada este turno, para que nadie pegue ni ande dos veces. Se queda la que tiene más soldados, en su casilla;
-## la otra desaparece y deja libres la suya y su población. Los soldados se suman siempre: si con la vida sumada faltara uno, se completa
-## la justa para que siga en pie. Devuelve `{unit_id, owner, kind, pos, from}` por cada una que crece (`from`: las que ya no están).
-static func merge(state: GameState, data: GameData, who: String, army: int = 0) -> Array[Dictionary]:
+## Qué escuadras a medias de `men` se pueden juntar: `[{lead, join}]`, con la que se queda y las que entran en ella. Las de la misma tropa que
+## caben en una; con `now`, solo las que están a `merge_steps` pasos o menos y no han hecho nada este turno, para que nadie pegue ni ande dos
+## veces. Se queda la que tiene más soldados.
+static func matches(state: GameState, data: GameData, men: Array[Unit], now: bool = true) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for men: Array[Unit] in TroopTurns.armies(state, who):
-		if army != 0 and men[0].army != army:
-			continue
-		var weak: Array[Unit] = men.filter(func(u: Unit) -> bool:
-			return u.squad > 1 and not u.flying and u.spent == 0 and u.acted == Unit.ACT_FREE and u.figures() < u.men())
-		weak.sort_custom(func(a: Unit, b: Unit) -> bool:
-			if a.figures() != b.figures():
-				return a.figures() > b.figures()
-			return a.hp > b.hp or (a.hp == b.hp and a.id < b.id))
-		while not weak.is_empty():
-			var lead: Unit = weak.pop_front()
-			var gone: Array[int] = []
-			for u: Unit in weak.duplicate():
-				if u.kind != lead.kind or u.figures() + lead.figures() > lead.men() or not _near(state, data, u, lead):
-					continue
-				_absorb(state, lead, u)
+	var weak: Array[Unit] = men.filter(func(u: Unit) -> bool:
+		return not u.dead and data.is_military(u.kind) and u.squad > 1 and not u.flying and u.figures() < u.men() \
+			and (not now or (u.spent == 0 and u.acted == Unit.ACT_FREE)))
+	weak.sort_custom(func(a: Unit, b: Unit) -> bool:
+		if a.figures() != b.figures():
+			return a.figures() > b.figures()
+		return a.hp > b.hp or (a.hp == b.hp and a.id < b.id))
+	while not weak.is_empty():
+		var lead: Unit = weak.pop_front()
+		var room: int = lead.men() - lead.figures()
+		var join: Array[Unit] = []
+		for u: Unit in weak.duplicate():
+			if u.owner == lead.owner and u.kind == lead.kind and u.figures() <= room and (not now or _near(state, data, u, lead)):
+				room -= u.figures()
+				join.append(u)
 				weak.erase(u)
-				gone.append(u.id)
-			if not gone.is_empty():
-				out.append({"unit_id": lead.id, "owner": who, "kind": lead.kind, "pos": lead.pos, "from": gone})
+		if not join.is_empty():
+			out.append({"lead": lead, "join": join})
 	return out
 
 
+## «Juntar»: las escuadras de `men` que se puede. La que se queda sigue en su casilla; las otras desaparecen y dejan libres la suya y su
+## población. Los soldados se suman siempre: si con la vida sumada faltara uno, se completa la justa para que siga en pie. Devuelve cuántas
+## han desaparecido.
+static func merge(state: GameState, data: GameData, men: Array[Unit]) -> int:
+	var n: int = 0
+	for m in matches(state, data, men):
+		for u: Unit in m["join"]:
+			_absorb(state, m["lead"], u)
+			n += 1
+	return n
+
+
 static func _near(state: GameState, data: GameData, u: Unit, lead: Unit) -> bool:
-	var steps: int = int(data.army_rules()["merge_steps"])
+	var steps: int = int(data.troop_rules()["merge_steps"])
 	if TurnResolver._cheb(u.pos, lead.pos) > steps:
 		return false
 	var path: Array[Vector2i] = Pathfinder.find_path(state.map, u.pos, lead.pos, {}, u.owner)
 	return not path.is_empty() and path.size() <= steps
 
 
-## `lead` se queda con los soldados y la vida de `u`, y con sus órdenes si no tenía. Quien iba a por `u` va a por ella.
+## `lead` se queda con los soldados y la vida de `u`. Quien iba a por `u` va a por ella.
 static func _absorb(state: GameState, lead: Unit, u: Unit) -> void:
 	var n: int = lead.figures() + u.figures()
 	lead.hp = mini(lead.hp + u.hp, lead.max_hp)
 	while lead.figures() < n:
 		lead.hp += 1
-	if lead.is_idle() and not u.is_idle():
-		lead.order = u.order
-		lead.queue = u.queue
-		lead.path.clear()
-		lead.state = u.state
+	lead.guard = lead.guard and u.guard
+	lead.defending = lead.defending and u.defending
 	state.units.erase(u.id)
 	for other: Unit in state.units.values():
 		for o: Order in [other.order] + other.queue:

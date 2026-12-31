@@ -272,7 +272,8 @@ func test_determinismo_y_guardado() -> void:
 
 func test_el_centro_urbano_dispara_como_la_torre() -> void:
 	var s := _session()
-	assert_eq(s.data.defense("town_center"), s.data.defense("tower"), "mismo alcance y ataque que la torre")
+	for k in ["range", "attack"]:
+		assert_eq(s.data.defense("town_center")[k], s.data.defense("tower")[k], "mismo alcance y ataque que la torre")
 	var tc := _tower(s, Vector2i(10, 10), "player", true, "town_center") # x 10-12
 	var foe := _unit(s, "spearman", Vector2i(19, 10)) # a 7 de la huella
 	foe.attack = 0 # quieto
@@ -331,6 +332,25 @@ func test_se_ve_volar_la_flecha_del_edificio() -> void:
 			a.advance(0.02)
 			seen += a.active_shots().size()
 		assert_true(seen > 5, "golpe a golpe %s: la flecha vuela" % one_by_one)
+
+
+func test_lo_que_dispara_cambia_con_la_edad() -> void:
+	var want: Dictionary = {"tower": ["flecha", "obus", "obus", "rafaga"], "town_center": ["flecha", "bala", "bala", "rafaga"]}
+	for kind: String in want:
+		for age in range(3, 7):
+			var s := _session()
+			_tower(s, Vector2i(20, 20), "player", true, kind)
+			s.state.ages["player"] = age
+			_unit(s, "spearman", Vector2i(25, 20))
+			var shots: Array = Defensas.apply_shots(s.state, s.data, Defensas.plan_shots(s.state, s.data))
+			assert_eq(shots.size(), 1)
+			assert_eq(shots[0]["shot"], want[kind][age - 3], "%s en la edad %d" % [kind, age])
+			for one_by_one in [false, true]:
+				var ev: Array[Dictionary] = [shots[0].merged({"n": 0})]
+				var a: TurnAnimator = TurnAnimator.build(ev, func(c: Vector2i) -> Vector2: return Vector2(c) * 32.0, "normal", 2.0, {}, one_by_one)
+				while a.active_shots().is_empty() and not a.is_finished():
+					a.advance(0.02)
+				assert_eq(a.active_shots()[0]["kind"], want[kind][age - 3], "lo que se ve volar")
 
 
 func test_alcance_de_la_torre_seleccionada() -> void:

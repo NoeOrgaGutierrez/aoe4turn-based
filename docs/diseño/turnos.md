@@ -65,7 +65,7 @@ cerrar la ronda) está en `turnos_por_orden.md`.
   tienen o tuvieron un centro urbano. Gana el último **equipo** en pie (`state.winner` = el primero de los suyos que queda,
   y ganan con él todos sus aliados, también los que ya habían caído: `winner_for`); si caen a la vez los que quedaban, `"draw"` (empate, cuenta como derrota). Evento `game_over`.
 - Perder el primer centro urbano no tiene plazo ni castigo propio (Noe, 30 dic 2026: quitó la cuenta atrás de la capital).
-- Con más de dos, quien cae queda fuera (`state.eliminated`, evento `eliminated` y aviso): sus tropas desaparecen, sus edificios
+- Con más de dos, quien cae queda fuera (`state.eliminated`, evento `eliminated` y aviso grande, `interfaz.md`): sus tropas desaparecen, sus edificios
   quedan en ruinas y los demás siguen. Si ya no queda **ninguna persona**, la partida acaba y gana, de los equipos sin
   personas, el que más unidades y edificios tiene: rendirse con una máquina aliada en pie es Derrota. Una partida de un solo jugador no acaba nunca.
 - Con ganador, la partida queda congelada: `resolve` no cambia nada, `end_turn` se ignora y no se aceptan órdenes
@@ -145,8 +145,7 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
 
 - El turno no termina mientras quede alguien propio sin nada que hacer: tropas, exploradores y grupos de aldeanos inactivos.
   El botón de terminar turno se convierte en un aviso naranja («!») y cada pulsación (o `Intro`) selecciona y centra a
-  la siguiente, **de una en una** (Noe, 27 dic 2026): la más cercana que no se haya visto, sin repetir hasta verlas todas. Un ejército
-  formado cuenta como una y se selecciona entero, esté donde esté. Mientras quede algo, debajo del aviso sale otro
+  la siguiente, **de una en una** (Noe, 27 dic 2026): la más cercana que no se haya visto, sin repetir hasta verlas todas. Mientras quede algo, debajo del aviso sale otro
   botón con el icono de terminar turno que lo termina de todas formas, sin preguntar (Noe, 29 dic 2026); `Mayús+Intro` hace lo mismo. Lógica en `PendingOrders` (`src/ui/pending_orders.gd`).
 - **Aldeanos** (Noe, 30 dic 2026): un grupo parado es una unidad más de la lista y se atiende igual. No lo son los que esperan a
   que pase un peligro para volver a lo suyo ni los que se ponen a salvo.

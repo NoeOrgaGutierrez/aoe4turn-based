@@ -4,7 +4,7 @@ extends RefCounted
 ## entradas que el panel de órdenes solo pinta como botones con icono.
 ##
 ## Cada entrada:
-##   "id": "move" | "explore" | "defend" | "army:<form|split>" | "build:<tipo>" | "train:<unidad>" | "advance_age" | "rally" | "trade" | "market" | "exchange" | "route:<edificio>" | "send" | "shelter:<1|0>" | "queue:<n>" | "cancel_site" | "repair" | "clear_ruins" | "demolish",
+##   "id": "move" | "explore" | "defend" | "merge" | "build:<tipo>" | "train:<unidad>" | "advance_age" | "rally" | "trade" | "market" | "exchange" | "route:<edificio>" | "send" | "shelter:<1|0>" | "queue:<n>" | "cancel_site" | "repair" | "clear_ruins" | "demolish",
 ##   "icon": clave del catálogo de arte ("" si no tiene),
 ##   "name", "description": textos de `data/`,
 ##   "stats": vida, ataque, alcance... de la tropa que se entrena, con iconos (solo si lucha),
@@ -18,6 +18,7 @@ extends RefCounted
 ## reunión y mejoras. Obra: cancelar. Ruinas: reparar y quitar. Terminado: eliminar.
 
 const REASONS := {
+	"squads_apart": "Tienen que estar a 3 pasos o menos y no haberse movido ni atacado este turno",
 	"no_resources": "Faltan recursos",
 	"queue_full": "Cola llena",
 	"ruined": "En ruinas",
@@ -68,8 +69,6 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 	var exploring: bool = false
 	var idle: bool = false
 	var guards: Dictionary = {} # las que no tienen orden: ¿se defienden a propósito?
-	var armies: Dictionary = {} # ejército de cada soldado seleccionado (0 = ninguno)
-	var troops: int = 0
 	var traders: int = 0
 	var trading: int = 0 # comerciantes que ya están en su ruta
 	for id in unit_ids:
@@ -82,9 +81,6 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 			if Trade.is_trader(data, su.kind):
 				traders += 1
 				trading += int(su.order != null and su.order.is_active() and su.order.type == Order.TYPE_TRADE)
-			if data.is_military(su.kind):
-				armies[su.army] = true
-				troops += 1
 			if data.can_explore(state.units[id].kind):
 				any_scout = true
 				var o: Order = state.units[id].order
@@ -99,10 +95,13 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 		var ex: Dictionary = _entry("explore", "explore", "", {}, state, resolving, "", data)
 		ex["active"] = exploring
 		out.append(ex)
-	if troops > 1 and (armies.size() > 1 or armies.has(0)):
-		out.append(_entry("army:form", "army_form", "", {}, state, resolving, "", data))
-	elif troops > 0 and not armies.has(0):
-		out.append(_entry("army:split", "army_split", "", {}, state, resolving, "", data))
+	var men: Array[Unit] = []
+	for id in unit_ids:
+		if state.units.has(id):
+			men.append(state.units[id])
+	if not Squads.matches(state, data, men, false).is_empty():
+		var fits: bool = not Squads.matches(state, data, men).is_empty()
+		out.append(_entry("merge", "merge", "", {}, state, resolving, "" if fits else "squads_apart", data))
 	if traders > 0:
 		var tr: Dictionary = _entry("trade", "trade", "", {}, state, resolving, "", data)
 		tr["active"] = trading == traders
@@ -217,9 +216,7 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 		_market_orders(out, state, data, b, resolving)
 	elif not produces.is_empty():
 		var rally: Dictionary = _entry("rally", "rally", "", {}, state, false, "", data)
-		if int(b.rally.get("army", 0)) != 0:
-			rally["description"] = "Las tropas nuevas se unen a un ejército. Clic derecho en el mapa para cambiarlo."
-		elif not b.rally.is_empty():
+		if not b.rally.is_empty():
 			rally["description"] = "Las unidades nuevas van a (%d, %d). Clic derecho en el mapa para cambiarlo." % [
 				int(b.rally["pos"][0]), int(b.rally["pos"][1])]
 		out.append(rally)

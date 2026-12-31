@@ -14,8 +14,7 @@ const NEARBY := 6
 ## queda y se defiende y que nadie más interviene. Atacan de una en una, y cada golpe y su respuesta van a la vez; luego, en su turno,
 ## pega el objetivo al más cercano, que también responde. `{}` si ninguna puede atacarlo. Campos: `damage` y `received` (los
 ## del primer ataque), `arrive` (turno del primer golpe), `turns` (turno en que cae; -1 si no cae), `losses`
-## (figuras perdidas), `lost_turn` (turno en que cae la última tuya; -1 si queda alguna) `others` (más soldados cerca), `support` (lo que ponen en ese primer
-## ataque las demás de su ejército, ya contado en `received`) y `helpers` (cuáles).
+## (figuras perdidas), `lost_turn` (turno en que cae la última tuya; -1 si queda alguna) y `others` (más soldados cerca).
 static func fight(state: GameState, data: GameData, ids: Array[int], target_id: int, building_id: int, who: String) -> Dictionary:
 	var c: GameState = TurnResolver._known_copy(state, data, who)
 	var t: Unit = c.units.get(target_id)
@@ -26,7 +25,7 @@ static func fight(state: GameState, data: GameData, ids: Array[int], target_id: 
 	var men: Array[Dictionary] = _attackers(c, data, ids, t, tb, who)
 	if men.is_empty():
 		return {}
-	var out: Dictionary = {"damage": 0, "received": 0, "arrive": -1, "turns": -1, "losses": 0, "lost_turn": -1, "support": 0, "helpers": [] as Array[int],
+	var out: Dictionary = {"damage": 0, "received": 0, "arrive": -1, "turns": -1, "losses": 0, "lost_turn": -1,
 		"others": _others(c, data, t, tb, who)}
 	if men.all(func(m: Dictionary) -> bool: return (m["u"] as Unit).acted == Unit.ACT_STRUCK):
 		return {} # ya han pegado: hasta el turno siguiente no hay nada que decidir
@@ -40,8 +39,6 @@ static func fight(state: GameState, data: GameData, ids: Array[int], target_id: 
 		if turn > 1:
 			for u: Unit in men.map(func(m: Dictionary) -> Unit: return m["u"]) + ([t] if t != null else []):
 				u.parried = false
-			for u: Unit in c.units.values():
-				u.helped = false
 		for m: Dictionary in men.duplicate():
 			var u: Unit = m["u"]
 			var moved: int = mini(int(m["far"]), int(m["steps"]))
@@ -49,7 +46,6 @@ static func fight(state: GameState, data: GameData, ids: Array[int], target_id: 
 			m["steps"] = u.move_per_turn
 			if int(m["far"]) > 0 or target_hp <= 0 or (turn == 1 and u.acted == Unit.ACT_STRUCK):
 				continue
-			var at: Vector2i = u.pos if moved == 0 else (ArmySupport.landing(c, data, u, t) if t != null and t.army != 0 else m["spot"])
 			if moved > 0:
 				u.pos = m["spot"]
 			var base: int = UnitTraits.damage(c, data, u, t) if t != null else UnitTraits.building_damage(c, data, u, tb)
@@ -57,12 +53,6 @@ static func fight(state: GameState, data: GameData, ids: Array[int], target_id: 
 			var back: int = 0
 			if t != null and _strikes(data, t, u, int(m["gap"])):
 				back = UnitTraits.answer(c, data, t, u)
-			if t != null: # el resto de su ejército, si se defiende
-				for h in ArmySupport.spend(c, data, u, t, at, u.hp - back):
-					back += int(h["damage"])
-					if int(out["arrive"]) < 0:
-						out["support"] = int(out["support"]) + int(h["damage"])
-						out["helpers"].append((h["a"] as Unit).id)
 			target_hp -= blow
 			dealt += blow
 			got += back
@@ -140,7 +130,7 @@ static func _attackers(c: GameState, data: GameData, ids: Array[int], t: Unit, t
 			if steps < 0:
 				continue
 			far = maxi(steps - reach, 1)
-		out.append({"u": u, "far": far, "steps": mini(u.pace(), u.move_per_turn), "gap": mini(straight, reach), "spot": spot})
+		out.append({"u": u, "far": far, "steps": mini(u.steps_left(), u.move_per_turn), "gap": mini(straight, reach), "spot": spot})
 	return out
 
 

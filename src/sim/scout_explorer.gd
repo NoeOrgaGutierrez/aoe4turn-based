@@ -44,7 +44,7 @@ static func choose(state: GameState, data: GameData, u: Unit) -> Dictionary:
 		if d < 0:
 			continue
 		var closer: bool = vision.explored[i] == 0 and (near < 0 or d < near_dist)
-		if not closer and d > u.pace():
+		if not closer and d > u.steps_left():
 			continue
 		var p := Vector2i(i % map.width, i / map.width)
 		if not towers.is_empty() and _under_fire(data, towers, p):
@@ -52,7 +52,7 @@ static func choose(state: GameState, data: GameData, u: Unit) -> Dictionary:
 		if closer:
 			near = i
 			near_dist = d
-		if d > u.pace():
+		if d > u.steps_left():
 			continue
 		var gain: int = _unexplored_seen_from(vision, gaps, p, radius)
 		if gain > best_gain or (gain == best_gain and gain > 0 and d < best_dist):
