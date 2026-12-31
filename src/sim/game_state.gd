@@ -75,6 +75,8 @@ var ai_difficulty: String:
 var winner: String = ""
 ## Estadísticas por jugador (#223): `gathered` (por tipo), `produced`, `lost` y `killed`. Se guardan con la partida.
 var stats: Dictionary = {}
+## Cómo iba cada jugador al acabar cada turno (`MatchHistory`), para el tablero final. Opcional al cargar.
+var history: Dictionary = {}
 ## Edad de cada jugador (1-6), civilización ("" = ninguna), mejoras investigadas (ids) y resto de recolección en
 ## milésimas por recurso (un multiplicador fraccionario no pierde cantidades). Ver `epocas.md`. Opcionales al
 ## cargar: un guardado sin ellos arranca en la edad 1, sin civilización ni mejoras.
@@ -125,7 +127,7 @@ func _init() -> void:
 func set_player_count(count: int) -> void:
 	players = SEATS.slice(0, clampi(count, 1, SEATS.size()))
 	for table: Dictionary in [stocks_by, visions, ai_memories, ai, colors, names, ages, civs, techs, work_split, dynasty_choices,
-			pending_dynasty, advantages, hunt_points, relics_held, troops_made, viziers, gather_frac, stats, _mods, sheltering, lost_center]:
+			pending_dynasty, advantages, hunt_points, relics_held, troops_made, viziers, gather_frac, stats, history, _mods, sheltering, lost_center]:
 		table.clear()
 	eliminated.clear()
 	teams = {}
@@ -453,6 +455,8 @@ func to_dict() -> Dictionary:
 	out["ai_difficulty"] = ai_difficulty
 	out["winner"] = winner
 	out["stats"] = stats.duplicate(true)
+	if not history.is_empty():
+		out["history"] = history.duplicate(true)
 	if not starts.is_empty():
 		out["starts"] = starts.map(func(p: Vector2i) -> Array: return [p.x, p.y])
 		out["start_radius"] = start_radius
@@ -557,6 +561,8 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 			s.stats[who][k] = int(st.get(k, 0))
 		for t in st.get("gathered", {}):
 			s.stats[who]["gathered"][t] = int(st["gathered"][t])
+		if d.get("history", {}).has(who):
+			s.history[who] = MatchHistory.from_saved(d["history"][who])
 	var memories: Dictionary = {Unit.OWNER_RIVAL: d.get("ai_memory", {})}
 	for who in more:
 		memories[who] = more[who].get("ai_memory", {})

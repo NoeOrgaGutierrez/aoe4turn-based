@@ -99,4 +99,5 @@ func test_la_pantalla_final_dice_quien_gana() -> void:
 	var s := _session([{"ai": "normal", "civ": "francia"}, {"ai": "normal", "civ": "china"}])
 	s.state.winner = Unit.OWNER_PLAYER
 	assert_eq(EndScreen.watcher_title(s.state, s.data), "Ganan los %s" % s.data.civ_name("francia").to_lower())
-	assert_eq((EndScreen.summary_rows(s.state, s.me)[0] as Array).size(), 3, "una columna por máquina, sin la tuya")
+	var names: Array = EndBoard.score_rows(s.state, s.data, s.me).map(func(r: Dictionary) -> String: return r["name"])
+	assert_true(names.size() == 2 and not names.has("Tú"), "una fila por máquina, sin la tuya")
