@@ -42,7 +42,12 @@ func copy() -> ResourceNode:
 	return n
 
 
-## Los mamuts de partidas guardadas antes ahora son bisontes.
+## De partidas guardadas antes: los mamuts ahora son bisontes y las vetas de hierro, minas de oro normales.
 static func kind_from(d: Dictionary) -> String:
 	var k: String = String(d.get("kind", ""))
-	return "bison" if k == "mammoth" else k
+	match k:
+		"mammoth":
+			return "bison"
+		"iron_vein":
+			return ""
+	return k

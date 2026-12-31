@@ -64824,28 +64824,6 @@
     "render": "3d",
     "sheet": "res://assets/art/resource/gold_mine.png"
   },
-  "resource/iron_vein": {
-    "anchor": [
-      44,
-      62
-    ],
-    "body": [
-      23,
-      35,
-      42,
-      37
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      104,
-      88
-    ],
-    "frames": 4,
-    "loop": false,
-    "render": "3d",
-    "sheet": "res://assets/art/resource/iron_vein.png"
-  },
   "resource/mountain_peak": {
     "anchor": [
       66,

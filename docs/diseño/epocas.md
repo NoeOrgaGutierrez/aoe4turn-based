@@ -10,7 +10,7 @@ estrategia isométrica"): todo lo de aquí son **propuestas razonadas**; Noe las
 Cada jugador empieza en la **Edad de Piedra** y construye monumentos para **avanzar de edad**. Cada edad
 desbloquea edificios, tropas y mejoras, y cambia el aspecto del centro urbano. Se elige una **civilización** (bonos
 propios) y un **tipo de mapa**. El mapa también "madura" con la edad más alta de la partida: en la prehistoria hay
-bisontes y ciervos; más tarde, ruinas, vetas de hierro y alijos. La partida es más corta que antes (mapa más pequeño, más ritmo).
+bisontes y ciervos; más tarde, ruinas, más minas de oro y alijos. La partida es más corta que antes (mapa más pequeño, más ritmo).
 
 ## Edades (`data/ages.json`)
 
@@ -135,7 +135,9 @@ la producción del edificio.
 - **Edad 1 (desde el inicio)**: manadas de **bisontes** (`bison`, 600 de comida) y **ciervos** (`deer`, 150). Los
   bisontes sustituyen a los mamuts, que no cuadraban en la edad moderna (Noe, 28 dic 2026).
 - **Edad 2**: aparecen seis **ruinas** (`ruins`, 150 de oro).
-- **Edad 3**: aparecen **vetas de hierro** (`iron_vein`, 900 de oro).
+- **Edad 3**: aparecen seis **minas de oro** más, iguales que las demás (800 de oro). Antes se llamaban «vetas de
+  hierro» y despistaban, porque el hierro no es un recurso (Noe, 31 dic 2026). El evento conserva su id
+  (`age3_iron_veins`) para que las partidas guardadas no lo repitan.
 - **Edad 4**: aparecen **alijos** (`cache`, 200 unidades de comida, madera, oro o piedra).
 - No aparecen tropas neutrales en ninguna edad.
 - El avance de cualquiera de los dos jugadores activa cada evento una sola vez. Las posiciones se eligen de forma
