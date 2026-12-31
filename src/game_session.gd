@@ -197,6 +197,23 @@ func _choose_viewer() -> void:
 		me = HUMAN
 
 
+## Partida que se enseña entera porque ya ha acabado.
+var _revealed: GameState = null
+
+
+## Visión con la que se dibuja la pantalla: la del jugador, o null (se ve todo) si solo mira o si ya se ha destapado el mapa.
+func screen_vision() -> Vision:
+	return null if state == null or state == _revealed else state.vision_of(me)
+
+
+## Partida acabada: destapa todo el mapa en esta pantalla. El estado no cambia: la niebla de cada uno se queda como estaba.
+func reveal_map() -> void:
+	if not is_over() or state == _revealed:
+		return
+	_revealed = state
+	state_changed.emit()
+
+
 ## `who` vacío = el jugador de esta pantalla.
 func _who(who: String) -> String:
 	return me if who == "" else who
@@ -639,6 +656,31 @@ func _send_to_site(ids: Array[int], site: Building) -> Array[int]:
 		order.target_pos = site.origin
 		HandWork.give(state.units[id], order, true)
 		out.append(id)
+	return out
+
+
+## Los de `ids` que no caben en la obra `site` (no están en `sent`), si es de un campamento o un molino, van al recurso más cercano a ella de
+## los que se dejan ahí. Quien ya recoge uno de esos al lado sigue con él, y sin ninguno cerca cada uno sigue con lo suyo. Con `later`, van
+## detrás de lo que ya tengan mandado. Devuelve los que van.
+func _spare_to_resource(ids: Array[int], sent: Array[int], site: Building, later: bool, who: String) -> Array[int]:
+	var out: Array[int] = []
+	if not HandWork.by_hand(state, who):
+		return out
+	var was_blocked: bool = is_blocking_signals()
+	set_block_signals(true)
+	_log_muted += 1
+	for id in ids:
+		if sent.has(id) or HandWork.works_beside(state, data, state.units[id], site):
+			continue
+		var res: ResourceNode = HandWork.resource_beside(state, data, state.units[id], site)
+		if res == null:
+			continue
+		var one: Array[int] = [id]
+		var done: Dictionary = order_next(one, Order.TYPE_GATHER, res.pos, res.id, who) if later else order_gather(one, res.id, who)
+		if done["ok"]:
+			out.append(id)
+	_log_muted -= 1
+	set_block_signals(was_blocked)
 	return out
 
 
@@ -1381,7 +1423,7 @@ func build_next(unit_ids: Array[int], kind: String, origin: Vector2i, who: Strin
 
 
 func _build(unit_ids: Array[int], kind: String, origin: Vector2i, who: String, later: bool) -> Dictionary:
-	var out: Dictionary = {"ok": false, "reason": "not_buildable", "building_id": -1, "ids": [] as Array[int]}
+	var out: Dictionary = {"ok": false, "reason": "not_buildable", "building_id": -1, "ids": [] as Array[int], "gather_ids": [] as Array[int]}
 	if state == null or data == null:
 		return out
 	var crew: Array[int] = _crew_for(unit_ids, origin, who)
@@ -1400,10 +1442,11 @@ func _build(unit_ids: Array[int], kind: String, origin: Vector2i, who: String, l
 		_log_muted -= 1
 	else:
 		out["ids"] = _send_to_site(crew, site)
+	out["gather_ids"] = _spare_to_resource(crew, out["ids"], site, later, who)
 	out["ok"] = true
 	out["building_id"] = site.id
 	state_changed.emit()
-	_act_now(out["ids"], who)
+	_act_now(out["ids"] + out["gather_ids"], who)
 	return out
 
 
@@ -1439,7 +1482,7 @@ func preview_wall_line(unit_id: int, desde: Vector2i, hasta: Vector2i) -> Dictio
 
 
 ## Ordena a los aldeanos ayudar en una obra existente. `site_full` si ya hay `max_builders`
-## aldeanos con orden activa sobre ella (sin contar los que reciben ahora la orden).
+## aldeanos con orden activa sobre ella (sin contar los que reciben ahora la orden) y los que sobran no tienen un recurso al lado al que ir.
 func order_help_build(unit_ids: Array[int], building_id: int, who: String = "") -> Dictionary:
 	who = _who(who)
 	_rec("order_help_build", [unit_ids, building_id], who)
@@ -1456,7 +1499,9 @@ func order_help_build(unit_ids: Array[int], building_id: int, who: String = "") 
 	ids = _workers(ids)
 	if ids.is_empty():
 		return {"ok": false, "reason": "cannot_work"}
-	var sent: Array[int] = _send_to_site(_crew_for(ids, site.origin, who), site)
+	var crew: Array[int] = _crew_for(ids, site.origin, who)
+	var sent: Array[int] = _send_to_site(crew, site)
+	sent.append_array(_spare_to_resource(crew, sent, site, false, who))
 	if sent.is_empty():
 		return {"ok": false, "reason": "site_full"}
 	state_changed.emit()

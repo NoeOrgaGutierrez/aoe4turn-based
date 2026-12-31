@@ -164,7 +164,7 @@ func _cell_colors(s: GameState, msize: Vector2i) -> PackedInt32Array:
 					packed[dim] = _rgba8(dim)
 				_base_rgba[y * msize.x + x] = packed[col]
 				_dim_rgba[y * msize.x + x] = packed[dim]
-	var v: Vision = s.vision_of(_me())
+	var v: Vision = session.screen_vision()
 	if v == null:
 		return _base_rgba.duplicate()
 	var out := PackedInt32Array()
@@ -202,7 +202,7 @@ func _biome_color(biome_index: int) -> Color:
 
 
 func _terrain_color(s: GameState, c: Vector2i) -> Color:
-	var v: Vision = s.vision_of(_me())
+	var v: Vision = session.screen_vision()
 	var col: Color = WATER if s.map.get_terrain(c) == GameMap.TERRAIN_WATER else _biome_color(s.map.get_biome(c))
 	if v == null:
 		return col
@@ -225,7 +225,7 @@ func _plot(img: Image, rect: Rect2, msize: Vector2i, p: Vector2, col: Color, r: 
 
 
 func _paint_entities(s: GameState, img: Image, rect: Rect2, msize: Vector2i) -> void:
-	var v: Vision = s.vision_of(_me())
+	var v: Vision = session.screen_vision()
 	# Con niebla, recursos y edificios salen de la memoria del jugador (lo visto la última vez), no del estado real: así
 	# no se delata que algo recordado ya ha cambiado, se ha agotado o se ha destruido fuera de su vista.
 	if v == null:

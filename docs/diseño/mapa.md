@@ -24,7 +24,8 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 ## Tipos de mapa y tamaños
 
 - En nueva partida sale elegido **«Al azar»** (`azar`, `menu_default`): sortea el clima de uno de los demás tipos y, cada uno con su
-  probabilidad (`mix`), lagos, río, cordillera y oasis. También se puede elegir `continental`, `lagos`, `rios`, `montanas`, `arido` o `arena`, definidos en
+  probabilidad (`mix`), lagos, río, cordillera y oasis. Un 30 % de esos mapas son de un solo bioma, un 40 % de dos cualesquiera
+  (`biome_odds`) y el resto, los que dé el clima (Noe, 30 dic 2026: «que no tengan por qué estar todos»). También se puede elegir `continental`, `lagos`, `rios`, `montanas`, `arido` o `arena`, definidos en
   `data/map_types.json`. Sus parámetros controlan el clima, los lagos/ríos/montañas, la densidad de árboles, los oasis
   y la fauna; el mismo tipo y semilla generan el mismo mapa.
 - Los tamaños elegibles son pequeño (56×56), normal (72×72, opción inicial) y grande (96×96). Las llamadas directas a `GameSession.new_game` sin tamaño
@@ -159,6 +160,7 @@ Dos por cada 2 jugadores, al azar, neutrales y visibles al descubrirlos. Son el 
   exploradas y memoria de edificios, con las mismas reglas) y solo decide con ella: no ve lo que no ve. Todas las
   nieblas se guardan con la partida. Las unidades y edificios del rival solo se dibujan en casillas visibles para el
   jugador (los edificios, también recordados como se vieron); nunca se dibuja la visión del rival.
+- Al acabar la partida se ve todo el mapa sin niebla (ver «Pantalla final» en `interfaz.md`).
 
 ## Criterios de aceptación
 
