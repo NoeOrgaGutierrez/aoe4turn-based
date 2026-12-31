@@ -57,8 +57,10 @@ static func rebuild(ai: RivalAI) -> void:
 ## Guarda la piedra para el próximo centro urbano y, cuando ya la tiene, también la madera: nunca se juntan solas.
 ## No si le faltan tropas, casas o un depósito, o si ahorra para la edad.
 static func save(ai: RivalAI) -> void:
-	if ai._p("plan_ahead") <= 0 or ai._needs_depot or not ai._reserved.is_empty() or not _wants_center(ai) or ai._too_weak_to_age() \
-			or ai._saving_for_house() or ai._under_siege():
+	if ai._p("plan_ahead") <= 0 or ai._needs_depot or not _wants_center(ai) or ai._saving_for_house() or ai._under_siege():
+		return
+	# Con `center_first`, el segundo va antes que la edad y que las tropas: dos sitios que crían aldeanos doblan lo que crece.
+	if (ai._p("center_first") <= 0 or ai._own_buildings("town_center").size() > 1) and (not ai._reserved.is_empty() or ai._too_weak_to_age()):
 		return
 	var cost: Dictionary = ai._mods().building_cost("town_center")
 	ai._center_savings = {"stone": int(cost.get("stone", 0))}

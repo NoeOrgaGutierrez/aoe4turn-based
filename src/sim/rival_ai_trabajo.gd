@@ -24,6 +24,7 @@ static func run(ai: RivalAI) -> void:
 		var far: int = clampi(int(goal["food"]) - maxi(ai._food_room(), 1), 0, int(goal["food"]) / 2)
 		goal["food"] = int(goal["food"]) - far
 		goal["wood"] = int(goal["wood"]) + far
+		ai._waiting_farms = far
 	ai._s.set_work_goals(_smooth(ai, goal), ai.who)
 
 
@@ -103,6 +104,8 @@ static func weights(ai: RivalAI) -> Dictionary:
 		var out: Dictionary = ai._share()
 		if ai._p("plan_ahead") > 0:
 			out = _planned(ai, out)
+			if count(ai) < ai._villager_target(): # mientras crece, comida: cada grupo nuevo se paga solo en unos diez turnos
+				out["food"] = int(out["food"]) * (100 + ai._p("growth_food_pct")) / 100
 		for type in ["gold", "stone"]:
 			if count(ai) < ai._p("gold_after_villagers") or not ai._at_hand(type):
 				out[type] = 0

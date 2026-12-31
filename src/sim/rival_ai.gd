@@ -38,6 +38,8 @@ var _center_savings: Dictionary = {}
 var _army_savings: Dictionary = {}
 ## Lo que guarda para la granja siguiente cuando no queda comida silvestre a mano (`_build_farms`).
 var _farm_savings: Dictionary = {}
+## Grupos que cortan leña porque no hay granja para ellos (`RivalAITrabajo.run`).
+var _waiting_farms: int = 0
 ## Le falta un depósito de comida o madera y aún no puede pagarlo: las demás obras esperan (las casas, solo si queda sitio).
 var _needs_depot: bool = false
 
@@ -795,6 +797,8 @@ func _farm_goal() -> int:
 func _build_farms() -> void:
 	# Con gente sin comida que recoger, cultivar va antes que todo menos el primer cuartel.
 	var hungry: int = _short_of_patch("food") if _p("plan_ahead") > 0 and _farm_phase() else 0
+	if _p("farm_rush") > 0 and _farm_phase():
+		hungry = maxi(hungry, _waiting_farms)
 	if _saving_for_barracks() or (hungry <= 0 and (_needs_depot or _saving_for_house() or _saving_for_archery())):
 		return
 	if not _farm_phase() or _own_buildings("farm").size() >= _farm_goal():
