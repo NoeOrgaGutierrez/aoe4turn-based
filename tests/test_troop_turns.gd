@@ -121,6 +121,7 @@ func test_luego_juega_el_otro_bando() -> void:
 	var a := _add(s, "spearman", Vector2i(10, 10))
 	var b := _add(s, "spearman", Vector2i(13, 10), "rival")
 	s.state.ai["rival"] = "easy"
+	reckless_ai(s.data)
 	var phases: Array = []
 	s.turn_resolved.connect(func(ev: Array[Dictionary]) -> void: phases.append([s.moving.duplicate(), _blows(ev)]))
 	s.end_turn()

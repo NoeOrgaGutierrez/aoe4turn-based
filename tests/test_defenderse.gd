@@ -134,6 +134,6 @@ func test_la_maquina_ataca_si_le_compensa_y_si_no_se_defiende() -> void:
 			var r := _add(s, "horseman", Vector2i(11, 10), "rival")
 			var t := _add(s, foe, Vector2i(10, 10))
 			s.end_turn()
-			var attacks: bool = foe == "villager" or level == "easy"
+			var attacks: bool = foe == "villager"
 			assert_eq(t.hp < t.max_hp, attacks, "%s contra %s" % [level, foe])
 			assert_eq(r.defending, not attacks)

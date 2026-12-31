@@ -44,7 +44,8 @@ func test_the_forecast_matches_the_fight() -> void:
 		var at: Vector2i = _field(s)
 		var foe := _troop(s, case[1], at, "rival")
 		var mine := _troop(s, case[0], at + Vector2i(int(case[2]), 0))
-		s.state.ai["rival"] = "easy" # ataca siempre, como supone el pronóstico
+		s.state.ai["rival"] = "easy"
+		reckless_ai(s.data) # ataca siempre, como supone el pronóstico
 		var ids: Array[int] = [mine.id]
 		var f: Dictionary = CombatForecast.fight(s.state, s.data, ids, foe.id, -1, "player")
 		var turns: int = 0
