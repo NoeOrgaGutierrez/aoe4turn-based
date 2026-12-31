@@ -35,6 +35,8 @@ var fauna_data: Dictionary = {}
 var world_data: Dictionary = {}
 ## Opciones que se eligen al crear la partida (`data/match_options.json`, `docs/diseño/opciones.md`).
 var options_data: Dictionary = {}
+## Ritmo y combate del modo en tiempo real (`Rts`).
+var rts: Dictionary = {}
 ## Las de la partida en curso, ya limpias (`use_options`), y lo que cambian.
 var start_age: int = 1
 var end_age: int = 0 # 0 = la última que haya
@@ -70,6 +72,7 @@ func load_all(dir: String = "res://data") -> bool:
 	fauna_data = _read(dir + "/fauna.json")
 	world_data = _read(dir + "/world.json")
 	options_data = _read(dir + "/match_options.json")
+	rts = _read(dir + "/rts.json")
 	_base_layout = {}
 	_size_overridden = false
 	use_options({})
