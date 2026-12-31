@@ -1,0 +1,10 @@
+{
+  "player": { "name": "Jugador", "color": "#3359cc", "start": 0 },
+  "rival": { "name": "Rival", "color": "#e8731c", "start": 1 },
+  "p3": { "name": "Jugador 3", "color": "#c22f2f", "start": 2 },
+  "p4": { "name": "Jugador 4", "color": "#2f9a3c", "start": 3 },
+  "p5": { "name": "Jugador 5", "color": "#e0c22a", "start": 4 },
+  "p6": { "name": "Jugador 6", "color": "#1fb3b3", "start": 5 },
+  "p7": { "name": "Jugador 7", "color": "#8a43b8", "start": 6 },
+  "p8": { "name": "Jugador 8", "color": "#d873ae", "start": 7 }
+}
