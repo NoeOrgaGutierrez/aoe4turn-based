@@ -167,12 +167,17 @@ func _line(r: Dictionary) -> PanelContainer:
 	style.border_width_right = 3
 	style.border_color = HudStyle.BAD if r["bad"] else HudStyle.GOOD
 	box.add_theme_stylebox_override("panel", style)
-	box.tooltip_text = "%s. Clic para ir%s." % [r["help"], "" if (r["cells"] as Array).size() == 1 else "; otra vez, al siguiente sitio"]
-	box.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var goes: bool = not (r["cells"] as Array).is_empty()
+	box.tooltip_text = "%s." % r["help"]
+	if goes:
+		box.tooltip_text += " Clic para ir%s." % ("" if (r["cells"] as Array).size() == 1 else "; otra vez, al siguiente sitio")
+		box.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var text := IconText.new(14)
 	text.show_text(r["text"], HudStyle.BAD.lightened(0.25) if r["bad"] else NEWS_COLOR)
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(text)
+	if not goes:
+		return box
 	var at: Array[int] = [0]
 	box.gui_input.connect(func(event: InputEvent) -> void:
 		var click := event as InputEventMouseButton

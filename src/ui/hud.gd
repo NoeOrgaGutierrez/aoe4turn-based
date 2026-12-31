@@ -270,6 +270,7 @@ func _ready() -> void:
 	_build_resource_column()
 	_build_pending_plate()
 	_build_scene_plate()
+	_build_fallen_banner()
 	# Panel de la derecha de los recursos: selección arriba y, debajo, las acciones como iconos.
 	orders_panel = PanelContainer.new()
 	orders_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -391,6 +392,32 @@ func _build_turn_news() -> void:
 	add_child(turn_news)
 
 
+var fallen_banner: FallenBanner
+
+
+func _build_fallen_banner() -> void:
+	fallen_banner = FallenBanner.new()
+	fallen_banner.theme = UI_THEME
+	fallen_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	fallen_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	fallen_banner.offset_top = 90.0
+	add_child(fallen_banner)
+
+
+## Avisa de quien acaba de quedar fuera de la partida. Espera a que acabe la animación; con la partida acabada lo dice la pantalla final.
+func _announce_fallen() -> void:
+	if session.is_resolving or session.is_over():
+		return
+	var fallen: Array[String] = fallen_banner.take(session.state)
+	if fallen.is_empty():
+		return
+	fallen_banner.announce(session.state, session.data, fallen, session.me)
+	Enganches.al_caer_jugador()
+	if not session.watching:
+		_refresh_players()
+		show_news(false)
+
+
 ## Novedades de `events` para quien juega; se guardan y salen cuando acaba la animación (`_show_news`), para no contarla antes.
 var _news: Array[Dictionary] = []
 
@@ -417,7 +444,7 @@ func show_news(done: bool) -> void:
 	var risk: Array[Dictionary] = []
 	if not session.watching:
 		risk = TurnNews.risk_rows(HandWork.in_danger(session.state, session.data, session.me))
-	turn_news.show_rows(TurnNews.lost_rows(session.lost_orders, session.me) + risk \
+	turn_news.show_rows(FallenBanner.rows(session.state, session.data, fallen_banner.latest(), session.me) + TurnNews.lost_rows(session.lost_orders, session.me) + risk \
 		+ TurnNews.merged_rows(session.merged, session.me) + _news)
 	minimap.set_alerts(TurnNews.danger_cells(_news))
 
@@ -755,8 +782,10 @@ func bind(game_session: GameSession) -> void:
 	session = game_session
 	if session.watching:
 		_build_watch()
+	fallen_banner.start(session.state)
 	session.state_changed.connect(refresh)
 	session.turn_started.connect(func(_turn: int) -> void:
+		_announce_fallen()
 		if session.watching:
 			watch_table.refresh(session.state, session.data)
 			return
@@ -803,6 +832,7 @@ func _build_watch() -> void:
 	scene_plate.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	scene_plate.grow_horizontal = Control.GROW_DIRECTION_END
 	scene_plate.position = Vector2(12, 44)
+	fallen_banner.offset_top = 300.0 # debajo de la tabla con ocho jugadores
 	watch_table = WatchTable.new(art)
 	watch_table.theme = UI_THEME
 	watch_table.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -905,6 +935,7 @@ func set_turn_sent() -> void:
 func refresh() -> void:
 	if session == null or session.state == null:
 		return
+	_announce_fallen()
 	if session.watching:
 		watch_bar.refresh()
 		_refresh_turn()
