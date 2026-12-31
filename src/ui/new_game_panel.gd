@@ -12,7 +12,7 @@ const HINTS := {
 	"easy": "Con menos aldeanos y tropas; ataca más tarde.",
 	"normal": "Equilibrada.",
 	"hard": "Con más aldeanos y tropas, ataca antes y recolecta un 20 % más.",
-	"devil": "La más dura. No recolecta más que tú: gana porque elige cada golpe, remata y no regala tropas.",
+	"devil": "La más dura. Recolecta lo mismo que la difícil, pero ensaya cada combate antes de jugarlo y no regala tropas.",
 }
 const PERSON := "Una persona"
 const YOU := "Tú"

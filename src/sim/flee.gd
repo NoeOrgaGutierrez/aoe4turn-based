@@ -49,6 +49,9 @@ static func assign(state: GameState, data: GameData, who: String, changed: Array
 	var home: PackedInt32Array = [] # pasos hasta un centro urbano propio sin enemigos
 	var taken: Dictionary = {}
 	for u in WorkSplit.villagers(state, who):
+		if not u.is_idle() and u.order.type == Order.TYPE_ATTACK:
+			out[u.id] = true # defiende la base (`RivalAITactica.militia`)
+			continue
 		var from: Array[Dictionary] = seen
 		if hits.has(u.id):
 			from = seen.duplicate()

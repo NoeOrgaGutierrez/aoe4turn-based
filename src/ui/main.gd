@@ -36,7 +36,7 @@ var _juego_red: JuegoRed = null
 static var pending_room: Dictionary = {}
 
 
-## Arranque (#225): menú principal sobre un mapa de fondo. `--dificultad=easy|normal|hard` en la línea de órdenes, o
+## Arranque (#225): menú principal sobre un mapa de fondo. `--dificultad=easy|normal|hard|devil` en la línea de órdenes, o
 ## el metadato `dificultad` de este nodo (lo usan scripts como `tools/jugar`), se saltan el menú y empiezan ya.
 ## Si se vuelve a cargar la escena desde la pausa con una ranura elegida (`SaveManager.pending_load`), carga esa.
 func _ready() -> void:

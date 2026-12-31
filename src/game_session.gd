@@ -1611,8 +1611,8 @@ func _act_now(ids: Array[int], who: String) -> void:
 
 ## Hace ya las órdenes de `ids`, que lleva la máquina a la que le toca jugar: así elige cada golpe viendo cómo ha salido el anterior
 ## (`RivalAITactica`), igual que una persona.
-func act_ai(ids: Array[int]) -> void:
-	_add_events(_ai_events, TroopTurns.act(state, data, ids))
+func act_ai(ids: Array[int], who: String) -> void:
+	_add_events(_ai_events, TroopTurns.act(state, data, ids, who))
 
 
 ## Añade `more` detrás de `events`, con los golpes numerados a continuación.
@@ -1675,8 +1675,10 @@ func _next_phase() -> void:
 			_ai_playing = false
 			is_resolving = true
 			set_block_signals(blocked)
-		_add_events(events, _ai_events)
-		_ai_events = []
+		if not _ai_events.is_empty():
+			_add_events(events, _ai_events)
+			_ai_events = []
+			state.update_visions(data)
 		if not state.eliminated.has(who):
 			_add_events(events, TroopTurns.finish(state, data, who))
 	if team.is_empty():

@@ -79,7 +79,8 @@ static func _wanted(ai: RivalAI) -> int:
 ## ¿Gasta comida en aldeanos? No si la necesita antes para la tropa que falta.
 static func grows(ai: RivalAI) -> bool:
 	var cost: Dictionary = ai._unit_cost("villager")
-	return ai._afford(cost) and not (ai._army_short() and ai._stock("food") < int(cost.get("food", 0)) + ai._p("army_food"))
+	var kept: int = ai._p("alarm_food") if ai._alarm() else (ai._p("army_food") if ai._army_short() else 0)
+	return ai._afford(cost) and (kept <= 0 or ai._stock("food") >= int(cost.get("food", 0)) + kept)
 
 
 ## Reparte `total` grupos según los pesos (`weights`): a cada paso, uno al recurso más por debajo de su parte.

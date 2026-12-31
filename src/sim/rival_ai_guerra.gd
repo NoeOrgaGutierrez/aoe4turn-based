@@ -17,6 +17,7 @@ static func run(ai: RivalAI) -> void:
 	var soldiers: Array[Unit] = ai._soldiers()
 	var mem: Dictionary = ai._mem()
 	if soldiers.is_empty():
+		RivalAITactica.militia(ai, _threats(ai))
 		if mem.get("wave_active", false):
 			_end_wave(ai, soldiers)
 		mem.erase("raid_ids")
@@ -32,6 +33,7 @@ static func run(ai: RivalAI) -> void:
 	if not _reacts(ai, threats):
 		return
 	_defend(ai, home, threats)
+	RivalAITactica.militia(ai, threats)
 
 
 ## Los de casa guardan el sitio donde están: no salen detrás del primero que pase. Los que están fuera, sin puesto.

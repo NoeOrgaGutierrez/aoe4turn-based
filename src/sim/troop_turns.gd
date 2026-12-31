@@ -31,8 +31,8 @@ static func civilians(state: GameState, data: GameData) -> Array[int]:
 
 ## Hace ya las órdenes de `ids`. Los que atacan van de uno en uno, primero los que tiran de más lejos, y paran en cuanto cae el
 ## objetivo; los demás andan a la vez. Los aldeanos andan hacia su trabajo; lo que hagan allí se cuenta al cerrar la ronda. Devuelve los
-## sucesos, en el orden en que pasan.
-static func act(state: GameState, data: GameData, ids: Array[int]) -> Array[Dictionary]:
+## sucesos, en el orden en que pasan. `seer`: solo pone al día lo que ve ese bando (la máquina da muchas órdenes seguidas; `finish` lo hace para todos).
+static func act(state: GameState, data: GameData, ids: Array[int], seer: String = "") -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	TurnResolver._remove_dead(state)
 	var fighters: Array[Unit] = []
@@ -54,7 +54,7 @@ static func act(state: GameState, data: GameData, ids: Array[int]) -> Array[Dict
 	_strike_all(state, data, fighters, out)
 	_walk(state, data, walkers, out)
 	out.append_array(TurnResolver.walk_to_work(state, data, workers))
-	_settle(state, data, out)
+	_settle(state, data, out, seer)
 	return out
 
 
@@ -183,11 +183,14 @@ static func _blows(state: GameState, data: GameData, men: Array[Unit], out: Arra
 			u.acted = Unit.ACT_HALTED
 
 
-static func _settle(state: GameState, data: GameData, events: Array[Dictionary]) -> void:
+static func _settle(state: GameState, data: GameData, events: Array[Dictionary], seer: String = "") -> void:
 	if events.is_empty():
 		return
 	for ev in events:
 		if ev["type"] == "moved":
 			Treasures.claim(state, (state.units[ev["unit_id"]] as Unit).owner, ev["path"])
 	TurnResolver._count_stats(state, events)
-	state.update_visions(data)
+	if seer == "":
+		state.update_visions(data)
+	elif state.vision_of(seer) != null and events.any(func(ev: Dictionary) -> bool: return ev["type"] == "moved"):
+		state.vision_of(seer).update(state, data)

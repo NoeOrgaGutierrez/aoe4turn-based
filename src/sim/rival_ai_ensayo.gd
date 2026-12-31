@@ -15,16 +15,18 @@ static func best(ai: RivalAI, men: Array[Unit], foes: Array[Unit], still: bool) 
 	var ids: Array[int] = RivalAIGuerra._ids(men)
 	var out: int = RivalAITactica.Style.SPREAD
 	var top: int = -1000000000
+	var rounds: int = ai._p("tactics_rounds") if base.units.size() <= ai._p("tactics_big") else 1 # en las grandes, lo que tarda se nota
 	for style: int in RivalAITactica.Style.values():
-		var got: int = _rehearse(ai, _twin(base, ai._data), ids, style, still)
+		var got: int = _rehearse(ai, _twin(base, ai._data), ids, style, still, rounds)
+		if not still and style == RivalAITactica.Style.HOLD and got > 0: # quizá no vengan: no cuenta con todo lo que ganaría
+			got = got * ai._p("tactics_wait_pct") / 100
 		if got > top:
 			top = got
 			out = style
-	if OS.has_environment("ESTILOS"): print("estilo ", RivalAITactica.Style.keys()[out], " ", top)
 	return out
 
 
-static func _rehearse(ai: RivalAI, state: GameState, ids: Array[int], style: int, still: bool) -> int:
+static func _rehearse(ai: RivalAI, state: GameState, ids: Array[int], style: int, still: bool, rounds: int) -> int:
 	var data: GameData = ai._data
 	var me: RivalAI = _player(state, data, ai.who)
 	var others: Array[String] = []
@@ -33,7 +35,7 @@ static func _rehearse(ai: RivalAI, state: GameState, ids: Array[int], style: int
 			others.append(u.owner)
 	others.sort()
 	var start: int = _balance(state, data, ai.who)
-	for n in ai._p("tactics_rounds"):
+	for n in rounds:
 		if n > 0:
 			TroopTurns.begin(state, data, ai.who)
 		var men: Array[Unit] = me._soldiers().filter(func(u: Unit) -> bool: return n > 0 or ids.has(u.id))

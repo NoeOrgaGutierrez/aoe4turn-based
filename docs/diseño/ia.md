@@ -177,9 +177,29 @@ fuerzas** (`ratio`: 100 = igualados): vida y daño de cada lado, con las ventaja
   se atacan desde una casilla adyacente (`TurnResolver._attack_building`). El ataque automático sigue sin hacer que las
   tropas del jugador y del rival ataquen edificios solas: solo lo hacen con orden .
 
+### Modo diablo
+
+Noe (30 dic 2026): «haz un modo de IA que sea super inteligente, super dificil, modo diablo». Nivel `devil`, por encima de la difícil. Ve lo mismo que un jugador
+y paga lo mismo; recoge el mismo 20 % de más que la difícil, ni un punto más. Lo que cambia es cómo juega:
+
+- **Ensaya cada combate** (`RivalAIEnsayo`, con `tactics` 1): copia las tropas que ve y los edificios que disparan, juega en la copia `tactics_rounds` (2) rondas
+  con las reglas de verdad de seis maneras y hace la que mejor acaba, contando lo que valen las tropas de cada lado. Las maneras (`RivalAITactica.Style`): repartir
+  los golpes como la difícil, ir golpe a golpe, golpe a golpe con cuidado, a por todas, esperar defendiéndose y apartarse. Supone que los demás juegan como la
+  difícil; tras `tactics_patience` (3) turnos sin que nadie pegue, que esperan quietos. De esperar solo cuenta el `tactics_wait_pct` (50 %) de lo que ganaría,
+  porque quizá no vengan. Con más de `tactics_big` (24) tropas ensaya una ronda, para que el turno no se haga largo.
+- **Golpe a golpe** (`RivalAITactica._strike`): da el golpe que más gana (lo que quita menos lo que le contestan, en recursos), mira lo que ha pasado y elige el
+  siguiente, como una persona. Se coloca donde no le contesten y prefiere rematar. Sus golpes salen numerados en el orden en que los da (`GameSession.act_ai`).
+- **El de delante anda primero** (`look_ahead`): si descubre a alguien, los demás aún pueden decidir ese mismo turno.
+- **Crece más** : el doble de aldeanos, granjas antes (`farm_rush`, `growth_food_pct`) y menos edificios militares al principio.
+- **Alarma** (`_alarm`): deja de criar aldeanos y hace tropas si le faltan las que ya debería tener (`standing_pct` hombres por cada 100 turnos), si lo que ha visto del
+  enemigo le igualaría (`alarm_pct`) o si tiene en casa a quien no puede echar.
+
+Se mide con batallas sin economía (`tools/equilibrio/batallas.gd`) y con partidas enteras (`tools/equilibrio/ias.gd`). MEDIDO
+
 ### Dificultad (parte 5, hecha)
 
-Tres niveles en `data/ai.json` (`difficulties`, una entrada por nivel; `default_difficulty`): `easy`, `normal` (por defecto) y `hard`.
+Cuatro niveles en `data/ai.json` (`difficulties`, una entrada por nivel; `default_difficulty`): `easy`, `normal` (por defecto), `hard` y `devil`
+(«Modo diablo», arriba).
 Cada nivel solo escribe lo que cambia; lo demás es el valor común del archivo (`GameData.ai_param(clave, nivel)`).
 Cambian **solo** valores de comportamiento, no las reglas ni lo que ve la IA:
 
@@ -216,8 +236,8 @@ cambiando los lados: normal arrasa a fácil, y difícil supera a normal en la ma
 
 El multiplicador de recolección del rival en **difícil** (propuesta del issue) es la única diferencia de regla: el
 rival recoge un 20 % más por turno (redondeado hacia abajo: con un 15 %, de 5 en 5 no se notaba). Ve lo mismo y paga lo mismo.
-Son números de partida afinables en `data/` sin tocar código. Se elige al empezar la partida con el panel «Nueva partida» (`src/ui/new_game_panel.gd`: Fácil / Normal / Difícil) o, sin él, con
-`--dificultad=easy|normal|hard` en la línea de órdenes (y `JUGAR_DIFICULTAD` en `tools/jugar`). `GameSession.new_game(semilla, nivel)`
+Son números de partida afinables en `data/` sin tocar código. Se elige al empezar la partida con el panel «Nueva partida» (`src/ui/new_game_panel.gd`: Fácil / Normal / Difícil / Diablo) o, sin él, con
+`--dificultad=easy|normal|hard|devil` en la línea de órdenes (y `JUGAR_DIFICULTAD` en `tools/jugar`). `GameSession.new_game(semilla, nivel)`
 la guarda en `GameState.ai_difficulty`, que se guarda con la partida (sin ella, normal). El retraso al reaccionar usa
 `ai_memory.threat_since` (turno en que empezó la amenaza actual). La recolección del rival (`TurnResolver`, también
 granjas) pasa por `GameData.ai_gather`; las del jugador no cambian. Pruebas: `tests/test_ai_difficulty.gd`.

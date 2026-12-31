@@ -53,11 +53,55 @@ static func look_ahead(ai: RivalAI, men: Array[Unit], at: Vector2i) -> void:
 			lead = u
 	if lead == null or men.size() < 2:
 		return
-	ai._s.act_ai([lead.id] as Array[int])
+	ai._s.act_ai([lead.id] as Array[int], ai.who)
 	var foes: Array[Unit] = RivalAIGuerra.visible_foes(ai).filter(func(f: Unit) -> bool:
 		return f.attack > 0 and ai._data.is_military(f.kind) and RivalAI._cheb(f.pos, lead.pos) <= RivalAIGuerra.LOCAL)
 	if not foes.is_empty():
 		fight(ai, men, foes)
+
+
+## Todos a defender: con el enemigo en casa y sin tropas bastantes, los grupos de aldeanos que lo tienen al lado le pegan a la vez, siempre que entre
+## todos se note (`militia_pct` de la vida de quien atacan). Quien contesta solo contesta a uno. Cuando ya no hace falta, vuelven al trabajo.
+static func militia(ai: RivalAI, threats: Array[Unit]) -> void:
+	if ai._p("militia_pct") <= 0:
+		return
+	var free: Array[Unit] = []
+	for u in ai._villagers():
+		if not u.is_idle() and u.order.type == Order.TYPE_ATTACK:
+			ai._s.cancel_orders([u.id] as Array[int], ai.who)
+		if u.hp * 2 >= u.max_hp:
+			free.append(u)
+	var foes: Array[Unit] = threats.filter(func(f: Unit) -> bool: return not f.dead and f.attack > 0 and ai._data.is_military(f.kind) and not f.flying)
+	if foes.is_empty() or RivalAIGuerra.ratio(ai, ai._soldiers(), foes) >= ai._p("finish_pct"):
+		return
+	foes.sort_custom(func(a: Unit, b: Unit) -> bool: return a.hp < b.hp if a.hp != b.hp else a.id < b.id)
+	var life: int = 0
+	var blows: int = 0
+	for f in foes:
+		life += f.hp
+	for u in free:
+		if foes.any(func(f: Unit) -> bool: return RivalAI._cheb(u.pos, f.pos) <= u.move_per_turn + 1):
+			blows += UnitTraits.damage(ai._state, ai._data, u, foes[0])
+	if blows * 100 < life * ai._p("militia_pct"):
+		return
+	for f in foes:
+		var near: Array[Unit] = free.filter(func(u: Unit) -> bool: return ai._data.can_target(u, f) and RivalAI._cheb(u.pos, f.pos) <= u.move_per_turn + 1)
+		near.sort_custom(func(a: Unit, b: Unit) -> bool:
+			var da: int = RivalAI._cheb(a.pos, f.pos)
+			var db: int = RivalAI._cheb(b.pos, f.pos)
+			return da < db if da != db else a.id < b.id)
+		var crew: Array[Unit] = []
+		var sum: int = 0
+		for u in near:
+			if sum >= f.hp or crew.size() >= 8:
+				break
+			crew.append(u)
+			sum += UnitTraits.damage(ai._state, ai._data, u, f)
+		if crew.size() < 2:
+			continue
+		ai._s.order_attack(RivalAIGuerra._ids(crew), f.id, ai.who)
+		for u in crew:
+			free.erase(u)
 
 
 ## Juega el turno de `men` a la manera `style`.
@@ -137,10 +181,10 @@ func _strike(free: Array[Unit], targets: Array[Unit]) -> int:
 		var t: Unit = best["t"]
 		if best["cell"] != u.pos:
 			_ai._s.order_move([u.id] as Array[int], best["cell"], _ai.who)
-			_ai._s.act_ai([u.id] as Array[int])
+			_ai._s.act_ai([u.id] as Array[int], _ai.who)
 		if not u.dead and u.acted != Unit.ACT_STRUCK:
 			_ai._s.order_attack([u.id] as Array[int], t.id, _ai.who)
-			_ai._s.act_ai([u.id] as Array[int])
+			_ai._s.act_ai([u.id] as Array[int], _ai.who)
 		count += 1
 		if u.acted != Unit.ACT_STRUCK: # no ha llegado: que no lo intente otra vez
 			free.erase(u)
