@@ -282,6 +282,26 @@ func test_si_dos_ordenes_se_cruzan_vale_el_orden_del_servidor() -> void:
 	_end()
 
 
+func test_deshacer_un_movimiento_llega_a_los_dos() -> void:
+	_setup()
+	var srv := _dos()
+	var a: GameSession = srv.juegos[0][0]
+	var b: GameSession = srv.juegos[1][0]
+	var u: Unit = _tropa(a)
+	var from: Vector2i = u.pos
+	a.order_move([u.id] as Array[int], _libre(a, u))
+	srv.repartir()
+	assert_true((b.state.units[u.id] as Unit).pos != from)
+	# Se deshace a la vez que el otro manda algo, que llega antes: aquí se deshace todo, se hace lo suyo y se repite.
+	assert_eq(a.undo_last(), [u.id] as Array[int])
+	b.order_move([_aldeano(b).id] as Array[int], _libre(b, _aldeano(b)))
+	srv.repartir([1, 0])
+	assert_true(srv.iguales())
+	for s: GameSession in [a, b]:
+		assert_eq((s.state.units[u.id] as Unit).pos, from)
+	_end()
+
+
 func test_volver_desde_el_principio_y_desde_la_copia() -> void:
 	_setup()
 	var srv := _dos()

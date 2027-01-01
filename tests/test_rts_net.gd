@@ -222,6 +222,8 @@ func test_las_ordenes_en_red_se_mandan_todas() -> void:
 				_: args.append("wood")
 		if f in ["order_build", "build_next"]:
 			continue # mira antes si cabe
+		if f == "undo_move":
+			continue # solo por turnos: en tiempo real no hay marcha atrás
 		OrderLog._call(s, f, args, "")
 		assert_true(sent.has(f), "se manda %s" % f)
 	assert_eq(s.checksum(), before, "y no se hace nada aquí")

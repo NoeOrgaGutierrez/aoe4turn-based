@@ -14,6 +14,8 @@ signal phase_empty
 signal ordered(f: String, args: Array)
 ## Con las tropas por orden: lo que acaban de hacer las tropas a las que se ha dado una orden (`TroopTurns.act`).
 signal troops_acted(events: Array[Dictionary])
+## Ha cambiado lo que se puede deshacer (`undo_refusal`) sin que nadie haya andado.
+signal undo_changed
 ## La partida ha acabado (#223): "player", "rival" o "draw". Se emite al acabar la resolución del turno (tras las
 ## animaciones) o al instante al rendirse.
 signal game_over(winner: String)
@@ -138,6 +140,7 @@ func _begin() -> void:
 func _reset_phases() -> void:
 	moving = []
 	_phases = []
+	_undo = {}
 	_troop_events = []
 	lost_orders = []
 
@@ -238,6 +241,7 @@ func order_move(unit_ids: Array[int], target: Vector2i, who: String = "", look: 
 	if state == null or is_resolving or not state.map.in_bounds(target):
 		return
 	var ids: Array[int] = _own_units(unit_ids, who)
+	var mark: UndoMove = _mark(ids, who)
 	# El reparto de destinos solo usa lo que `who` sabe (terreno, recursos y edificios recordados y unidades que ve).
 	var known: GameMap = _known_map(who)
 	var taken: Dictionary = _visible_counts(who, ids)
@@ -271,7 +275,7 @@ func order_move(unit_ids: Array[int], target: Vector2i, who: String = "", look: 
 		changed = true
 	if changed:
 		state_changed.emit()
-		_act_now(ids, who)
+		_act_now(ids, who, mark)
 
 
 ## Cancela las órdenes actuales de las unidades propias seleccionadas (atajo Supr).
@@ -325,6 +329,7 @@ func order_next(unit_ids: Array[int], kind: String, target: Vector2i, target_id:
 		before[id] = {"order": u.order, "path": u.path.duplicate(), "state": u.state, "queue": queue, "last": last}
 	if ids.is_empty():
 		return {"ok": false, "reason": "queue_full" if full else "not_found"}
+	var mark: UndoMove = _mark(ids, who)
 	# Se da como una orden normal y, a quien ya tenía otra, se le devuelve la suya y la nueva pasa a la cola.
 	var result: Dictionary = {"ok": true, "reason": ""}
 	var was_blocked: bool = is_blocking_signals()
@@ -367,7 +372,7 @@ func order_next(unit_ids: Array[int], kind: String, target: Vector2i, target_id:
 			u.queue.append(had["last"])
 	if changed:
 		state_changed.emit()
-		_act_now(ids, who)
+		_act_now(ids, who, mark)
 	elif result["ok"]:
 		result = {"ok": false, "reason": "not_found"}
 	return result
@@ -381,6 +386,7 @@ func order_explore(unit_ids: Array[int], who: String = "") -> bool:
 	if state == null or data == null or is_resolving:
 		return false
 	var ids: Array[int] = _own_units(unit_ids, who)
+	var mark: UndoMove = _mark(ids, who)
 	var changed: bool = false
 	for id in ids:
 		if not state.units.has(id) or not data.can_explore(state.units[id].kind):
@@ -396,7 +402,7 @@ func order_explore(unit_ids: Array[int], who: String = "") -> bool:
 		changed = true
 	if changed:
 		state_changed.emit()
-		_act_now(ids, who)
+		_act_now(ids, who, mark)
 	return changed
 
 
@@ -642,6 +648,7 @@ func order_gather(unit_ids: Array[int], resource_id: int, who: String = "") -> D
 		return {"ok": false, "reason": "unexplored"}
 	var res: ResourceNode = state.resources[resource_id]
 	var ids: Array[int] = _workers(_own_units(unit_ids, who))
+	var mark: UndoMove = _mark(ids, who)
 	if ids.is_empty():
 		return {"ok": false, "reason": "cannot_work"}
 	var changed: bool = false
@@ -658,7 +665,7 @@ func order_gather(unit_ids: Array[int], resource_id: int, who: String = "") -> D
 		changed = true
 	if changed:
 		state_changed.emit()
-		_act_now(ids, who)
+		_act_now(ids, who, mark)
 	return {"ok": true, "reason": ""}
 
 
@@ -677,6 +684,7 @@ func order_attack(unit_ids: Array[int], target_id: int, who: String = "") -> Dic
 	if vision != null and not vision.is_visible(target.pos):
 		return {"ok": false, "reason": "unexplored"}
 	var ids: Array[int] = _own_units(unit_ids, who)
+	var mark: UndoMove = _mark(ids, who)
 	var changed: bool = false
 	for id in ids:
 		var unit: Unit = state.units.get(id)
@@ -695,7 +703,7 @@ func order_attack(unit_ids: Array[int], target_id: int, who: String = "") -> Dic
 	if not changed:
 		return {"ok": false, "reason": "cannot_attack"}
 	state_changed.emit()
-	_act_now(ids, who)
+	_act_now(ids, who, mark)
 	return {"ok": true, "reason": ""}
 
 
@@ -708,6 +716,7 @@ func order_heal(unit_ids: Array[int], target_id: int, who: String = "") -> Dicti
 	var target: Unit = state.units[target_id]
 	var reason: String = "cannot_heal"
 	var ids: Array[int] = []
+	var mark: UndoMove = _mark(_own_units(unit_ids, who), who)
 	for id in _own_units(unit_ids, who):
 		var unit: Unit = state.units.get(id)
 		if unit == null or unit.dead or not Healing.is_healer(data, unit.kind):
@@ -728,7 +737,7 @@ func order_heal(unit_ids: Array[int], target_id: int, who: String = "") -> Dicti
 	if ids.is_empty():
 		return {"ok": false, "reason": reason}
 	state_changed.emit()
-	_act_now(ids, who)
+	_act_now(ids, who, mark)
 	return {"ok": true, "reason": ""}
 
 
@@ -778,6 +787,7 @@ func order_attack_building(unit_ids: Array[int], building_id: int, who: String =
 	if not _knows_building(building_id, who):
 		return {"ok": false, "reason": "unexplored"}
 	var changed: bool = false
+	var mark: UndoMove = _mark(_own_units(unit_ids, who), who)
 	for id in _own_units(unit_ids, who):
 		var unit: Unit = state.units.get(id)
 		if unit == null or unit.dead or unit.attack <= 0:
@@ -794,7 +804,7 @@ func order_attack_building(unit_ids: Array[int], building_id: int, who: String =
 	if not changed:
 		return {"ok": false, "reason": "cannot_attack"}
 	state_changed.emit()
-	_act_now(_own_units(unit_ids, who), who)
+	_act_now(_own_units(unit_ids, who), who, mark)
 	return {"ok": true, "reason": ""}
 
 
@@ -1470,12 +1480,13 @@ func order_help_build(unit_ids: Array[int], building_id: int, who: String = "") 
 	if ids.is_empty():
 		return {"ok": false, "reason": "cannot_work"}
 	var crew: Array[int] = _crew_for(ids, site.origin, who)
+	var mark: UndoMove = _mark(crew, who)
 	var sent: Array[int] = _send_to_site(crew, site)
 	sent.append_array(_spare_to_resource(crew, sent, site, false, who))
 	if sent.is_empty():
 		return {"ok": false, "reason": "site_full"}
 	state_changed.emit()
-	_act_now(sent, who)
+	_act_now(sent, who, mark)
 	return {"ok": true, "reason": ""}
 
 
@@ -1497,6 +1508,7 @@ func order_farm(unit_ids: Array[int], building_id: int, who: String = "") -> Dic
 		out["reason"] = "cannot_work"
 	else:
 		var ids: Array[int] = _crew_for(unit_ids, farm.origin, who)
+		var mark: UndoMove = _mark(ids, who)
 		var there: Unit = _farmer_of(farm)
 		if there != null and ids.has(there.id): # ya la cultiva uno de los elegidos: los demás, a las otras
 			ids.erase(there.id)
@@ -1511,7 +1523,7 @@ func order_farm(unit_ids: Array[int], building_id: int, who: String = "") -> Dic
 						ids.erase(id)
 						break
 			state_changed.emit()
-			_act_now(_own_units(unit_ids, who), who)
+			_act_now(_own_units(unit_ids, who), who, mark)
 	return out
 
 
@@ -1640,14 +1652,69 @@ func phase_start() -> Dictionary:
 
 ## Vuelve al momento en que empezó a mover el equipo de ahora.
 func rewind() -> void:
+	_undo = {}
 	state = GameState.from_dict(_point.duplicate(true), data)
 	_troop_events.resize(_point_events)
 
 
 ## Hace ya las órdenes que se acaban de dar a `ids`. La IA da todas las suyas y se hacen después.
-func _act_now(ids: Array[int], who: String) -> void:
+## `mark`: lo apuntado antes de darlas, si son de las que se pueden deshacer.
+func _act_now(ids: Array[int], who: String, mark: UndoMove = null) -> void:
+	var events: Array[Dictionary] = []
 	if _acts_now(who):
-		_show_acts(TroopTurns.act(state, data, ids))
+		events = TroopTurns.act(state, data, ids)
+	if mark != null:
+		mark.close(state, data, events)
+		_undo[who] = mark
+	_show_acts(events)
+	if mark != null and who == me:
+		undo_changed.emit()
+
+
+## El último movimiento de cada persona en este turno: bando -> `UndoMove`.
+var _undo: Dictionary = {}
+
+
+## Apunta cómo están `ids` antes de una orden que solo los hace andar. null si no toca: la máquina no deshace, en tiempo real no hay
+## marcha atrás y de una orden que llama a otra solo cuenta la de fuera.
+func _mark(ids: Array[int], who: String) -> UndoMove:
+	if _log_muted > 0 or _ai_playing or state.rts != null or state.ai.has(who) or who != me and not net:
+		return null
+	return UndoMove.take(state, who, ids)
+
+
+## Por qué no se puede deshacer el último movimiento (clave de `UndoMove.REASONS`), o "" si se puede.
+func undo_refusal(who: String = "") -> String:
+	who = _who(who)
+	return "nothing" if state == null or is_resolving or not _undo.has(who) else (_undo[who] as UndoMove).refusal(state)
+
+
+## Deshace el último movimiento de la pantalla. Devuelve las unidades que han vuelto; vacío si no se puede.
+func undo_last() -> Array[int]:
+	if undo_refusal() != "":
+		return []
+	var last: UndoMove = _undo[me]
+	return last.ids.duplicate() if undo_move(last.ids, last.from) else [] as Array[int]
+
+
+## Deshace el último movimiento de `who`, si es el de `unit_ids` desde `from`.
+func undo_move(unit_ids: Array[int], from: Vector2i, who: String = "") -> bool:
+	who = _who(who)
+	_rec("undo_move", [unit_ids, from], who)
+	if undo_refusal(who) != "":
+		return false
+	var last: UndoMove = _undo[who]
+	if last.ids != unit_ids or last.from != from:
+		return false
+	_undo.erase(who)
+	for ev in last.events:
+		for i in range(_troop_events.size() - 1, -1, -1):
+			if is_same(_troop_events[i], ev):
+				_troop_events.remove_at(i)
+				break
+	last.apply(state, data)
+	state_changed.emit()
+	return true
 
 
 ## Hace ya las órdenes de `ids`, que lleva la máquina a la que le toca jugar: así elige cada golpe viendo cómo ha salido el anterior
@@ -1708,6 +1775,7 @@ func _start_history() -> void:
 
 ## Juega el siguiente equipo o, si ya han jugado todos, cierra la ronda.
 func _next_phase() -> void:
+	_undo = {}
 	var team: Array = _phases.pop_front()
 	moving = team
 	var events: Array[Dictionary] = []

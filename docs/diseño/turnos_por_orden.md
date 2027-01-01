@@ -59,6 +59,19 @@ silueta, la unidad vuelve a pedir órdenes y sale un aviso en las novedades. Se 
 
 La máquina no lo necesita: decide de nuevo cada turno.
 
+## Deshacer el último movimiento
+
+(Aprobado por Noe, 1 ene 2027.) Un clic equivocado se puede deshacer con su botón o con `Ctrl+Z` (`UndoMove`, `GameSession.undo_last`). Las unidades
+vuelven a su casilla con las casillas por andar y la orden que tenían.
+
+- Vale para el **último** movimiento de este turno, de tropas o de aldeanos: andar, explorar, acercarse a atacar o a curar, recoger, cultivar y
+  ayudar en una obra. Colocar una obra no: se cancela la obra.
+- **No se puede** si en él se ha peleado o curado; si se ha descubierto algo (niebla nueva, un enemigo, un edificio de otro o un recurso que ha cambiado,
+  aunque solo se viera al pasar); si se ha cogido un tesoro; si la unidad ha hecho o recibido algo después; o si su casilla ya está ocupada.
+  `Ctrl+Z` dice cuál de ellas es; el botón solo sale cuando se puede.
+- Al acabar el turno ya no hay vuelta atrás. En red viaja como una orden más (`undo_move`). En tiempo real no existe, y la máquina no lo necesita:
+  no se equivoca de casilla.
+
 ## Cómo se usa
 
 - El rótulo del turno dice a quién le toca: «12 · Tus tropas», «· Tropas de los otomanos», «· La base de todos».
@@ -86,6 +99,8 @@ La máquina no lo necesita: decide de nuevo cada turno.
 - Dado el cuadro de pronóstico, entonces acierta el daño dado y recibido.
 - Dado un ataque guardado, cuando el enemigo se va a donde no se le alcanza, entonces la tropa pide otra orden (`tests/test_stale_orders.gd`).
 - Dada la misma semilla, entonces dos partidas entre máquinas son idénticas.
+
+- Dado un movimiento sin descubrir nada, cuando se deshace, entonces la partida queda idéntica a como estaba (`tests/test_undo_move.gd`).
 
 ## ¿Es justo empezar?
 
