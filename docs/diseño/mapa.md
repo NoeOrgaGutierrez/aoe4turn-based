@@ -83,6 +83,20 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   recogerlo, un aviso o la cámara del turno lo enseñan («Tesoro: +75 de madera»).
 - Números en `treasures` de `data/game_config.json`.
 
+## Lugares sagrados (`src/sim/holy_sites.gd`)
+
+- Círculos de piedra repartidos por el mapa, de 3×3 casillas. Quien tenga al acabar el turno **al menos una tropa encima** cobra 12 de oro por
+  turno; dan lo mismo una o nueve. No cambian la forma de ganar: son un motivo para pelear en el centro del mapa.
+- Son 3 con dos jugadores y crecen con ellos (6 con cuatro). El primero, lo más cerca posible del centro; los demás, al azar, y todos lejos
+  de las bases. Se despejan los árboles de alrededor. No se puede construir encima.
+- Ocupan las tropas que pelean a pie, a caballo o con ruedas: ni aldeanos, ni exploradores, ni curanderos, ni aviones.
+- **Disputado** (tropas de dos bandos enemigos encima), no cobra nadie. Entre aliados se reparte.
+- El oro llega al acabar el turno, entra en la previsión de la barra de recursos y cuenta como ingreso en el tablero final.
+- Se ven en lo ya explorado, también en el minimapa. Encima ondea la bandera de quien se **ve** que lo ocupa con el oro que cobra; el ratón
+  dice para qué sirve.
+- Las partidas guardadas antes de esto siguen sin lugares sagrados.
+- Números en `holy_sites` de `data/game_config.json`. Cómo los usa la máquina, en `ia.md`; en tiempo real, en `tiempo_real.md`.
+
 ## Puestos comerciales
 
 Dos por cada 2 jugadores, al azar, neutrales y visibles al descubrirlos. Son el destino de las rutas del Mercado: ver `comercio.md`.
@@ -180,6 +194,9 @@ Dos por cada 2 jugadores, al azar, neutrales y visibles al descubrirlos. Son el 
 - (#210) Dado el mapa, entonces hay un camino por ruta entre las dos zonas de inicio y desde cada una a todos sus
   recursos garantizados; ningún recurso ni inicio queda encerrado.
 - Dado cualquier tipo de mapa y número de jugadores, entonces hay oro y piedra por todo el mapa.
+- Dada una partida nueva, entonces hay 3 lugares sagrados alcanzables a pie y fuera de las bases, y en ellos no se puede construir.
+- Dada una tropa en un lugar sagrado, cuando acaba el turno, entonces su dueño cobra 12 de oro; con un enemigo también encima, nadie; un
+  aldeano, un explorador o un avión no cobran (`tests/test_lugares_sagrados.gd`).
 - Dadas varias partidas, entonces las bases salen en esquinas, bordes y centro, a distancias distintas, y las dos mitades no son espejo.
 - (#210) Dado un intento de construir en cualquier bioma, entonces solo importan el agua, la niebla y lo ocupado.
 - (#210) Dado el mapa con la densidad de `data/biomes.json`, entonces hay más árboles que antes, la proporción por
@@ -189,6 +206,8 @@ Dos por cada 2 jugadores, al azar, neutrales y visibles al descubrirlos. Son el 
 
 ## Decisiones
 
+- **Lugares sagrados** (Noe, 1 ene 2027): dan oro a quien tenga una tropa encima y no cambian la forma de ganar. De Claude, sin confirmar: que sean
+  3 con uno en el centro, los 12 de oro, las 3×3 casillas, quién los ocupa y que disputados no den nada.
 - (#210) El mapa conserva cuatro biomas y no tiene elevación escalable (Noe retiró el relieve); ahora las casillas de agua y montaña son terreno que bloquea el paso. La partida rápida usa 72×72, con opciones 56/72/96; `game_config.json` sigue siendo el tamaño de reserva para llamadas antiguas.
 - (#210, parte 2) `weight` y los demás
   números de `data/biomes.json` son valores iniciales que Noe ajustará al probar. Los lagos y los recursos extra por bioma

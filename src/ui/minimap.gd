@@ -10,6 +10,7 @@ const UNSEEN := Color(0.0, 0.0, 0.0, 0.0)
 const BACKDROP := Color(0.05, 0.05, 0.06)
 const REMEMBERED_SHADE := 0.55
 const POST_COLOR := Color(0.95, 0.80, 0.35) # puestos comerciales
+const HOLY_COLOR := Color(1.0, 0.92, 0.55) # lugares sagrados
 const CAMERA_COLOR := Color(0.95, 0.9, 0.75)
 const RESOURCE_COLORS := {
 	"wood": Color(0.1, 0.3, 0.12),
@@ -246,6 +247,7 @@ func _paint_entities(s: GameState, img: Image, rect: Rect2, msize: Vector2i) -> 
 				continue
 			_plot_building(img, rect, msize, String(sb.get("owner", Unit.OWNER_PLAYER)), sb["origin"], sb["size"],
 				bool(sb["complete"]))
+	_paint_holy_sites(s, img, rect, msize, v)
 	for id in s.units:
 		var u: Unit = s.units[id]
 		if v != null and not v.is_visible(u.pos):
@@ -254,6 +256,19 @@ func _paint_entities(s: GameState, img: Image, rect: Rect2, msize: Vector2i) -> 
 			continue
 		var ucol: Color = _team(u.owner).lightened(0.35)
 		_plot(img, rect, msize, Vector2(u.pos) + Vector2(0.5, 0.5), ucol, 0)
+
+
+## Lugares sagrados conocidos: una cruz dorada, con el color de quien se ve que lo ocupa en el centro.
+func _paint_holy_sites(s: GameState, img: Image, rect: Rect2, msize: Vector2i, v: Vision) -> void:
+	var held: Dictionary = HolySites.presence(s, session.data, func(u: Unit) -> bool: return v == null or v.is_visible(u.pos))
+	for i in s.holy_sites.size():
+		if v != null and not v.is_explored(s.holy_sites[i]):
+			continue
+		var at: Vector2 = Vector2(s.holy_sites[i]) + Vector2(0.5, 0.5)
+		for arm: Vector2 in [Vector2.ZERO, Vector2(2, 2), Vector2(-2, -2), Vector2(2, -2), Vector2(-2, 2)]:
+			_plot(img, rect, msize, at + arm, HOLY_COLOR, 1)
+		if held.has(i):
+			_plot(img, rect, msize, at, _team(held[i][0]), 1)
 
 
 func _plot_building(img: Image, rect: Rect2, msize: Vector2i, owner: String, origin: Vector2i, bsize: Vector2i,

@@ -143,6 +143,11 @@ base de un enemigo (`EnemyBase`, ver `economia.md`).
   cada `healer_troops` (4) escuadras, hasta `max_healers`: 2 la fácil, 3 la normal, 5 la difícil y 6 la diablo. Paga sus mejoras como las demás.
   Por turnos, cada uno va al herido que más vida recupera de los que no han peleado, sin meterse donde le alcanza un enemigo que ve; si no hay
   ninguno, sigue al grueso de la tropa. En tiempo real los lleva con el ejército, y curan solos.
+- **Lugares sagrados** (`rival_ai_sagrados.gd`, `mapa.md`): con `holy_from` (12) tropas pone una escuadra (`holy_men`) en los que conoce a
+  `holy_distance` (45; 60 difícil y diablo) casillas o menos de su centro urbano, el más cercano primero: 1 la fácil, 2 la normal y 3 la difícil y la
+  diablo, sin pasar de un tercio del ejército (`holy_pct`). Si se lo disputan, la refuerza hasta ganar y pelea; si no puede, la retira y no
+  vuelve en `holy_patience` turnos (12; 20 la fácil). Vuelven a casa si los de allí no bastan para echar al enemigo. No van donde ya hay un aliado ni
+  al lado de una torre enemiga. Con ese oro asegurado, manda menos aldeanos a las minas (`RivalAITrabajo._planned`).
 - **Puesto** (`Unit.post`): los de casa guardan el sitio donde están y no salen detrás del primero que pase; los que atacan no tienen. Atacar o quedarse a defenderse lo decide `brave_pct` (`turnos_por_orden.md`).
 - **En apuros** (`rival_ai_apuros.gd`): cancela las obras sin empezar que tienen enemigos a `site_danger` (6) si no puede echarlos, y no pone otras
   ahí. Si va perdiendo y no puede pagar ni una tropa, cancela una mejora en cola para recuperar lo pagado.
@@ -342,6 +347,8 @@ iniciales. Pruebas: `tests/test_rival_ai_defensas.gd`.
   del mapa (solo explora o la busca, ver Ataque); sus decisiones no cambian si se cambia lo
   que hay fuera de su visión (test: mismo rival, distinto jugador oculto, mismas órdenes).
 - Dado un ejército de `wave_size` soldados después de `first_attack_turn`, entonces la oleada marcha y ataca la base del jugador.
+- Dada una máquina de cualquier dificultad con ejército y un lugar sagrado conocido cerca, entonces lo ocupa; si llega un ejército que no puede
+  vencer, se va (`tests/test_lugares_sagrados.gd`).
 - Dado un enemigo visible dentro de `defend_radius` de un edificio del rival, entonces sus soldados lo atacan.
 - Dados N turnos sin jugador (p. ej. 80 en normal), entonces el rival crece y su primera oleada llega a atacar a la base del jugador.
 - Dado el mismo estado y semilla, entonces la IA da las mismas órdenes; guardar y cargar a mitad no cambia lo que hace después.

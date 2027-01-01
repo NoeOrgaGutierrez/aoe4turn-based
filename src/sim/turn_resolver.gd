@@ -76,6 +76,7 @@ static func resolve(state: GameState, data: GameData, earlier: Array[Dictionary]
 	events.append_array(MilitarySchool.advance(state, data, occupied))
 	events.append_array(UnitTraits.end_turn(state, data))
 	events.append_array(CivIncome.collect(state, data))
+	events.append_array(HolySites.collect(state, data))
 	events.append_array(Treasures.collect(state))
 	Exchange.recover(state, data)
 	WorldProgression.apply(state, data)

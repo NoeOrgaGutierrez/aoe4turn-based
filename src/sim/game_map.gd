@@ -39,6 +39,8 @@ var _grid_gates: int = -1
 ## Puertas completas y vivas: casilla -> dueño (derivado, no se serializa). Su casilla está también en `blocked`
 ## (cerrada para todos); `is_walkable_for` y `walkable_grid_for` la abren para el dueño y sus aliados.
 var gates: Dictionary = {}
+## Casillas de los lugares sagrados -> su número (derivado de `GameState.holy_sites`, no se serializa): se pisan, pero no se construye.
+var reserved: Dictionary = {}
 ## Bando -> el primero de su equipo (`GameState.sides`; no se serializa): las puertas se abren también a los aliados.
 var sides: Dictionary = {}:
 	set(v):
@@ -95,9 +97,9 @@ func is_walkable(p: Vector2i) -> bool:
 	return in_bounds(p) and terrain_walkable(get_terrain(p)) and not blocked.has(p)
 
 
-## Suelo firme en el que se puede construir o poner un recurso (no mira recursos ni edificios).
+## Suelo firme, fuera de los lugares sagrados, en el que se puede construir o poner un recurso (no mira recursos ni edificios).
 func is_buildable_ground(p: Vector2i) -> bool:
-	return in_bounds(p) and terrain_buildable(get_terrain(p))
+	return in_bounds(p) and terrain_buildable(get_terrain(p)) and not reserved.has(p)
 
 
 ## Rejilla de transitabilidad (índice `y * width + x`; 1 = `is_walkable`). Siempre refleja `terrain` y `blocked`

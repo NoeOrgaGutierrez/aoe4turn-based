@@ -104,6 +104,15 @@ var starts: Array[Vector2i] = []
 var start_radius: int = 0
 ## Casillas del mapa donde aún hay una reliquia.
 var relics: Array[Vector2i] = []
+## Centros de los lugares sagrados (`HolySites`). Se asigna entero, no por partes: reserva sus casillas en el mapa.
+var holy_sites: Array[Vector2i] = []:
+	set(v):
+		holy_sites = v
+		if map != null:
+			map.reserved = {}
+			for i in v.size():
+				for c in HolySites.cells(v[i]):
+					map.reserved[c] = i
 ## Tesoros por recoger (`Treasures`): {pos, type, amount}.
 var treasures: Array[Dictionary] = []
 ## Envíos a aliados que esperan en un mercado a que los cargue un comerciante (`Trade`): {market, to, type, amount}.
@@ -443,6 +452,7 @@ func copy_progress_to(other: GameState) -> void:
 	other.advantages = advantages.duplicate(true)
 	other.hunt_points = hunt_points.duplicate()
 	other.relics = relics.duplicate()
+	other.holy_sites = holy_sites
 	other.treasures = treasures.duplicate(true)
 	other.relics_held = relics_held.duplicate()
 	other.troops_made = troops_made.duplicate()
@@ -481,6 +491,8 @@ func to_dict() -> Dictionary:
 		out["start_radius"] = start_radius
 	if not relics.is_empty():
 		out["relics"] = relics.map(func(p: Vector2i) -> Array: return [p.x, p.y])
+	if not holy_sites.is_empty():
+		out["holy_sites"] = holy_sites.map(func(p: Vector2i) -> Array: return [p.x, p.y])
 	if not treasures.is_empty():
 		out["treasures"] = treasures.map(func(t: Dictionary) -> Array: return [t["pos"].x, t["pos"].y, t["type"], t["amount"]] + t.get("taken", []))
 	if not market_prices.is_empty():
@@ -556,6 +568,10 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 	s.start_radius = int(d.get("start_radius", 0))
 	for p in d.get("relics", []):
 		s.relics.append(Vector2i(int(p[0]), int(p[1])))
+	var holy: Array[Vector2i] = []
+	for p in d.get("holy_sites", []):
+		holy.append(Vector2i(int(p[0]), int(p[1])))
+	s.holy_sites = holy
 	for t in d.get("treasures", []):
 		s.treasures.append({"pos": Vector2i(int(t[0]), int(t[1])), "type": String(t[2]), "amount": int(t[3])})
 		if t.size() > 4:

@@ -68490,6 +68490,28 @@
     "render": "3d",
     "sheet": "res://assets/art/resource/gold_mine.png"
   },
+  "resource/holy_site": {
+    "anchor": [
+      112,
+      120
+    ],
+    "body": [
+      52,
+      45,
+      122,
+      107
+    ],
+    "directions": 1,
+    "fps": 8.0,
+    "frame_size": [
+      224,
+      192
+    ],
+    "frames": 1,
+    "loop": true,
+    "render": "3d",
+    "sheet": "res://assets/art/resource/holy_site.png"
+  },
   "resource/mountain_peak": {
     "anchor": [
       66,

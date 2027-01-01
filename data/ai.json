@@ -78,6 +78,12 @@
   "healer_troops": 4,
   "max_lodges": 2,
   "double_min_stock": 480,
+  "holy_sites": 2,
+  "holy_men": 4,
+  "holy_from": 12,
+  "holy_pct": 34,
+  "holy_distance": 45,
+  "holy_patience": 12,
   "relic_party": 4,
   "relic_max_distance": 60,
   "age_patience": 10,
@@ -168,6 +174,8 @@
   "default_difficulty": "normal",
   "difficulties": {
     "easy": {
+      "holy_sites": 1,
+      "holy_patience": 20,
       "max_healers": 2,
       "army_food": 110,
       "attack_pct": 130,
@@ -217,6 +225,8 @@
       "max_barracks": 2
     },
     "hard": {
+      "holy_sites": 3,
+      "holy_distance": 60,
       "max_healers": 5,
       "heal_pct": 80,
       "hurt_pct": 35,
@@ -256,6 +266,8 @@
       "gather_pct": 120
     },
     "devil": {
+      "holy_sites": 3,
+      "holy_distance": 60,
       "max_healers": 6,
       "tactics": 1,
       "heal_pct": 80,

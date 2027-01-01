@@ -617,6 +617,7 @@ func _info() -> void:
 		print("  (sin partida: menú)")
 		return
 	print("  turno %d · recursos %s · (rival, solo depuración) %s" % [s.turn, s.stocks, s.rival_stocks])
+	print("  lugares sagrados %s · quién los ocupa %s" % [s.holy_sites, HolySites.presence(s, _main.session.data)])
 	var vp := Rect2(Vector2.ZERO, root.get_visible_rect().size)
 	for id: int in s.units:
 		var u: Unit = s.units[id]
