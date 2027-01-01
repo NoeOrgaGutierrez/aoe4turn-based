@@ -66,6 +66,8 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
 - Sin barra superior ni indicador de turno (cambio pedido en #182): los recursos viven en una columna abajo a la
   izquierda de la barra inferior (ver más abajo). "Terminar turno" es un icono dorado (triángulo con barra, tooltip "Terminar turno") a la izquierda del minimapa, abajo a la derecha.
   Si queda algo por ordenar pasa a ser un «!» que lleva hasta ello, y debajo sale un segundo botón, con el icono de terminar, que pasa el turno igualmente.
+  Sin nada por ordenar, en ese sitio sale el de **avanzar hasta que pase algo** (dos triángulos; un cuadrado naranja mientras avanza, para dejarlo; `turnos.md`).
+  Encima de «Terminar turno» sale el de **deshacer el último movimiento** (flecha hacia atrás) cuando se puede (`turnos_por_orden.md`).
   No hay selector de velocidad: la animación va siempre a ritmo normal.
 - Minimapa (parte 2): esquina inferior derecha (320×160), con el icono de "Terminar turno" a su izquierda, siempre visible. Dibuja el mapa como un rombo
   (igual que la vista isométrica) con terreno, niebla (sin explorar = vacío, recordado = oscurecido), recursos
@@ -151,7 +153,7 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
 - **Grupos de control (#228)**: `Mayús+1..9` asigna la selección a un grupo; `1..9` la recupera y una segunda pulsación
   centra la cámara. Solo se guardan unidades propias vivas. Doble clic selecciona todas las unidades propias visibles
   del mismo tipo en pantalla; `Mayús`+clic añade o quita unidades y `Mayús`+arrastrar suma las de la caja.
-- **Atajos globales (#228)**: `Intro` termina turno (o lleva a la siguiente tropa sin órdenes; `Mayús+Intro` lo termina siempre, ver `turnos.md`), `Inicio` centra el
+- **Atajos globales (#228)**: `Intro` termina turno (o lleva a la siguiente tropa sin órdenes; `Mayús+Intro` lo termina siempre y `Ctrl+Intro` avanza hasta que pase algo, ver `turnos.md`), `Ctrl+Z` deshace el último movimiento, `Inicio` centra el
   centro urbano (al repetir, el siguiente) y `Supr` cancela la orden de las unidades, la cola del edificio o su obra; sin nada que cancelar, elimina el edificio. No se usan combinaciones
   `Ctrl+número`, reservadas por el navegador. Los grupos se guardan junto a la ranura, fuera del estado de simulación.
 - **Mejoras (#226)**: al seleccionar un edificio que investiga, la cuadrícula muestra cada mejora aún no investigada

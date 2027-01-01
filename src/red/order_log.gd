@@ -14,6 +14,7 @@ const FUNCS := {
 	"order_move": ["ids", "cell", "look?"],
 	"order_advance": ["ids", "cell"],
 	"cancel_orders": ["ids"],
+	"undo_move": ["ids", "cell"],
 	"order_next": ["ids", "str", "cell", "int", "look?"],
 	"order_explore": ["ids"],
 	"defend": ["ids"],
@@ -171,6 +172,7 @@ static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 			if s is RtsSession:
 				(s as RtsSession).order_advance(a[0], a[1], who)
 		"cancel_orders": s.cancel_orders(a[0], who)
+		"undo_move": s.undo_move(a[0], a[1], who)
 		"order_next": s.order_next(a[0], a[1], a[2], a[3], who, _look(a, 4))
 		"order_explore": s.order_explore(a[0], who)
 		"defend": s.defend(a[0], who)

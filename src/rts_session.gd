@@ -172,7 +172,7 @@ func defend(unit_ids: Array[int], who: String = "") -> bool:
 
 
 # Las órdenes se hacen en el pulso siguiente, no al darlas.
-func _act_now(_ids: Array[int], _who_acts: String) -> void:
+func _act_now(_ids: Array[int], _who_acts: String, _mark_before: UndoMove = null) -> void:
 	pass
 
 
