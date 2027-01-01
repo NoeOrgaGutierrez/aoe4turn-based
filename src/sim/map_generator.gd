@@ -125,6 +125,7 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 		return null
 	Treasures.place(s, data, reach)
 	Trade.place_posts(s, data, reach)
+	HolySites.place(s, data, reach)
 	for who in s.players:
 		s.visions[who] = Vision.create(size.x, size.y, who)
 	for b: Building in s.buildings.values():

@@ -21,6 +21,8 @@ en nada. Se juega contra máquinas, con amigos en línea o solo mirando a las m�
   luego vuelve. Cura cada `cure_ticks` (2 s) la parte que toca de lo de un turno (`combate.md`). Se para si esa tropa está peleando: si ha dado
   o recibido un golpe en los últimos `rest_ticks` (5 s). Dos curanderos se reparten los heridos. Con «Defenderse» solo cura a los de al lado,
   y con «Atacar al avanzar» va curando por el camino. Con clic derecho en un herido se queda con él hasta que está sano.
+- **Lugares sagrados** (`mapa.md`): el oro de un turno entra poco a poco, cada `work_ticks` (2 s) la parte que toca, mientras la tropa siga encima:
+  12 de oro cada 8 s. Lo que entra por minuto los cuenta.
 - **Atacar al avanzar** (Ctrl y clic derecho, o su botón): van al sitio peleando con quien se cruza y, al llegar, contra los edificios
   que haya cerca. Solo existe en este modo: sin turnos no se puede dar cada golpe a mano.
 - **Guardar**: en cualquier momento; se guarda sola cada `autosave_turns` (8) turnos, 64 s. La lista de guardados dice «Tiempo real» y su reloj.
@@ -74,6 +76,7 @@ llevaban a medias, así que cargar ahí sigue igual que si no se hubiera cargado
 - Dadas dos pantallas en línea con retraso, un corte y una pausa, entonces acaban con las mismas sumas.
 - Dado un curandero parado y un herido cerca que no pelea, cuando pasan unos segundos, entonces va a él y lo cura; si pelea, espera
   (`tests/test_curandero.gd`).
+- Dada una tropa en un lugar sagrado, cuando pasan 8 s, entonces su dueño ha cobrado 12 de oro (`tests/test_lugares_sagrados.gd`).
 - Dada una máquina de cualquier dificultad, cuando pasan 2 minutos y medio, entonces crece, construye y tiene trabajando a su gente.
 
 ## Decisiones

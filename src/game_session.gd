@@ -1782,6 +1782,7 @@ func forecast_stock_delta(who: String = "") -> Dictionary:
 	var delta: Dictionary = {}
 	for resource_type: String in GameData.RESOURCE_TYPES:
 		delta[resource_type] = int(after[resource_type]) - int(before[resource_type])
+	delta["gold"] += HolySites.income(state, data, owner) # las tropas no están en la copia
 	return delta
 
 

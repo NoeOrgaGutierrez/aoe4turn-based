@@ -26,6 +26,9 @@ static func run(ai: RivalAI) -> void:
 	var escort: Array[Unit] = RivalAICivs.escort_relic(ai, soldiers)
 	soldiers = soldiers.filter(func(u: Unit) -> bool: return not escort.has(u))
 	var threats: Array[Unit] = _threats(ai)
+	var posted: Array[Unit] = RivalAISagrados.run(ai, soldiers, threats, func(men: Array[Unit], foes: Array[Unit], _site: Vector2i) -> void:
+		engage(ai, men, foes))
+	soldiers = soldiers.filter(func(u: Unit) -> bool: return not posted.has(u))
 	var home: Array[Unit] = _wave(ai, soldiers, threats)
 	home = _raid(ai, home, threats)
 	_posts(ai, soldiers, home)

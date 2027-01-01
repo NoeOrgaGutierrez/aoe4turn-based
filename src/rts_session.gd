@@ -108,7 +108,7 @@ func _count_income(events: Array[Dictionary]) -> void:
 		if got:
 			var u: Unit = state.units.get(int(ev["unit_id"]))
 			got = u != null and u.owner == me
-		elif type == "hunt_bounty":
+		elif type in ["hunt_bounty", "income"]:
 			got = ev["owner"] == me
 		if got:
 			var now: Dictionary = _income[-1]

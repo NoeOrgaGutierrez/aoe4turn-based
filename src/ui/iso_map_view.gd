@@ -1364,6 +1364,10 @@ class _EntityDrawer extends Node2D:
 			var tp: Vector2 = view.cell_to_world(t["pos"])
 			if screen.has_point(tp) and (seen == null or seen.is_explored(t["pos"])):
 				items.append([tp, 0, {"type": t["type"], "kind": "cache", "pos": t["pos"], "variant": 0}, tp.y])
+		for site in s.holy_sites:
+			var hp: Vector2 = view.cell_to_world(site)
+			if screen.has_point(hp) and (seen == null or seen.is_explored(site)):
+				items.append([hp, 5, {"kind": "holy_site", "pos": site, "type": "", "variant": 0}, hp.y - 36.0]) # quien lo pisa, siempre delante
 		# Las granjas son planas y transitables: van siempre a ras de suelo, por debajo de
 		# los aldeanos y del resto de entidades (si no, el orden por y los dejaba "detrás").
 		var known: Array[Building] = []
@@ -1460,6 +1464,7 @@ class _EntityDrawer extends Node2D:
 		depth.finish()
 		_target = get_canvas_item() # lo demás, encima de todo
 		_draw_treasure_marks(s)
+		_draw_holy_marks(s)
 		_draw_hover()
 		_draw_health_bars(s)
 		_draw_preview(s)
@@ -1554,10 +1559,41 @@ class _EntityDrawer extends Node2D:
 			var d: PackedVector2Array = view._diamond(p, 24.0, 12.0)
 			draw_polyline(d + PackedVector2Array([d[0]]), Color(1.0, 0.84, 0.35, 0.8), 1.5)
 			if view.hover_cell == t["pos"]:
-				var text: String = "Tesoro: %d de %s" % [t["amount"], Hud.BAR_NAMES[t["type"]].to_lower()]
-				var at: Vector2 = p + Vector2(-80, -40)
-				draw_string_outline(ThemeDB.fallback_font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 160, 14, 5, Color(0, 0, 0, 0.85))
-				draw_string(ThemeDB.fallback_font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 160, 14, Color(1.0, 0.88, 0.5))
+				_draw_note(p + Vector2(0, -40), "Tesoro: %d de %s" % [t["amount"], Hud.BAR_NAMES[t["type"]].to_lower()])
+
+	func _draw_note(at: Vector2, text: String) -> void:
+		at.x -= 200.0
+		draw_string_outline(ThemeDB.fallback_font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 400, 14, 5, Color(0, 0, 0, 0.85))
+		draw_string(ThemeDB.fallback_font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 400, 14, Color(1.0, 0.88, 0.5))
+
+	## Sobre cada lugar sagrado conocido, la bandera de quien se ve que lo ocupa y el oro que le da; disputado, las de todos y sin oro. Con el
+	## ratón encima, para qué sirve.
+	func _draw_holy_marks(s: GameState) -> void:
+		if s.holy_sites.is_empty():
+			return
+		var v: Vision = view._drawn_vision()
+		var held: Dictionary = HolySites.presence(s, view.session.data, view.unit_shown)
+		var gold: int = int(HolySites.rules(view.session.data)["gold"])
+		for i in s.holy_sites.size():
+			var site: Vector2i = s.holy_sites[i]
+			if v != null and not v.is_explored(site):
+				continue
+			var p: Vector2 = view.cell_to_world(site)
+			var who: Array = held.get(i, [])
+			var fight: bool = not who.is_empty() and HolySites.contested(s, who)
+			for n in who.size():
+				var foot: Vector2 = p + Vector2((n - (who.size() - 1) / 2.0) * 24.0, -72)
+				var wave: float = sin(view._clock * 3.0 + n + i) * 2.0
+				var flag := PackedVector2Array([foot + Vector2(1, -32), foot + Vector2(11, -31 + wave), foot + Vector2(21, -32 - wave),
+					foot + Vector2(21, -19 - wave), foot + Vector2(11, -18 + wave), foot + Vector2(1, -19)])
+				draw_line(foot, foot + Vector2(0, -34), Color(0.2, 0.14, 0.08), 3.0)
+				draw_colored_polygon(flag, view.team_color(who[n]))
+				draw_polyline(flag + PackedVector2Array([flag[0]]), Color(0, 0, 0, 0.6), 1.0)
+			if not who.is_empty() and not fight:
+				_draw_note(p + Vector2(0, -110), "+%d" % gold)
+			if HolySites.at(s, view.hover_cell) == i:
+				_draw_note(p + Vector2(0, 66), "Lugar sagrado: disputado, no da oro" if fight \
+					else IconText.in_time("Lugar sagrado: %d de oro por turno con una tropa encima" % gold))
 
 	## Casilla bajo el ratón marcada y resaltado de la unidad o edificio que hay en ella (FR-024). Sobre un edificio se marcan
 	## todas las casillas que ocupa, en vez de la del ratón.

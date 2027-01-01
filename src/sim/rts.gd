@@ -158,6 +158,8 @@ func step(on: GameState, with: GameData) -> Array[Dictionary]:
 		_resume_work()
 		if not state.treasures.is_empty():
 			events.append_array(Treasures.collect(state))
+	if tick % rule("work_ticks") == 0:
+		events.append_array(HolySites.collect(state, data, (tick - 1) % turn_ticks() + 1, rule("work_ticks"), turn_ticks()))
 	_see()
 	if tick % turn_ticks() == 0:
 		_close_turn()

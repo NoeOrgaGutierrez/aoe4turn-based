@@ -113,6 +113,7 @@ static func weights(ai: RivalAI) -> Dictionary:
 ## Mezcla el reparto fijo con lo que falta para lo que piensa gastar: ni deja un recurso a cero por un pico, ni acumula lo que sobra.
 static func _planned(ai: RivalAI, fixed: Dictionary) -> Dictionary:
 	var need: Dictionary = _spending(ai)
+	need["gold"] = int(need["gold"]) - HolySites.income(ai._state, ai._data, ai.who) * ai._p("plan_turns") # ese oro no lo recoge nadie
 	var total: int = 0
 	for type in WorkSplit.TYPES:
 		need[type] = maxi(int(need[type]) - ai._stock(type), 0) \

@@ -251,8 +251,9 @@ static func escort_relic(ai: RivalAI, soldiers: Array[Unit]) -> Array[Unit]:
 	if relic.x < 0:
 		return out
 	var mem: Dictionary = ai._mem()
+	var posted: Array = RivalAISagrados.posted(ai)
 	var free: Array[Unit] = soldiers.filter(func(u: Unit) -> bool:
-		return not mem.get("wave_ids", []).has(u.id) and not mem.get("raid_ids", []).has(u.id))
+		return not mem.get("wave_ids", []).has(u.id) and not mem.get("raid_ids", []).has(u.id) and not posted.has(u.id))
 	free.sort_custom(func(a: Unit, b: Unit) -> bool:
 		var da: int = RivalAI._cheb(a.pos, relic)
 		var db: int = RivalAI._cheb(b.pos, relic)
