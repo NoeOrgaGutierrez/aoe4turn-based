@@ -141,7 +141,8 @@ func end_turn() -> void:
 			return
 
 
-## Avanzar peleando: como `order_move`, pero las tropas atacan a quien se cruza y, al llegar, a los edificios que haya.
+## Avanzar peleando: como `order_move`, pero las tropas atacan a quien se cruza y, al llegar, a los edificios que haya. Los curanderos van
+## curando a los heridos que se encuentran.
 func order_advance(unit_ids: Array[int], target: Vector2i, who: String = "") -> void:
 	who = _who(who)
 	if _send("order_advance", [unit_ids, target], who):
@@ -153,7 +154,8 @@ func order_advance(unit_ids: Array[int], target: Vector2i, who: String = "") -> 
 	_log_muted -= 1
 	for id in _own_units(unit_ids, who):
 		var u: Unit = state.units[id]
-		if not u.is_idle() and u.order.type == Order.TYPE_MOVE and u.attack > 0 and data.is_military(u.kind):
+		if not u.is_idle() and u.order.type == Order.TYPE_MOVE \
+				and ((u.attack > 0 and data.is_military(u.kind)) or Healing.is_healer(data, u.kind)):
 			u.order.auto = true
 
 
@@ -284,6 +286,12 @@ func order_attack(unit_ids: Array[int], target_id: int, who: String = "") -> Dic
 	if _send("order_attack", [unit_ids, target_id], _who(who)):
 		return _sent(unit_ids)
 	return super.order_attack(unit_ids, target_id, who)
+
+
+func order_heal(unit_ids: Array[int], target_id: int, who: String = "") -> Dictionary:
+	if _send("order_heal", [unit_ids, target_id], _who(who)):
+		return _sent(unit_ids)
+	return super.order_heal(unit_ids, target_id, who)
 
 
 func order_spare(unit_id: int, target_id: int, who: String = "") -> Dictionary:

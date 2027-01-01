@@ -5,7 +5,7 @@ extends RichTextLabel
 
 const NAMES := {
 	"food": "Comida", "wood": "Madera", "gold": "Oro", "stone": "Piedra", "population": "Población", "villager": "Aldeanos",
-	"life": "Vida", "attack": "Ataque", "range": "Alcance, en casillas", "speed": "Casillas por turno",
+	"life": "Vida", "cure": "Vida que devuelve en cada cura", "attack": "Ataque", "range": "Alcance, en casillas", "speed": "Casillas por turno",
 	"turn": "Turnos", "alert": "Sin órdenes", "death": "Baja", "age": "Edad", "repair": "Construyendo", "move": "En marcha",
 	"attack_move": "Atacando", "shelter": "A salvo", "army_form": "Ejército", "trader": "Comerciantes", "trade": "Ruta comercial",
 	"farm": "Granjas", "rally": "Equipo", "explore": "Explorando", "stance_defensive": "Se defiende", "town_center": "Centro urbano", "house": "Casas",

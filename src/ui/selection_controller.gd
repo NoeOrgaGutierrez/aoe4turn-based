@@ -31,6 +31,10 @@ const BUILD_REASONS := {
 	"unexplored": "No has explorado esa zona",
 	"cannot_attack": "Esas unidades no pueden atacar",
 	"not_enemy": "Eso no es un enemigo",
+	"cannot_heal": "Esas unidades no pueden curar",
+	"not_ally": "Solo se cura a los tuyos y a tus aliados",
+	"machine": "Las máquinas no se pueden curar",
+	"healthy": "No le hace falta: está al completo",
 	"not_found": "Ese objetivo ya no está",
 	"in_progress": "Ya tienes un monumento en obras",
 	"max_owned": "Ya tienes el máximo de ese edificio",
@@ -697,6 +701,26 @@ func _enemy_at(world: Vector2, allies: bool = false) -> int:
 	return best
 
 
+## Id de la tropa que curaría un clic derecho en `world`: un herido tuyo o de un aliado, si todo lo elegido son curanderos. -1 si ninguno.
+## También una máquina dañada, para decir que no se cura.
+func patient_at(world: Vector2) -> int:
+	var healers: Array[Unit] = []
+	for id in selected:
+		var h: Unit = session.state.units.get(id)
+		if h == null or not Healing.is_healer(session.data, h.kind):
+			return -1
+		healers.append(h)
+	var best: int = -1
+	var best_d: float = CLICK_RADIUS
+	for u: Unit in session.state.units.values() if not healers.is_empty() else []:
+		var d: float = _distance(u, world)
+		if d < best_d and view.unit_shown(u) and u.hp < u.max_hp and healers.any(func(h: Unit) -> bool:
+				return Healing.refusal(session.state, session.data, h, u) in ["", "machine"]):
+			best = u.id
+			best_d = d
+	return best
+
+
 ## Id de un edificio enemigo visible o recordado bajo el ratón, o -1. Con `allies`, también los de los aliados y los neutrales.
 func _enemy_building_at(world: Vector2, allies: bool = false) -> int:
 	var id: int = _building_at(world)
@@ -791,6 +815,9 @@ func _queue_at(mouse: Vector2, look: Vector2i = Vector2i.ZERO) -> bool:
 	var goal: int = maxi(foe, foe_building)
 	if goal >= 0:
 		kind = Order.TYPE_ATTACK
+	elif patient_at(mouse) >= 0:
+		goal = patient_at(mouse)
+		kind = Order.TYPE_HEAL
 	elif not _builders().is_empty() and maxi(maxi(_site_at(mouse), _farm_at(mouse)), _resource_at(mouse)) >= 0:
 		goal = _site_at(mouse)
 		kind = Order.TYPE_BUILD
@@ -807,7 +834,7 @@ func _queue_at(mouse: Vector2, look: Vector2i = Vector2i.ZERO) -> bool:
 	var done: Dictionary = session.order_next(selected, kind, cell, goal, "", look)
 	message.emit("" if done["ok"] else String(BUILD_REASONS.get(done["reason"], "")))
 	if done["ok"]:
-		view.add_marker({Order.TYPE_MOVE: "move", Order.TYPE_ATTACK: "attack", Order.TYPE_GATHER: "gather"}.get(kind, "build"), cell)
+		view.add_marker({Order.TYPE_MOVE: "move", Order.TYPE_ATTACK: "attack", Order.TYPE_GATHER: "gather", Order.TYPE_HEAL: "heal"}.get(kind, "build"), cell)
 		_sonar_orden()
 	return true
 
@@ -830,6 +857,8 @@ func _order_at(mouse: Vector2, look: Vector2i = Vector2i.ZERO) -> void:
 		_sonar_orden()
 	elif enemy_id >= 0:
 		_strike(enemy_id)
+	elif patient_at(mouse) >= 0:
+		_cure(patient_at(mouse))
 	elif enemy_building_id >= 0:
 		var attacked: Dictionary = session.order_attack_building(selected, enemy_building_id)
 		message.emit("" if attacked["ok"] else String(BUILD_REASONS.get(attacked["reason"], "")))
@@ -883,6 +912,19 @@ func _strike(enemy_id: int) -> void:
 	if not free.is_empty() and free.size() < men.size() and (session.state.units[enemy_id] as Unit).dead:
 		_set_selected(free)
 		message.emit("Ha caído. Te %s sin mover." % ("queda 1 tropa" if free.size() == 1 else "quedan %d tropas" % free.size()))
+
+
+## Los curanderos elegidos van a curar a `patient_id`; si acaba de pelear, dice cuándo lo harán.
+func _cure(patient_id: int) -> void:
+	var late: String = _late_text()
+	var t: Unit = session.state.units[patient_id]
+	if Healing.in_fight(session.state, t):
+		late = "Está peleando: %s" % ("lo curará cuando pare" if session is RtsSession else "lo curará cuando lleve un turno sin pelear")
+	var done: Dictionary = session.order_heal(selected, patient_id)
+	message.emit(late if done["ok"] else String(BUILD_REASONS.get(done["reason"], "")))
+	if done["ok"]:
+		view.add_marker("heal", t.pos)
+		_sonar_orden()
 
 
 ## Aviso si ninguna de las tropas elegidas puede hacer nada más este turno; "" si alguna puede.
@@ -953,7 +995,7 @@ func _update_preview() -> void:
 		cell = view.world_to_cell(mouse)
 		ids.assign(selected.filter(func(id: int) -> bool:
 			return session.state.units.has(id) and session.state.units[id].owner == session.me))
-		if ids.is_empty() or not session.state.map.in_bounds(cell) or _enemy_at(mouse) >= 0 or _enemy_building_at(mouse) >= 0:
+		if ids.is_empty() or not session.state.map.in_bounds(cell) or _enemy_at(mouse) >= 0 or _enemy_building_at(mouse) >= 0 or patient_at(mouse) >= 0:
 			cell = Vector2i(-1, -1)
 	# Con Mayús y algo ya mandado, el clic encola: en vez de la ruta desde donde está, la línea desde su último destino.
 	var chain: bool = cell.x >= 0 and Input.is_key_pressed(KEY_SHIFT) \

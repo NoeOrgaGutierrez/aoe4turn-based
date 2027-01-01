@@ -8,7 +8,7 @@ extends RefCounted
 ## Cuánto se estira cada edificio; lo que no está, nada (la muralla y la puerta ya se modelan a su tamaño).
 const ALTO := {
 	"house": 1.10, "town_center": 1.25, "lumber_camp": 1.20, "mining_camp": 1.20, "mill": 1.10, "barracks": 1.22, "archery_range": 1.25,
-	"stable": 1.25, "blacksmith": 1.12, "siege_workshop": 1.20, "airfield": 1.20, "market": 1.20, "trading_post": 1.20,
+	"stable": 1.25, "blacksmith": 1.12, "siege_workshop": 1.20, "airfield": 1.20, "market": 1.20, "temple": 1.15, "trading_post": 1.20,
 	"military_school": 1.25, "hunting_lodge": 1.20, "ovoo": 1.10, "monument": 1.12, "tower": 1.15,
 }
 ## Civilizaciones de edificios más bajos: las yurtas no llegaban a la altura de una persona.

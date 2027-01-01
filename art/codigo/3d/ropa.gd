@@ -11,6 +11,8 @@ const NEGRO := Color(0.09, 0.09, 0.10)
 const GRIS := Color(0.33, 0.33, 0.35)
 const ORO := Color(0.76, 0.58, 0.20)
 const ROJO := Color(0.55, 0.13, 0.09)
+const CUERDA := Color(0.74, 0.62, 0.40)
+const CUERO_CLARO := Color(0.50, 0.34, 0.20)
 const TRANS := Color(0, 0, 0, 0)
 ## Tonos de piel.
 const CLARA := Color(0.72, 0.46, 0.31)
@@ -53,3 +55,29 @@ static func dragon(piel: Color, pantalon: Color, cabeza: String, casco: Color, c
 ## Anticarro actual: el soldado con lanzagranadas al hombro y cohetes a la espalda.
 static func anticarro(c: Color, piel: Color, cambios := {}) -> Dictionary:
 	return soldado(c, piel).merged({"mochila": TRANS, "espalda": "cohetes", "falda": ["cuero", c * 0.7, 0.05], "arma": "lanzagranadas", "ataque": "cohete"}, true).merged(cambios, true)
+
+
+# --- Los que curan (del templo) ---
+
+
+## Curandero de la edad 2: túnica `tela`, zurrón con la cruz y manojo de hierbas.
+static func curandero(tela: Color, piel: Color, cambios := {}) -> Dictionary:
+	return {"piel": piel, "torso": ["tela", tela], "falda": ["tela", tela, 0.27], "orla": EQ, "cinto": CUERDA, "sobre": ["equipo", EQ], "brazo": ["tela", tela], "pierna": ["tela", tela * 0.7], "cana": 0.0,
+		"bolsa": CUERO_CLARO, "arma": "ramo", "ataque": "cura"}.merged(cambios, true)
+
+
+## Monje de las edades 3 y 4: hábito largo `tela`, hombros del jugador y vara.
+static func monje(tela: Color, piel: Color, remate: String, cambios := {}) -> Dictionary:
+	return {"piel": piel, "torso": ["tela", tela], "falda": ["tela", tela, 0.34], "cinto": CUERDA, "brazo": ["tela", tela], "hombros": ["equipo", EQ], "sobre": ["equipo", EQ], "pierna": ["tela", tela], "cana": 0.0,
+		"bolsa": CUERO_CLARO, "arma": "vara", "remate": remate, "ataque": "cura"}.merged(cambios, true)
+
+
+## Médico de campaña del siglo XIX: bata blanca con la cruz, mangas del jugador y maletín.
+static func medico(piel: Color, pantalon: Color, cabeza: String, casco: Color, cambios := {}) -> Dictionary:
+	return {"piel": piel, "torso": ["tela", BLANCO], "falda": ["tela", BLANCO, 0.22], "cruz": true, "cinto": NEGRO, "brazo": ["equipo", EQ], "pierna": ["tela", pantalon], "cana": 0.45, "bota": NEGRO,
+		"cabeza": cabeza, "casco": casco, "arma": "maletin", "ataque": "cura"}.merged(cambios, true)
+
+
+## Médico de campaña actual: uniforme `c`, chaleco y casco blancos con la cruz, mochila de botiquín.
+static func sanitario(c: Color, piel: Color, cambios := {}) -> Dictionary:
+	return soldado(c, piel).merged({"sobre": ["tela", BLANCO], "cruz": true, "hombros": ["equipo", EQ], "casco": BLANCO, "mochila": TRANS, "guante": Color(0.45, 0.62, 0.70), "arma": "maletin", "ataque": "cura"}, true).merged(cambios, true)

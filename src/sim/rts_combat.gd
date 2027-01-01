@@ -38,6 +38,11 @@ func fights(u: Unit) -> bool:
 
 ## Tropas vivas enemigas de `who` a `r` casillas o menos de `at`, sin orden concreto pero siempre el mismo.
 func foes_near(who: String, at: Vector2i, r: int) -> Array[Unit]:
+	return near(who, at, r, false)
+
+
+## Lo mismo, con las de su bando si `friends`.
+func near(who: String, at: Vector2i, r: int, friends: bool) -> Array[Unit]:
 	if _grid_tick != _rts.tick:
 		_grid_tick = _rts.tick
 		_grid.clear()
@@ -49,7 +54,7 @@ func foes_near(who: String, at: Vector2i, r: int) -> Array[Unit]:
 	for y in range(maxi(at.y - r, 0) / BUCKET, (at.y + r) / BUCKET + 1):
 		for x in range(maxi(at.x - r, 0) / BUCKET, (at.x + r) / BUCKET + 1):
 			for u: Unit in _grid.get(Vector2i(x, y), []):
-				if TurnResolver._cheb(u.pos, at) <= r and not u.dead and not _rts.state.allied(u.owner, who):
+				if TurnResolver._cheb(u.pos, at) <= r and not u.dead and _rts.state.allied(u.owner, who) == friends:
 					out.append(u)
 	return out
 
@@ -152,6 +157,11 @@ func idle(u: Unit, b: RtsBody) -> void:
 	if b.razing and _raze(u, b):
 		return
 	b.razing = false
+	go_home(u, b)
+
+
+## Vuelve al sitio del que salió (`home`) y se queda quieta.
+func go_home(u: Unit, b: RtsBody) -> void:
 	if b.home != NONE and u.pos != b.home and _rts.tick >= b.until:
 		if _rts.on_way(u, b, b.home, true):
 			return
@@ -424,6 +434,7 @@ func land() -> void:
 			if h.has("splash"):
 				out[-1]["splash"] = true
 			victims.append(t)
+			(_rts.bodies[t.id] as RtsBody).struck = _rts.tick
 			_react(t, a)
 			(_rts.bodies[a.id] as RtsBody).moved = 0
 		else:
@@ -431,6 +442,7 @@ func land() -> void:
 	out.append_array(Defensas.apply_shots(state, data, shots))
 	for s in shots:
 		victims.append(s["unit"])
+		(_rts.bodies[(s["unit"] as Unit).id] as RtsBody).struck = _rts.tick
 	for t in victims:
 		if t.hp <= 0 and not t.dead:
 			out.append_array(TurnResolver._bury(state, t))

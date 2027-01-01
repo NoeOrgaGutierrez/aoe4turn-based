@@ -12,6 +12,7 @@ Las órdenes se dan durante el turno: la unidad anda al recibirlas y el resto se
 | Lancero (`spearman`, #220) | 4,0 | 5 | 0 | no | 60 comida + 20 madera | 3 | 25 / 8 |
 | Arquero (`archer`, #221, partes 1-3: datos, producción, arte propio y disparo a distancia con `range` 4) | 4,0 | 6 | 0 | no | 30 comida + 40 madera | 3 | 15 / 5, alcance 4 |
 | Jinete (`horseman`, #221, partes 4-6: datos, producción, arte propio, golpe y caída, bonus ×1,5 contra arqueros) | 7,0 | 6 | 0 | no | 80 comida + 60 oro | 4 | 39 / 9 |
+| Curandero (`healer`) | 4,0 | 5 | 0 | no | 50 comida + 25 oro | 2 | 18 / 0; va solo, cura: ver `combate.md` |
 | Comerciante (`trader`) | 7,0 | 4 | 200 | no | 60 comida + 60 madera | 3 | 24 / 0; va solo, ver `comercio.md` |
 
 El coste, la vida, el ataque y la carga de tropas y aldeanos en la tabla son **por figura**; ver "Escuadras".
@@ -22,7 +23,7 @@ Pedido de Noe (29 dic 2026), al estilo de Rise of Nations: se recluta un grupo y
 
 - `squad` en `data/units.json` dice cuántas figuras tiene: **4** la infantería, los lanceros y los tiradores; **2** la caballería. Los
   tanques, cazas, cañones y héroes (el kan) van de uno en uno. Los **aldeanos** van también de cuatro en
-  cuatro (Noe, 30 dic 2026; ver `economia.md`). Exploradores y comerciantes van de uno en uno.
+  cuatro (Noe, 30 dic 2026; ver `economia.md`). Exploradores, curanderos y comerciantes van de uno en uno.
 - Una escuadra es **una** `Unit`: se selecciona, se mueve, recibe órdenes y se cura entera. Se llama en plural («Lanceros»).
 - **Vida común**: `hp` y `max_hp` son la suma de las figuras. Quedan en pie `ceil(hp × figuras / max_hp)` (`Unit.figures`); al bajar la vida
   van cayendo y la escuadra pega menos, y al curarse vuelven.
@@ -84,6 +85,8 @@ Es solo dibujo: no cambia ninguna regla ni la casilla de nadie.
 - Clic para seleccionar una unidad, arrastre para varias; clic en vacío para deseleccionar.
 - Clic derecho en un punto: mover (manteniéndolo y arrastrando, las tropas quedan mirando hacia allí). En un recurso: recolectar. En una obra: construir. En una granja: cultivar.
   En un **enemigo** visible (#220): atacar (orden `attack`, persistente; ver `combate.md`).
+- Si solo hay curanderos elegidos, el clic derecho en una tropa herida propia o aliada es **curar** (orden `heal`, `combate.md`). Con otras
+  tropas elegidas a la vez, es mover, como siempre.
 - Antes de dar una orden de mover se ven la ruta prevista, dónde acaba cada turno y cuántos tarda (ver `interfaz.md`).
 - Las órdenes son persistentes: siguen turno tras turno hasta completarse o cambiarse.
 - **Encolar órdenes con Mayús** (Noe, 29 dic 2026: «encolar ordenes en los turnos a las unidades manteniendo pulsado el shift al

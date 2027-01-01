@@ -129,8 +129,10 @@ func _run() -> void:
 		_farm_savings = {}
 	_army_savings = {}
 	_train_soldiers()
+	RivalAIApoyo.train(self)
 	_set_rally()
 	RivalAIGuerra.run(self)
+	RivalAIApoyo.tend(self)
 	RivalAICivs.place_units(self)
 	RivalAIGuerra.share_spare(self)
 	_explore()
@@ -422,9 +424,7 @@ func _wants_extra(kind: String, plan: Dictionary) -> bool:
 func _needs_extra(kind: String, plan: Dictionary) -> bool:
 	if not _unlocked(kind) or _count_sites(kind) > 0 or _own_buildings(kind).size() >= int(plan["max"]):
 		return false
-	if _people() < int(plan["after_pop"]):
-		return false
-	return true
+	return _people() >= int(plan["after_pop"]) and _soldiers().size() >= int(plan.get("after_troops", 0))
 
 
 ## Edificios que quiere y aún no ha puesto: el reparto de aldeanos junta para ellos.
@@ -482,7 +482,7 @@ func _tech_wishes() -> Array[String]:
 		var step: String = _data.tech_unit(tech)
 		if step == "" or _s.tech_state(tech, who) != "available" or _own_buildings(_data.tech_building(tech)).is_empty():
 			continue
-		var troops: int = Squads.men(_soldiers().filter(func(u: Unit) -> bool: return _data.is_before(u.kind, step)))
+		var troops: int = Squads.men((_soldiers() + RivalAIApoyo.healers(self)).filter(func(u: Unit) -> bool: return _data.is_before(u.kind, step)))
 		if troops < _p("evolve_min_troops"):
 			continue # aún no merece la pena: antes, más tropas de esa línea
 		ranked.append([troops, ranked.size(), tech])

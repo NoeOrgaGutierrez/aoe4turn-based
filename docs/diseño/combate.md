@@ -105,7 +105,7 @@ tirar un centro urbano; para eso están los cañones.
   al empezar el siguiente desaparece (se elimina del estado en esa resolución). Un edificio con vida 0 pasa a **ruinas**: deja
   de funcionar (sin población, depósito ni producción; la cola queda parada y se pierde) y sigue ocupando su huella
   como obstáculo, hasta que su dueño lo repara o quita las ruinas (`edificios.md`).
-- No hay curación en este pedido. La vida se guarda con la partida.
+- Nadie se cura solo: curan el curandero (ver «Curar») y el prelado alemán. La vida se guarda con la partida.
 - `charge` (#273, parte 2): la caballería francesa que recorre al menos 4 casillas antes de golpear multiplica el daño
   final del golpe por 1,25 (redondeo hacia abajo, respetando `min_damage`). Sin ese recorrido no recibe el bono; no se
   aplica a la respuesta.
@@ -125,10 +125,33 @@ tirar un centro urbano; para eso están los cañones.
 - El daño alrededor (`splash`) hiere también a otras figuras de la escuadra atacada, y en las de al lado a varias: como mucho las que
   dice `splash.figures`.
 - Una torre o un centro urbano tiran una flecha: hacen caer como mucho las figuras que quepan en ese daño, no pegan a las cuatro.
-- El prelado cura a cada figura. Es la única curación: nadie se cura solo.
+- El prelado cura a cada figura, también en plena pelea. Nadie se cura solo.
 - Las escuadras rodean al enemigo buscando cada una su casilla: si la primera línea está cogida, van por el lado (hasta 6 pasos de rodeo) o
   esperan detrás. Los tiradores disparan por encima.
 - La previsión y el registro del combate cuentan figuras: «Pierdes: 2» son dos de los tuyos, no dos escuadras.
+
+## Curar (`src/sim/healing.gd`, `cure` en `data/units.json`)
+
+Pedido de Noe (1 ene 2027). El curandero sale del templo (`edificios.md`), va con el ejército y no ataca ni responde a los golpes.
+
+| | Curandero (edad 2) | Monje (3) | Médico de campaña (5) |
+|---|---|---|---|
+| Devuelve por turno, de la vida entera de la tropa | 25 % | 35 % | 50 % |
+| Vida | 18 | 26 | 42 |
+| Precio | 50 comida + 25 oro | 50 comida + 35 oro | 60 comida + 50 oro |
+
+- **Por turnos**, gasta su acción en una tropa de al lado (también en diagonal). Si está lejos, va hasta ella y, si llega, la cura ese turno.
+- La vida que vuelve levanta a las figuras caídas: una escuadra de cuatro lanceros con dos en pie vuelve a tener tres o cuatro.
+- **No cura a quien ha peleado** desde que acabó tu último turno, haya dado el golpe o lo haya recibido (`Unit.fought`). Hay que sacar de la
+  pelea a la tropa, o esperar a que pare. Mientras, el curandero se queda a su lado.
+- La orden (`heal`) sigue turno tras turno hasta que la tropa está sana. Se puede encolar con Mayús.
+- Cura a tropas, aldeanos y exploradores propios y de aliados, y a otros curanderos; no a sí mismo. No cura **máquinas**: asedio, tanques ni aviones.
+- El **templo no cura**: hay que llevar al curandero.
+- El prelado alemán y el ingeniero siguen como estaban: curan un poco al acabar el turno a todos los que tienen cerca, peleen o no.
+- En tiempo real lo hace solo: `tiempo_real.md`.
+- Criterios (`tests/test_curandero.gd`): dada una tropa herida que no ha peleado, cuando un curandero de al lado la cura, entonces recupera su
+  parte y vuelven figuras; dada una que ha peleado desde tu último turno, entonces no recupera nada y él espera; dada una máquina o una
+  tropa sana, entonces no se puede dar la orden.
 
 ## Atacar con varias tropas
 

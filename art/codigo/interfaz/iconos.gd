@@ -12,10 +12,11 @@ const CLAVES := ["ui/food", "ui/wood", "ui/gold", "ui/stone", "ui/population", "
 	"ui/army_form", "ui/merge", "ui/repeat", "ui/relocate", "ui/shelter",
 	"ui/market", "ui/trading_post", "ui/trader", "ui/trade", "ui/send", "ui/repair", "ui/advance_age",
 	"ui/attack", "ui/range", "ui/life", "ui/speed", "ui/turn", "ui/alert", "ui/death", "ui/age", "ui/techs", "ui/surrender",
-	"ui/skip", "ui/villager_stop"]
+	"ui/skip", "ui/villager_stop", "ui/cure", "ui/temple", "ui/healer"]
 
 const ROJO := [Color8(96, 14, 34), Color8(170, 28, 48), Color8(222, 58, 68), Color8(250, 134, 124)]
 const VERDE := [Color8(26, 58, 30), Color8(62, 112, 40), Color8(118, 170, 62)]
+const CRUZ := [Color8(24, 96, 48), Color8(44, 158, 74), Color8(110, 206, 116)]
 const MADERA := [Color8(46, 29, 21), Color8(92, 60, 36), Color8(140, 96, 56)]
 const PIEL := [Color8(140, 84, 54), Color8(198, 132, 88), Color8(234, 176, 126)]
 const ORO := [Color8(150, 98, 10), Color8(222, 164, 24), Color8(255, 226, 96)]
@@ -38,7 +39,7 @@ func fotograma(clave: String, _d: int, _i: int) -> Lienzo:
 	_m = {
 		"rojo": l.material(ROJO), "verde": l.material(VERDE), "madera": l.material(MADERA),
 		"asta": l.material(MADERA, false, true), "piel": l.material(PIEL), "oro": l.material(ORO),
-		"roca": l.material(ROCA), "azul": l.material(AZUL), "blanco": l.material(BLANCO),
+		"roca": l.material(ROCA), "azul": l.material(AZUL), "blanco": l.material(BLANCO), "cruz": l.material(CRUZ),
 	}
 	match clave:
 		"ui/food":
@@ -141,6 +142,15 @@ func fotograma(clave: String, _d: int, _i: int) -> Lienzo:
 			l.escala = 0.8
 			_aldeano(l, Vector3(-1.6, 0, 0), 1.25)
 			_tachado(l)
+		"ui/cure":
+			l.escala = 0.9
+			_cruz_de_curar(l, Vector3.ZERO, 1.0)
+		"ui/temple":
+			l.escala = 0.9
+			_templo(l)
+		"ui/healer":
+			l.escala = 0.8
+			_curandero(l)
 		_:
 			l.escala = 0.88
 			_reunion(l)
@@ -385,6 +395,31 @@ func _corazon(l: Lienzo) -> void:
 	l.cara([Vector3(-10.0, 0, 0.6), Vector3(10.0, 0, 0.6), Vector3(0, 0, -11.0)], _m["rojo"], "corazon")
 	l.capsula(Vector3(-5.0, 0, 0.0), Vector3(0, 0, -7.6), 4.4, 2.0, _m["rojo"], "corazon")
 	l.capsula(Vector3(5.0, 0, 0.0), Vector3(0, 0, -7.6), 4.4, 2.0, _m["rojo"], "corazon")
+
+
+## Curar: cruz verde de boticario con filo blanco, de centro `o` y tamaño `k`.
+func _cruz_de_curar(l: Lienzo, o: Vector3, k: float) -> void:
+	for q: Array in [[3.8, 10.6, 0.0, "blanco"], [10.6, 3.8, 0.0, "blanco"], [2.6, 9.2, 1.0, "cruz"], [9.2, 2.6, 1.0, "cruz"]]:
+		var x: float = q[0] * k
+		var z: float = q[1] * k
+		l.cara([o + Vector3(-x, q[2], z), o + Vector3(x, q[2], z), o + Vector3(x, q[2], -z), o + Vector3(-x, q[2], -z)], _m[q[3]], q[3])
+
+
+## Templo: fachada con tejado azul, campanario y cruz.
+func _templo(l: Lienzo) -> void:
+	l.caja(Vector3(-7.4, -1.0, -1.0), Basis(Vector3(2.8, 0, 0), Vector3(0, 2.0, 0), Vector3(0, 0, 9.0)), _m["roca"], "torre")
+	l.cara([Vector3(-11.4, 0.0, 7.0), Vector3(-7.4, 0.0, 12.6), Vector3(-3.4, 0.0, 7.0)], _m["azul"], "aguja")
+	l.caja(Vector3(2.6, 0, -5.0), Basis(Vector3(7.6, 0, 0), Vector3(0, 3.0, 0), Vector3(0, 0, 6.0)), _m["blanco"], "nave")
+	l.cara([Vector3(-6.6, 4.0, 0.2), Vector3(2.6, 4.0, 8.6), Vector3(11.8, 4.0, 0.2)], _m["azul"], "tejado")
+	_cruz_de_curar(l, Vector3(2.6, 5.0, -4.6), 0.5)
+
+
+## Curandero de pecho para arriba: capucha clara y la cruz en el pecho.
+func _curandero(l: Lienzo) -> void:
+	l.elipsoide(Vector3(0, 0, -7.4), Basis(Vector3(8.4, 0, 0), Vector3(0, 3.6, 0), Vector3(0, 0, 6.2)), _m["azul"], "cuerpo")
+	_esfera(l, Vector3(0, -0.6, 5.0), 6.2, "blanco", "capucha")
+	l.elipsoide(Vector3(0, 4.6, 4.2), Basis(Vector3(3.9, 0, 0), Vector3(0, 2.6, 0), Vector3(0, 0, 4.2)), _m["piel"], "cara")
+	_cruz_de_curar(l, Vector3(0, 6.0, -6.6), 0.42)
 
 
 ## Casillas por turno: bota con vuelta dorada.

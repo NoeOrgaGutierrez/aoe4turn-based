@@ -15,6 +15,8 @@ cambian todas las que ya tienes. Pedido de Noe (27 dic 2026): una mezcla de Rise
 | 5 Industrial | Fusilero | Ametrallador | Dragón | Artillería |
 | 6 Moderna | Soldado | Anticarro | Tanque | Lanzacohetes |
 
+Aparte de las cuatro va la línea de los que curan, en el **templo**: curandero (2), monje (3) y médico de campaña (5).
+
 El caza va aparte. El kan no evoluciona, y el prelado pasa a ingeniero solo con la edad, como antes.
 
 ## Reglas
@@ -40,6 +42,8 @@ El caza va aparte. El kan no evoluciona, y el prelado pasa a ingeniero solo con 
 | 4 | 175 comida + 225 oro, 4 | 225 comida + 275 oro, 4 | 175 madera + 225 oro, 4 |
 | 5 | 250 comida + 350 oro, 4 | 325 comida + 400 oro, 4 | 250 madera + 350 oro, 4 |
 | 6 | 400 comida + 500 oro, 5 | 500 comida + 700 oro, 6 | 350 madera + 550 oro, 5 |
+
+Los del templo: monje, 75 comida + 75 oro y 3 turnos (edad 3); médico de campaña, 200 comida + 250 oro y 4 turnos (edad 5).
 
 ## Ventajas entre líneas
 

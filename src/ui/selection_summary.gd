@@ -165,7 +165,7 @@ static func _single(u: Unit, data: GameData, state: GameState) -> Dictionary:
 	elif u.state == Unit.State.GATHERING and u.order != null:
 		detail = "{%s}" % (u.order.resource_type if u.order.resource_type != "" else "food")
 	elif u.order != null and u.order.is_active():
-		detail = {Order.TYPE_ATTACK: "{attack_move}", Order.TYPE_EXPLORE: "{explore}"}.get(u.order.type, detail)
+		detail = {Order.TYPE_ATTACK: "{attack_move}", Order.TYPE_EXPLORE: "{explore}", Order.TYPE_HEAL: "{cure}"}.get(u.order.type, detail)
 	var stats: bool = false
 	if data.units[u.kind].has("tax"):
 		detail += "  +%d {gold}" % int(CivIncome.tax_gold(state, data, u.owner).get(u.id, 0))
@@ -188,8 +188,14 @@ static func _single(u: Unit, data: GameData, state: GameState) -> Dictionary:
 		detail += "  {%s} %d/%d" % [u.carry_type, u.carry_amount, maxi(u.carry_amount, u.carry_capacity)]
 	out["detail"] = detail
 	out["hp"] = {"current": u.hp, "max": u.max_hp}
-	out["life"] = stats_text(u, data) if stats else "{life} %d/%d" % [u.hp, u.max_hp]
+	out["life"] = stats_text(u, data) if stats else life_text(u, data)
 	return out
+
+
+## Vida de quien no pelea y, si es un curandero, la parte de vida que devuelve en cada cura.
+static func life_text(u: Unit, data: GameData) -> String:
+	var out: String = "{life} %d/%d" % [u.hp, u.max_hp]
+	return out + "  {cure} %d %%" % int(data.units[u.kind]["cure"]["pct"]) if Healing.is_healer(data, u.kind) else out
 
 
 ## Vida, ataque y alcance de una tropa, cada uno con su icono.

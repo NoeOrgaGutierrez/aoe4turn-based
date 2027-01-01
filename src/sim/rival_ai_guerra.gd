@@ -47,14 +47,19 @@ static func _posts(ai: RivalAI, soldiers: Array[Unit], home: Array[Unit]) -> voi
 
 ## Los que están en forma para salir: con el `heal_pct` de su vida o más, o sin nadie que los cure donde están.
 static func _fit(ai: RivalAI, men: Array[Unit]) -> Array[Unit]:
-	return men.filter(func(u: Unit) -> bool: return u.hp * 100 >= u.max_hp * ai._p("heal_pct") or not _healer_near(ai, u.pos))
+	return men.filter(func(u: Unit) -> bool: return u.hp * 100 >= u.max_hp * ai._p("heal_pct") or not _healer_near(ai, u))
 
 
-## ¿Tiene en `at` quien cure a sus tropas (`heal` de `data/units.json`)?
-static func _healer_near(ai: RivalAI, at: Vector2i) -> bool:
+## ¿Tiene donde está, o en `at`, quien cure a `u`: un curandero a mano o un prelado (`cure` y `heal` de `data/units.json`)?
+static func _healer_near(ai: RivalAI, u: Unit, at: Vector2i = NONE) -> bool:
+	if at == NONE:
+		at = u.pos
 	return ai._state.units.values().any(func(h: Unit) -> bool:
+		if h.owner != ai.who or h.dead:
+			return false
 		var rule: Dictionary = ai._data.units.get(h.kind, {}).get("heal", {})
-		return not rule.is_empty() and h.owner == ai.who and not h.dead and RivalAI._cheb(h.pos, at) <= int(rule["radius"]))
+		return RivalAI._cheb(h.pos, at) <= int(rule["radius"]) if not rule.is_empty() \
+			else RivalAI._cheb(h.pos, at) <= RivalAIApoyo.REACH and Healing.refusal(ai._state, ai._data, h, u) == "")
 
 
 # --- Lo que ve y lo que recuerda ---
@@ -552,8 +557,11 @@ static func _guards(ai: RivalAI, soldiers: Array[Unit], threats: Array[Unit]) ->
 ## Los malheridos (menos del `hurt_pct` de su vida) a los que nadie alcanza este turno: vuelven a casa si allí hay quien los cure.
 static func _hurt(ai: RivalAI, members: Array[Unit]) -> Array[Unit]:
 	var out: Array[Unit] = members.filter(func(u: Unit) -> bool: return u.hp * 100 < u.max_hp * ai._p("hurt_pct"))
-	if out.is_empty() or not _healer_near(ai, ai._rally_pos()):
-		return [] as Array[Unit]
+	if not out.is_empty():
+		var home: Vector2i = ai._rally_pos()
+		out = out.filter(func(u: Unit) -> bool: return _healer_near(ai, u, home))
+	if out.is_empty():
+		return out
 	var foes: Array[Unit] = visible_foes(ai)
 	out = out.filter(func(u: Unit) -> bool: return not foes.any(func(t: Unit) -> bool:
 		return t.attack > 0 and RivalAI._cheb(t.pos, u.pos) <= t.move_per_turn + ai._data.unit_range(t)))

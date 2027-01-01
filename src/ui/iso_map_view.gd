@@ -1593,6 +1593,11 @@ class _EntityDrawer extends Node2D:
 					_draw_ellipse(p, r, r / 2.0, Color(1.0, 0.25, 0.2, a), 2.5)
 					draw_line(p + Vector2(-r, -r / 2.0), p + Vector2(r, r / 2.0), Color(1.0, 0.25, 0.2, a), 2.0)
 					draw_line(p + Vector2(-r, r / 2.0), p + Vector2(r, -r / 2.0), Color(1.0, 0.25, 0.2, a), 2.0)
+				"heal":
+					var green := Color(0.45, 1.0, 0.45, a)
+					_draw_ellipse(p, 24.0 - 8.0 * t, 12.0 - 4.0 * t, green, 2.5)
+					draw_rect(Rect2(p + Vector2(-8, -38 - 6 * t), Vector2(16, 5)), green)
+					draw_rect(Rect2(p + Vector2(-2.5, -43.5 - 6 * t), Vector2(5, 16)), green)
 				"build":
 					var o: Vector2 = p + Vector2(0, -14 - absf(sin(t * TAU * 2.0)) * 8.0)
 					draw_rect(Rect2(o + Vector2(-8, -3), Vector2(16, 6)), Color(1.0, 0.7, 0.2, a))
@@ -1666,12 +1671,12 @@ class _EntityDrawer extends Node2D:
 		labels.append([p, number, _order_color(o)])
 
 	func _order_color(o: Order) -> Color:
-		return Color(1.0, 0.45, 0.35) if o.type == Order.TYPE_ATTACK else Color(1.0, 0.85, 0.3)
+		return {Order.TYPE_ATTACK: Color(1.0, 0.45, 0.35), Order.TYPE_HEAL: Color(0.45, 1.0, 0.45)}.get(o.type, Color(1.0, 0.85, 0.3))
 
 	## Dónde se hace una orden: el objetivo si se ve; si no, donde se vio por última vez.
 	func _order_point(s: GameState, o: Order) -> Vector2:
 		var foe: Unit = s.units.get(o.target_unit_id)
-		if o.type == Order.TYPE_ATTACK and foe != null and view.unit_shown(foe):
+		if o.type in [Order.TYPE_ATTACK, Order.TYPE_HEAL] and foe != null and view.unit_shown(foe):
 			return view.unit_world_pos(foe)
 		var b: Building = s.buildings.get(o.target_building_id)
 		if o.type == Order.TYPE_ATTACK and b != null:
@@ -1767,7 +1772,13 @@ class _EntityDrawer extends Node2D:
 			if v != null and not v.is_visible(view.layer.local_to_map(e["pos"] as Vector2)):
 				continue
 			for pt in WorldEffects.particles(String(e["type"]), float(e["t"]), view.reduced_effects):
-				draw_circle((e["pos"] as Vector2) + (pt["offset"] as Vector2), float(pt["radius"]), pt["color"])
+				var at: Vector2 = (e["pos"] as Vector2) + (pt["offset"] as Vector2)
+				var r: float = pt["radius"]
+				if pt.has("cross"):
+					draw_rect(Rect2(at - Vector2(r, r / 3.0), Vector2(r, r / 3.0) * 2.0), pt["color"])
+					draw_rect(Rect2(at - Vector2(r / 3.0, r), Vector2(r / 3.0, r) * 2.0), pt["color"])
+				else:
+					draw_circle(at, r, pt["color"])
 
 	## Qué dispara una unidad: "piedra", "flecha", "bala" (armas de fuego), "obus" (asedio y blindados),
 	## "misil" (aviación), "cohetes" (nido de abejas) o "bolaño" (gran bombarda).

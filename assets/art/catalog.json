@@ -54148,6 +54148,3672 @@
     "render": "3d",
     "sheet": "res://assets/art/building/stable_rus_age6_dano.png"
   },
+  "building/temple": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      26,
+      50,
+      143,
+      127
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple.png"
+  },
+  "building/temple_alemania_age2": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      26,
+      44,
+      143,
+      133
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_alemania_age2.png"
+  },
+  "building/temple_alemania_age2_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      23,
+      44,
+      146,
+      133
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -62
+        ]
+      ],
+      [
+        [
+          11,
+          -8
+        ],
+        [
+          -21,
+          -62
+        ],
+        [
+          20,
+          -68
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_alemania_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_alemania_age2_dano.png"
+  },
+  "building/temple_alemania_age3": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      26,
+      30,
+      156,
+      147
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_alemania_age3.png"
+  },
+  "building/temple_alemania_age3_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      26,
+      30,
+      155,
+      147
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          0
+        ],
+        [
+          -21,
+          -73
+        ]
+      ],
+      [
+        [
+          11,
+          -8
+        ],
+        [
+          -21,
+          -73
+        ],
+        [
+          20,
+          -85
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_alemania_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_alemania_age3_dano.png"
+  },
+  "building/temple_alemania_age4": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      26,
+      12,
+      152,
+      165
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_alemania_age4.png"
+  },
+  "building/temple_alemania_age4_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      23,
+      12,
+      155,
+      165
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -74
+        ]
+      ],
+      [
+        [
+          11,
+          -8
+        ],
+        [
+          -21,
+          -77
+        ],
+        [
+          20,
+          -101
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_alemania_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_alemania_age4_dano.png"
+  },
+  "building/temple_alemania_age5": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      24,
+      32,
+      157,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_alemania_age5.png"
+  },
+  "building/temple_alemania_age5_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      24,
+      32,
+      157,
+      144
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -36
+        ],
+        [
+          -21,
+          -56
+        ],
+        [
+          20,
+          -83
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_alemania_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_alemania_age5_dano.png"
+  },
+  "building/temple_alemania_age6": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      8,
+      20,
+      175,
+      160
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_alemania_age6.png"
+  },
+  "building/temple_alemania_age6_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      8,
+      20,
+      175,
+      160
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -16
+        ],
+        [
+          -21,
+          -78
+        ],
+        [
+          20,
+          -81
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_alemania_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_alemania_age6_dano.png"
+  },
+  "building/temple_anim": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      26,
+      50,
+      143,
+      127
+    ],
+    "directions": 1,
+    "fps": 8.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 2,
+    "loop": true,
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_anim.png"
+  },
+  "building/temple_china_age2": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      19,
+      62,
+      153,
+      116
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -35,
+        -14,
+        0.67
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/temple_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_china_age2.png"
+  },
+  "building/temple_china_age2_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      19,
+      62,
+      153,
+      115
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -31
+        ],
+        [
+          -21,
+          -39
+        ],
+        [
+          20,
+          -45
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_china_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_china_age2_dano.png"
+  },
+  "building/temple_china_age3": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      19,
+      42,
+      152,
+      136
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -35,
+        -14,
+        0.67
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/temple_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_china_age3.png"
+  },
+  "building/temple_china_age3_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      19,
+      42,
+      152,
+      135
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -30
+        ],
+        [
+          -21,
+          -38
+        ],
+        [
+          20,
+          -56
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_china_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_china_age3_dano.png"
+  },
+  "building/temple_china_age4": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      19,
+      25,
+      152,
+      152
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -35,
+        -14,
+        0.67
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/temple_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_china_age4.png"
+  },
+  "building/temple_china_age4_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      19,
+      25,
+      152,
+      152
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -30
+        ],
+        [
+          -21,
+          -38
+        ],
+        [
+          20,
+          -56
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_china_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_china_age4_dano.png"
+  },
+  "building/temple_china_age5": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      24,
+      32,
+      153,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_china_age5.png"
+  },
+  "building/temple_china_age5_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      24,
+      32,
+      153,
+      144
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -56
+        ],
+        [
+          -21,
+          -73
+        ],
+        [
+          20,
+          -82
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_china_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_china_age5_dano.png"
+  },
+  "building/temple_china_age6": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      8,
+      20,
+      175,
+      160
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_china_age6.png"
+  },
+  "building/temple_china_age6_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      8,
+      20,
+      175,
+      160
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -16
+        ],
+        [
+          -21,
+          -78
+        ],
+        [
+          20,
+          -81
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_china_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_china_age6_dano.png"
+  },
+  "building/temple_francia_age2": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      26,
+      50,
+      143,
+      127
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_francia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_francia_age2.png"
+  },
+  "building/temple_francia_age2_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      26,
+      50,
+      143,
+      127
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -61
+        ]
+      ],
+      [
+        [
+          11,
+          -8
+        ],
+        [
+          -21,
+          -62
+        ],
+        [
+          20,
+          -71
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_francia_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_francia_age2_dano.png"
+  },
+  "building/temple_francia_age3": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      26,
+      30,
+      155,
+      147
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_francia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_francia_age3.png"
+  },
+  "building/temple_francia_age3_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      22,
+      30,
+      159,
+      146
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          0
+        ],
+        [
+          -21,
+          -70
+        ]
+      ],
+      [
+        [
+          11,
+          -8
+        ],
+        [
+          -21,
+          -70
+        ],
+        [
+          20,
+          -85
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_francia_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_francia_age3_dano.png"
+  },
+  "building/temple_francia_age4": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      26,
+      12,
+      157,
+      165
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_francia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_francia_age4.png"
+  },
+  "building/temple_francia_age4_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      26,
+      12,
+      157,
+      165
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          0
+        ],
+        [
+          -21,
+          -75
+        ]
+      ],
+      [
+        [
+          11,
+          -8
+        ],
+        [
+          -21,
+          -76
+        ],
+        [
+          20,
+          -101
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_francia_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_francia_age4_dano.png"
+  },
+  "building/temple_francia_age5": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      24,
+      32,
+      153,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_francia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_francia_age5.png"
+  },
+  "building/temple_francia_age5_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      24,
+      32,
+      153,
+      144
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -35
+        ],
+        [
+          -21,
+          -57
+        ],
+        [
+          20,
+          -83
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_francia_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_francia_age5_dano.png"
+  },
+  "building/temple_francia_age6": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      8,
+      20,
+      175,
+      160
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_francia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_francia_age6.png"
+  },
+  "building/temple_francia_age6_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      8,
+      20,
+      175,
+      160
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -16
+        ],
+        [
+          -21,
+          -78
+        ],
+        [
+          20,
+          -81
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_francia_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_francia_age6_dano.png"
+  },
+  "building/temple_inglaterra_age2": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      26,
+      50,
+      143,
+      127
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_inglaterra_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_inglaterra_age2.png"
+  },
+  "building/temple_inglaterra_age2_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      26,
+      49,
+      143,
+      128
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -58
+        ]
+      ],
+      [
+        [
+          11,
+          -8
+        ],
+        [
+          -21,
+          -58
+        ],
+        [
+          20,
+          -68
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_inglaterra_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_inglaterra_age2_dano.png"
+  },
+  "building/temple_inglaterra_age3": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      26,
+      30,
+      156,
+      147
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_inglaterra_age3.png"
+  },
+  "building/temple_inglaterra_age3_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      26,
+      30,
+      156,
+      147
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          0
+        ],
+        [
+          -21,
+          -65
+        ]
+      ],
+      [
+        [
+          11,
+          -8
+        ],
+        [
+          -21,
+          -65
+        ],
+        [
+          20,
+          -85
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_inglaterra_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_inglaterra_age3_dano.png"
+  },
+  "building/temple_inglaterra_age4": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      26,
+      12,
+      156,
+      165
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_inglaterra_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_inglaterra_age4.png"
+  },
+  "building/temple_inglaterra_age4_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      26,
+      12,
+      156,
+      165
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          0
+        ],
+        [
+          -21,
+          -70
+        ]
+      ],
+      [
+        [
+          11,
+          -8
+        ],
+        [
+          -21,
+          -70
+        ],
+        [
+          20,
+          -101
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_inglaterra_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_inglaterra_age4_dano.png"
+  },
+  "building/temple_inglaterra_age5": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      24,
+      32,
+      155,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_inglaterra_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_inglaterra_age5.png"
+  },
+  "building/temple_inglaterra_age5_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      24,
+      32,
+      155,
+      144
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -37
+        ],
+        [
+          -21,
+          -54
+        ],
+        [
+          20,
+          -83
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_inglaterra_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_inglaterra_age5_dano.png"
+  },
+  "building/temple_inglaterra_age6": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      8,
+      20,
+      175,
+      160
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_inglaterra_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_inglaterra_age6.png"
+  },
+  "building/temple_inglaterra_age6_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      8,
+      20,
+      175,
+      160
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -16
+        ],
+        [
+          -21,
+          -78
+        ],
+        [
+          20,
+          -81
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_inglaterra_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_inglaterra_age6_dano.png"
+  },
+  "building/temple_japon_age2": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      10,
+      42,
+      154,
+      127
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_japon_age2.png"
+  },
+  "building/temple_japon_age2_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      11,
+      42,
+      152,
+      127
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -61
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_japon_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_japon_age2_dano.png"
+  },
+  "building/temple_japon_age3": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      10,
+      46,
+      161,
+      123
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_japon_age3.png"
+  },
+  "building/temple_japon_age3_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      12,
+      46,
+      159,
+      123
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -9
+        ],
+        [
+          -21,
+          -38
+        ],
+        [
+          20,
+          -48
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_japon_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_japon_age3_dano.png"
+  },
+  "building/temple_japon_age4": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      11,
+      29,
+      160,
+      140
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_japon_age4.png"
+  },
+  "building/temple_japon_age4_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      11,
+      29,
+      160,
+      140
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -38
+        ],
+        [
+          20,
+          -55
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_japon_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_japon_age4_dano.png"
+  },
+  "building/temple_japon_age5": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      24,
+      32,
+      155,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_japon_age5.png"
+  },
+  "building/temple_japon_age5_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      17,
+      32,
+      162,
+      144
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -52
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -56
+        ],
+        [
+          -21,
+          -73
+        ],
+        [
+          20,
+          -82
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_japon_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_japon_age5_dano.png"
+  },
+  "building/temple_japon_age6": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      8,
+      20,
+      175,
+      160
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_japon_age6.png"
+  },
+  "building/temple_japon_age6_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      8,
+      20,
+      175,
+      160
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -16
+        ],
+        [
+          -21,
+          -78
+        ],
+        [
+          20,
+          -81
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_japon_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_japon_age6_dano.png"
+  },
+  "building/temple_mongolia_age2": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      32,
+      78,
+      140,
+      100
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_mongolia_age2.png"
+  },
+  "building/temple_mongolia_age2_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      32,
+      78,
+      140,
+      100
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -31
+        ]
+      ],
+      [
+        [
+          11,
+          -33
+        ],
+        [
+          -21,
+          -39
+        ],
+        [
+          20,
+          -38
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_mongolia_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_mongolia_age2_dano.png"
+  },
+  "building/temple_mongolia_age3": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      32,
+      49,
+      140,
+      129
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_mongolia_age3.png"
+  },
+  "building/temple_mongolia_age3_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      25,
+      49,
+      147,
+      129
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -33
+        ]
+      ],
+      [
+        [
+          11,
+          -33
+        ],
+        [
+          -21,
+          -40
+        ],
+        [
+          20,
+          -40
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_mongolia_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_mongolia_age3_dano.png"
+  },
+  "building/temple_mongolia_age4": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      33,
+      45,
+      140,
+      133
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_mongolia_age4.png"
+  },
+  "building/temple_mongolia_age4_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      30,
+      45,
+      143,
+      133
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -40
+        ]
+      ],
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -59
+        ],
+        [
+          20,
+          -62
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_mongolia_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_mongolia_age4_dano.png"
+  },
+  "building/temple_mongolia_age5": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      24,
+      32,
+      151,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_mongolia_age5.png"
+  },
+  "building/temple_mongolia_age5_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      24,
+      32,
+      151,
+      144
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -55
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_mongolia_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_mongolia_age5_dano.png"
+  },
+  "building/temple_mongolia_age6": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      8,
+      20,
+      175,
+      160
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_mongolia_age6.png"
+  },
+  "building/temple_mongolia_age6_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      8,
+      20,
+      175,
+      160
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -16
+        ],
+        [
+          -21,
+          -78
+        ],
+        [
+          20,
+          -81
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_mongolia_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_mongolia_age6_dano.png"
+  },
+  "building/temple_otomanos_age2": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      28,
+      62,
+      141,
+      115
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_otomanos_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_otomanos_age2.png"
+  },
+  "building/temple_otomanos_age2_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      24,
+      63,
+      145,
+      114
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -36
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -38
+        ],
+        [
+          20,
+          -37
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_otomanos_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_otomanos_age2_dano.png"
+  },
+  "building/temple_otomanos_age3": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      28,
+      42,
+      141,
+      135
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_otomanos_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_otomanos_age3.png"
+  },
+  "building/temple_otomanos_age3_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      23,
+      42,
+      145,
+      135
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -39
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -41
+        ],
+        [
+          20,
+          -41
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_otomanos_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_otomanos_age3_dano.png"
+  },
+  "building/temple_otomanos_age4": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      28,
+      29,
+      141,
+      148
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_otomanos_age4.png"
+  },
+  "building/temple_otomanos_age4_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      22,
+      29,
+      147,
+      148
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -41
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -59
+        ],
+        [
+          20,
+          -60
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_otomanos_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_otomanos_age4_dano.png"
+  },
+  "building/temple_otomanos_age5": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      24,
+      32,
+      155,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_otomanos_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_otomanos_age5.png"
+  },
+  "building/temple_otomanos_age5_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      24,
+      32,
+      156,
+      144
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -35
+        ],
+        [
+          -21,
+          -56
+        ],
+        [
+          20,
+          -72
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_otomanos_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_otomanos_age5_dano.png"
+  },
+  "building/temple_otomanos_age6": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      8,
+      20,
+      175,
+      160
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_otomanos_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_otomanos_age6.png"
+  },
+  "building/temple_otomanos_age6_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      8,
+      20,
+      175,
+      160
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -16
+        ],
+        [
+          -21,
+          -78
+        ],
+        [
+          20,
+          -81
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_otomanos_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_otomanos_age6_dano.png"
+  },
+  "building/temple_rus_age2": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      32,
+      37,
+      143,
+      138
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_rus_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_rus_age2.png"
+  },
+  "building/temple_rus_age2_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      28,
+      32,
+      147,
+      143
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -37
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -54
+        ],
+        [
+          20,
+          -53
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_rus_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_rus_age2_dano.png"
+  },
+  "building/temple_rus_age3": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      32,
+      26,
+      143,
+      149
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_rus_age3.png"
+  },
+  "building/temple_rus_age3_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      26,
+      26,
+      149,
+      149
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -43
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -60
+        ],
+        [
+          20,
+          -68
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_rus_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_rus_age3_dano.png"
+  },
+  "building/temple_rus_age4": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      32,
+      16,
+      143,
+      159
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_rus_age4.png"
+  },
+  "building/temple_rus_age4_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      30,
+      16,
+      145,
+      159
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -56
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -67
+        ],
+        [
+          20,
+          -67
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_rus_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_rus_age4_dano.png"
+  },
+  "building/temple_rus_age5": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      24,
+      32,
+      155,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_rus_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_rus_age5.png"
+  },
+  "building/temple_rus_age5_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      24,
+      32,
+      155,
+      144
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -36
+        ],
+        [
+          -21,
+          -56
+        ],
+        [
+          20,
+          -94
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_rus_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_rus_age5_dano.png"
+  },
+  "building/temple_rus_age6": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      8,
+      20,
+      175,
+      160
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_rus_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_rus_age6.png"
+  },
+  "building/temple_rus_age6_dano": {
+    "anchor": [
+      96,
+      136
+    ],
+    "body": [
+      8,
+      20,
+      175,
+      160
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -16
+        ],
+        [
+          -21,
+          -78
+        ],
+        [
+          20,
+          -81
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -15
+        ],
+        [
+          20,
+          -15
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      184
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/temple_rus_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/temple_rus_age6_dano.png"
+  },
   "building/tower": {
     "anchor": [
       64,
@@ -65629,6 +69295,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/crossbowman.png"
   },
+  "ui/cure": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/cure.png"
+  },
   "ui/cursor": {
     "anchor": [
       16,
@@ -65764,6 +69445,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/gold.png"
+  },
+  "ui/healer": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/healer.png"
   },
   "ui/horseman": {
     "anchor": [
@@ -68233,6 +71929,157 @@
     "render": "3d",
     "sheet": "res://assets/art/ui/portrait_halberdier_rus_age4.png"
   },
+  "ui/portrait_healer": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/healer.png"
+  },
+  "ui/portrait_healer_alemania_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_healer_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_healer_alemania_age2.png"
+  },
+  "ui/portrait_healer_china_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_healer_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_healer_china_age2.png"
+  },
+  "ui/portrait_healer_francia_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_healer_francia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_healer_francia_age2.png"
+  },
+  "ui/portrait_healer_inglaterra_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_healer_inglaterra_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_healer_inglaterra_age2.png"
+  },
+  "ui/portrait_healer_japon_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_healer_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_healer_japon_age2.png"
+  },
+  "ui/portrait_healer_mongolia_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_healer_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_healer_mongolia_age2.png"
+  },
+  "ui/portrait_healer_otomanos_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_healer_otomanos_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_healer_otomanos_age2.png"
+  },
+  "ui/portrait_healer_rus_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_healer_rus_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_healer_rus_age2.png"
+  },
   "ui/portrait_horseman": {
     "anchor": [
       24,
@@ -69532,6 +73379,278 @@
     "loop": false,
     "sheet": "res://assets/art/ui/market.png"
   },
+  "ui/portrait_medic_alemania_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_medic_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_medic_alemania_age5.png"
+  },
+  "ui/portrait_medic_alemania_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_medic_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_medic_alemania_age6.png"
+  },
+  "ui/portrait_medic_china_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_medic_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_medic_china_age5.png"
+  },
+  "ui/portrait_medic_china_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_medic_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_medic_china_age6.png"
+  },
+  "ui/portrait_medic_francia_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_medic_francia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_medic_francia_age5.png"
+  },
+  "ui/portrait_medic_francia_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_medic_francia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_medic_francia_age6.png"
+  },
+  "ui/portrait_medic_inglaterra_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_medic_inglaterra_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_medic_inglaterra_age5.png"
+  },
+  "ui/portrait_medic_inglaterra_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_medic_inglaterra_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_medic_inglaterra_age6.png"
+  },
+  "ui/portrait_medic_japon_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_medic_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_medic_japon_age5.png"
+  },
+  "ui/portrait_medic_japon_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_medic_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_medic_japon_age6.png"
+  },
+  "ui/portrait_medic_mongolia_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_medic_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_medic_mongolia_age5.png"
+  },
+  "ui/portrait_medic_mongolia_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_medic_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_medic_mongolia_age6.png"
+  },
+  "ui/portrait_medic_otomanos_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_medic_otomanos_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_medic_otomanos_age5.png"
+  },
+  "ui/portrait_medic_otomanos_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_medic_otomanos_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_medic_otomanos_age6.png"
+  },
+  "ui/portrait_medic_rus_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_medic_rus_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_medic_rus_age5.png"
+  },
+  "ui/portrait_medic_rus_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_medic_rus_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_medic_rus_age6.png"
+  },
   "ui/portrait_military_school": {
     "anchor": [
       24,
@@ -69577,6 +73696,278 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_mining_camp.png"
+  },
+  "ui/portrait_monk_alemania_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_monk_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_monk_alemania_age3.png"
+  },
+  "ui/portrait_monk_alemania_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_monk_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_monk_alemania_age4.png"
+  },
+  "ui/portrait_monk_china_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_monk_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_monk_china_age3.png"
+  },
+  "ui/portrait_monk_china_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_monk_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_monk_china_age4.png"
+  },
+  "ui/portrait_monk_francia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_monk_francia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_monk_francia_age3.png"
+  },
+  "ui/portrait_monk_francia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_monk_francia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_monk_francia_age4.png"
+  },
+  "ui/portrait_monk_inglaterra_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_monk_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_monk_inglaterra_age3.png"
+  },
+  "ui/portrait_monk_inglaterra_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_monk_inglaterra_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_monk_inglaterra_age4.png"
+  },
+  "ui/portrait_monk_japon_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_monk_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_monk_japon_age3.png"
+  },
+  "ui/portrait_monk_japon_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_monk_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_monk_japon_age4.png"
+  },
+  "ui/portrait_monk_mongolia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_monk_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_monk_mongolia_age3.png"
+  },
+  "ui/portrait_monk_mongolia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_monk_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_monk_mongolia_age4.png"
+  },
+  "ui/portrait_monk_otomanos_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_monk_otomanos_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_monk_otomanos_age3.png"
+  },
+  "ui/portrait_monk_otomanos_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_monk_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_monk_otomanos_age4.png"
+  },
+  "ui/portrait_monk_rus_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_monk_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_monk_rus_age3.png"
+  },
+  "ui/portrait_monk_rus_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_monk_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_monk_rus_age4.png"
   },
   "ui/portrait_monument": {
     "anchor": [
@@ -72210,6 +76601,21 @@
     "render": "3d",
     "sheet": "res://assets/art/ui/portrait_tank_rus_age6.png"
   },
+  "ui/portrait_temple": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/temple.png"
+  },
   "ui/portrait_tower": {
     "anchor": [
       24,
@@ -74029,6 +78435,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/techs.png"
+  },
+  "ui/temple": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/temple.png"
   },
   "ui/tower": {
     "anchor": [
@@ -82689,6 +87110,558 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/halberdier_walk_rus_age4.png"
   },
+  "unit/healer_attack_alemania_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/healer_attack_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/healer_attack_alemania_age2.png"
+  },
+  "unit/healer_attack_china_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/healer_attack_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/healer_attack_china_age2.png"
+  },
+  "unit/healer_attack_francia_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/healer_attack_francia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/healer_attack_francia_age2.png"
+  },
+  "unit/healer_attack_inglaterra_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/healer_attack_inglaterra_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/healer_attack_inglaterra_age2.png"
+  },
+  "unit/healer_attack_japon_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/healer_attack_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/healer_attack_japon_age2.png"
+  },
+  "unit/healer_attack_mongolia_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/healer_attack_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/healer_attack_mongolia_age2.png"
+  },
+  "unit/healer_attack_otomanos_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/healer_attack_otomanos_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/healer_attack_otomanos_age2.png"
+  },
+  "unit/healer_attack_rus_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/healer_attack_rus_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/healer_attack_rus_age2.png"
+  },
+  "unit/healer_die_alemania_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/healer_die_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/healer_die_alemania_age2.png"
+  },
+  "unit/healer_die_china_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/healer_die_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/healer_die_china_age2.png"
+  },
+  "unit/healer_die_francia_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/healer_die_francia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/healer_die_francia_age2.png"
+  },
+  "unit/healer_die_inglaterra_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/healer_die_inglaterra_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/healer_die_inglaterra_age2.png"
+  },
+  "unit/healer_die_japon_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/healer_die_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/healer_die_japon_age2.png"
+  },
+  "unit/healer_die_mongolia_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/healer_die_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/healer_die_mongolia_age2.png"
+  },
+  "unit/healer_die_otomanos_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/healer_die_otomanos_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/healer_die_otomanos_age2.png"
+  },
+  "unit/healer_die_rus_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/healer_die_rus_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/healer_die_rus_age2.png"
+  },
+  "unit/healer_idle_alemania_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/healer_idle_alemania_age2_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/healer_idle_alemania_age2.png"
+  },
+  "unit/healer_idle_china_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/healer_idle_china_age2_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/healer_idle_china_age2.png"
+  },
+  "unit/healer_idle_francia_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/healer_idle_francia_age2_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/healer_idle_francia_age2.png"
+  },
+  "unit/healer_idle_inglaterra_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/healer_idle_inglaterra_age2_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/healer_idle_inglaterra_age2.png"
+  },
+  "unit/healer_idle_japon_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/healer_idle_japon_age2_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/healer_idle_japon_age2.png"
+  },
+  "unit/healer_idle_mongolia_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/healer_idle_mongolia_age2_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/healer_idle_mongolia_age2.png"
+  },
+  "unit/healer_idle_otomanos_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/healer_idle_otomanos_age2_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/healer_idle_otomanos_age2.png"
+  },
+  "unit/healer_idle_rus_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/healer_idle_rus_age2_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/healer_idle_rus_age2.png"
+  },
+  "unit/healer_walk_alemania_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/healer_walk_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/healer_walk_alemania_age2.png"
+  },
+  "unit/healer_walk_china_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/healer_walk_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/healer_walk_china_age2.png"
+  },
+  "unit/healer_walk_francia_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/healer_walk_francia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/healer_walk_francia_age2.png"
+  },
+  "unit/healer_walk_inglaterra_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/healer_walk_inglaterra_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/healer_walk_inglaterra_age2.png"
+  },
+  "unit/healer_walk_japon_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/healer_walk_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/healer_walk_japon_age2.png"
+  },
+  "unit/healer_walk_mongolia_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/healer_walk_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/healer_walk_mongolia_age2.png"
+  },
+  "unit/healer_walk_otomanos_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/healer_walk_otomanos_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/healer_walk_otomanos_age2.png"
+  },
+  "unit/healer_walk_rus_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/healer_walk_rus_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/healer_walk_rus_age2.png"
+  },
   "unit/horseman_attack": {
     "anchor": [
       32,
@@ -87720,6 +92693,2214 @@
     "mask": "res://assets/art/unit/mangudai_walk_mongolia_age4_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/mangudai_walk_mongolia_age4.png"
+  },
+  "unit/medic_attack_alemania_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_attack_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_attack_alemania_age5.png"
+  },
+  "unit/medic_attack_alemania_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_attack_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_attack_alemania_age6.png"
+  },
+  "unit/medic_attack_china_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_attack_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_attack_china_age5.png"
+  },
+  "unit/medic_attack_china_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_attack_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_attack_china_age6.png"
+  },
+  "unit/medic_attack_francia_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_attack_francia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_attack_francia_age5.png"
+  },
+  "unit/medic_attack_francia_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_attack_francia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_attack_francia_age6.png"
+  },
+  "unit/medic_attack_inglaterra_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_attack_inglaterra_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_attack_inglaterra_age5.png"
+  },
+  "unit/medic_attack_inglaterra_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_attack_inglaterra_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_attack_inglaterra_age6.png"
+  },
+  "unit/medic_attack_japon_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_attack_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_attack_japon_age5.png"
+  },
+  "unit/medic_attack_japon_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_attack_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_attack_japon_age6.png"
+  },
+  "unit/medic_attack_mongolia_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_attack_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_attack_mongolia_age5.png"
+  },
+  "unit/medic_attack_mongolia_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_attack_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_attack_mongolia_age6.png"
+  },
+  "unit/medic_attack_otomanos_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_attack_otomanos_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_attack_otomanos_age5.png"
+  },
+  "unit/medic_attack_otomanos_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_attack_otomanos_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_attack_otomanos_age6.png"
+  },
+  "unit/medic_attack_rus_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_attack_rus_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_attack_rus_age5.png"
+  },
+  "unit/medic_attack_rus_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_attack_rus_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_attack_rus_age6.png"
+  },
+  "unit/medic_die_alemania_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_die_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_die_alemania_age5.png"
+  },
+  "unit/medic_die_alemania_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_die_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_die_alemania_age6.png"
+  },
+  "unit/medic_die_china_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_die_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_die_china_age5.png"
+  },
+  "unit/medic_die_china_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_die_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_die_china_age6.png"
+  },
+  "unit/medic_die_francia_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_die_francia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_die_francia_age5.png"
+  },
+  "unit/medic_die_francia_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_die_francia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_die_francia_age6.png"
+  },
+  "unit/medic_die_inglaterra_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_die_inglaterra_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_die_inglaterra_age5.png"
+  },
+  "unit/medic_die_inglaterra_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_die_inglaterra_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_die_inglaterra_age6.png"
+  },
+  "unit/medic_die_japon_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_die_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_die_japon_age5.png"
+  },
+  "unit/medic_die_japon_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_die_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_die_japon_age6.png"
+  },
+  "unit/medic_die_mongolia_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_die_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_die_mongolia_age5.png"
+  },
+  "unit/medic_die_mongolia_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_die_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_die_mongolia_age6.png"
+  },
+  "unit/medic_die_otomanos_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_die_otomanos_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_die_otomanos_age5.png"
+  },
+  "unit/medic_die_otomanos_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_die_otomanos_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_die_otomanos_age6.png"
+  },
+  "unit/medic_die_rus_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_die_rus_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_die_rus_age5.png"
+  },
+  "unit/medic_die_rus_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/medic_die_rus_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_die_rus_age6.png"
+  },
+  "unit/medic_idle_alemania_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_idle_alemania_age5_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/medic_idle_alemania_age5.png"
+  },
+  "unit/medic_idle_alemania_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_idle_alemania_age6_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/medic_idle_alemania_age6.png"
+  },
+  "unit/medic_idle_china_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_idle_china_age5_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/medic_idle_china_age5.png"
+  },
+  "unit/medic_idle_china_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_idle_china_age6_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/medic_idle_china_age6.png"
+  },
+  "unit/medic_idle_francia_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_idle_francia_age5_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/medic_idle_francia_age5.png"
+  },
+  "unit/medic_idle_francia_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_idle_francia_age6_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/medic_idle_francia_age6.png"
+  },
+  "unit/medic_idle_inglaterra_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_idle_inglaterra_age5_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/medic_idle_inglaterra_age5.png"
+  },
+  "unit/medic_idle_inglaterra_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_idle_inglaterra_age6_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/medic_idle_inglaterra_age6.png"
+  },
+  "unit/medic_idle_japon_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_idle_japon_age5_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/medic_idle_japon_age5.png"
+  },
+  "unit/medic_idle_japon_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_idle_japon_age6_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/medic_idle_japon_age6.png"
+  },
+  "unit/medic_idle_mongolia_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_idle_mongolia_age5_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/medic_idle_mongolia_age5.png"
+  },
+  "unit/medic_idle_mongolia_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_idle_mongolia_age6_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/medic_idle_mongolia_age6.png"
+  },
+  "unit/medic_idle_otomanos_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_idle_otomanos_age5_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/medic_idle_otomanos_age5.png"
+  },
+  "unit/medic_idle_otomanos_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_idle_otomanos_age6_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/medic_idle_otomanos_age6.png"
+  },
+  "unit/medic_idle_rus_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_idle_rus_age5_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/medic_idle_rus_age5.png"
+  },
+  "unit/medic_idle_rus_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_idle_rus_age6_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/medic_idle_rus_age6.png"
+  },
+  "unit/medic_walk_alemania_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_walk_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_walk_alemania_age5.png"
+  },
+  "unit/medic_walk_alemania_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_walk_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_walk_alemania_age6.png"
+  },
+  "unit/medic_walk_china_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_walk_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_walk_china_age5.png"
+  },
+  "unit/medic_walk_china_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_walk_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_walk_china_age6.png"
+  },
+  "unit/medic_walk_francia_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_walk_francia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_walk_francia_age5.png"
+  },
+  "unit/medic_walk_francia_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_walk_francia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_walk_francia_age6.png"
+  },
+  "unit/medic_walk_inglaterra_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_walk_inglaterra_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_walk_inglaterra_age5.png"
+  },
+  "unit/medic_walk_inglaterra_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_walk_inglaterra_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_walk_inglaterra_age6.png"
+  },
+  "unit/medic_walk_japon_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_walk_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_walk_japon_age5.png"
+  },
+  "unit/medic_walk_japon_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_walk_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_walk_japon_age6.png"
+  },
+  "unit/medic_walk_mongolia_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_walk_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_walk_mongolia_age5.png"
+  },
+  "unit/medic_walk_mongolia_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_walk_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_walk_mongolia_age6.png"
+  },
+  "unit/medic_walk_otomanos_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_walk_otomanos_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_walk_otomanos_age5.png"
+  },
+  "unit/medic_walk_otomanos_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_walk_otomanos_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_walk_otomanos_age6.png"
+  },
+  "unit/medic_walk_rus_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_walk_rus_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_walk_rus_age5.png"
+  },
+  "unit/medic_walk_rus_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/medic_walk_rus_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/medic_walk_rus_age6.png"
+  },
+  "unit/monk_attack_alemania_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_attack_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_attack_alemania_age3.png"
+  },
+  "unit/monk_attack_alemania_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_attack_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_attack_alemania_age4.png"
+  },
+  "unit/monk_attack_china_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_attack_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_attack_china_age3.png"
+  },
+  "unit/monk_attack_china_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_attack_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_attack_china_age4.png"
+  },
+  "unit/monk_attack_francia_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_attack_francia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_attack_francia_age3.png"
+  },
+  "unit/monk_attack_francia_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_attack_francia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_attack_francia_age4.png"
+  },
+  "unit/monk_attack_inglaterra_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_attack_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_attack_inglaterra_age3.png"
+  },
+  "unit/monk_attack_inglaterra_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_attack_inglaterra_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_attack_inglaterra_age4.png"
+  },
+  "unit/monk_attack_japon_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_attack_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_attack_japon_age3.png"
+  },
+  "unit/monk_attack_japon_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_attack_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_attack_japon_age4.png"
+  },
+  "unit/monk_attack_mongolia_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_attack_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_attack_mongolia_age3.png"
+  },
+  "unit/monk_attack_mongolia_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_attack_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_attack_mongolia_age4.png"
+  },
+  "unit/monk_attack_otomanos_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_attack_otomanos_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_attack_otomanos_age3.png"
+  },
+  "unit/monk_attack_otomanos_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_attack_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_attack_otomanos_age4.png"
+  },
+  "unit/monk_attack_rus_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_attack_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_attack_rus_age3.png"
+  },
+  "unit/monk_attack_rus_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_attack_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_attack_rus_age4.png"
+  },
+  "unit/monk_die_alemania_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_die_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_die_alemania_age3.png"
+  },
+  "unit/monk_die_alemania_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_die_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_die_alemania_age4.png"
+  },
+  "unit/monk_die_china_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_die_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_die_china_age3.png"
+  },
+  "unit/monk_die_china_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_die_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_die_china_age4.png"
+  },
+  "unit/monk_die_francia_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_die_francia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_die_francia_age3.png"
+  },
+  "unit/monk_die_francia_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_die_francia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_die_francia_age4.png"
+  },
+  "unit/monk_die_inglaterra_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_die_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_die_inglaterra_age3.png"
+  },
+  "unit/monk_die_inglaterra_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_die_inglaterra_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_die_inglaterra_age4.png"
+  },
+  "unit/monk_die_japon_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_die_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_die_japon_age3.png"
+  },
+  "unit/monk_die_japon_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_die_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_die_japon_age4.png"
+  },
+  "unit/monk_die_mongolia_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_die_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_die_mongolia_age3.png"
+  },
+  "unit/monk_die_mongolia_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_die_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_die_mongolia_age4.png"
+  },
+  "unit/monk_die_otomanos_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_die_otomanos_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_die_otomanos_age3.png"
+  },
+  "unit/monk_die_otomanos_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_die_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_die_otomanos_age4.png"
+  },
+  "unit/monk_die_rus_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_die_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_die_rus_age3.png"
+  },
+  "unit/monk_die_rus_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/monk_die_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_die_rus_age4.png"
+  },
+  "unit/monk_idle_alemania_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_idle_alemania_age3_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/monk_idle_alemania_age3.png"
+  },
+  "unit/monk_idle_alemania_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_idle_alemania_age4_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/monk_idle_alemania_age4.png"
+  },
+  "unit/monk_idle_china_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_idle_china_age3_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/monk_idle_china_age3.png"
+  },
+  "unit/monk_idle_china_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_idle_china_age4_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/monk_idle_china_age4.png"
+  },
+  "unit/monk_idle_francia_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_idle_francia_age3_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/monk_idle_francia_age3.png"
+  },
+  "unit/monk_idle_francia_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_idle_francia_age4_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/monk_idle_francia_age4.png"
+  },
+  "unit/monk_idle_inglaterra_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_idle_inglaterra_age3_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/monk_idle_inglaterra_age3.png"
+  },
+  "unit/monk_idle_inglaterra_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_idle_inglaterra_age4_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/monk_idle_inglaterra_age4.png"
+  },
+  "unit/monk_idle_japon_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_idle_japon_age3_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/monk_idle_japon_age3.png"
+  },
+  "unit/monk_idle_japon_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_idle_japon_age4_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/monk_idle_japon_age4.png"
+  },
+  "unit/monk_idle_mongolia_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_idle_mongolia_age3_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/monk_idle_mongolia_age3.png"
+  },
+  "unit/monk_idle_mongolia_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_idle_mongolia_age4_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/monk_idle_mongolia_age4.png"
+  },
+  "unit/monk_idle_otomanos_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_idle_otomanos_age3_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/monk_idle_otomanos_age3.png"
+  },
+  "unit/monk_idle_otomanos_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_idle_otomanos_age4_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/monk_idle_otomanos_age4.png"
+  },
+  "unit/monk_idle_rus_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_idle_rus_age3_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/monk_idle_rus_age3.png"
+  },
+  "unit/monk_idle_rus_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 5.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 8,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_idle_rus_age4_mask.png",
+    "render": "3d",
+    "rest": "poses",
+    "sheet": "res://assets/art/unit/monk_idle_rus_age4.png"
+  },
+  "unit/monk_walk_alemania_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_walk_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_walk_alemania_age3.png"
+  },
+  "unit/monk_walk_alemania_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_walk_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_walk_alemania_age4.png"
+  },
+  "unit/monk_walk_china_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_walk_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_walk_china_age3.png"
+  },
+  "unit/monk_walk_china_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_walk_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_walk_china_age4.png"
+  },
+  "unit/monk_walk_francia_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_walk_francia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_walk_francia_age3.png"
+  },
+  "unit/monk_walk_francia_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_walk_francia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_walk_francia_age4.png"
+  },
+  "unit/monk_walk_inglaterra_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_walk_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_walk_inglaterra_age3.png"
+  },
+  "unit/monk_walk_inglaterra_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_walk_inglaterra_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_walk_inglaterra_age4.png"
+  },
+  "unit/monk_walk_japon_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_walk_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_walk_japon_age3.png"
+  },
+  "unit/monk_walk_japon_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_walk_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_walk_japon_age4.png"
+  },
+  "unit/monk_walk_mongolia_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_walk_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_walk_mongolia_age3.png"
+  },
+  "unit/monk_walk_mongolia_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_walk_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_walk_mongolia_age4.png"
+  },
+  "unit/monk_walk_otomanos_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_walk_otomanos_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_walk_otomanos_age3.png"
+  },
+  "unit/monk_walk_otomanos_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_walk_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_walk_otomanos_age4.png"
+  },
+  "unit/monk_walk_rus_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_walk_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_walk_rus_age3.png"
+  },
+  "unit/monk_walk_rus_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/monk_walk_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/monk_walk_rus_age4.png"
   },
   "unit/musketeer_attack": {
     "anchor": [

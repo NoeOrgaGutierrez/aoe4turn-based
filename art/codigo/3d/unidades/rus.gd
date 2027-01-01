@@ -55,6 +55,11 @@ var TROPAS := [
 	["machine_gunner", 5, R.ametrallador(PIEL, Color(0.20, 0.24, 0.30), "papaja", R.NEGRO, {"pelo_gorro": OSO * 1.2, "cana": 0.85, "barba": true, "pelo": RUBIO}), {}],
 	["dragoon", 5, R.dragon(PIEL, Color(0.20, 0.24, 0.30), "papaja", R.NEGRO, {"pelo_gorro": R.NEGRO * 1.4, "pelo": RUBIO, "falda": ["equipo", R.EQ, 0.16]}), {"pelo": Color(0.56, 0.50, 0.44), "barda": "manta"}],
 	["anti_tank", 6, R.anticarro(Color(0.23, 0.30, 0.18), PIEL), {}],
+	["healer", 2, R.curandero(LINO, PIEL, {"orla": R.ROJO, "cabeza": "melena", "pelo": Color(0.62, 0.60, 0.56), "hombros": ["cuero", OSO]}), {}],
+	["monk", 3, R.monje(R.NEGRO * 1.7, PIEL, "cruz", {"cabeza": "cogulla", "casco": R.NEGRO * 1.7, "pelo": Color(0.42, 0.30, 0.18)}), {}],
+	["monk", 4, R.monje(R.NEGRO * 1.7, PIEL, "cruz", {"cabeza": "cogulla", "casco": R.NEGRO * 1.7, "pelo": Color(0.62, 0.60, 0.56), "orla": R.ORO, "capa": ["equipo", R.EQ, 0.34]}), {}],
+	["medic", 5, R.medico(PIEL, Color(0.20, 0.24, 0.30), "quepis", Color(0.18, 0.26, 0.20), {"pelo": RUBIO}), {}],
+	["medic", 6, R.sanitario(Color(0.23, 0.30, 0.18), PIEL), {}],
 ]
 ## Máquinas: [tipo, edades].
 const MAQUINAS := {"catapult": [3], "cannon": [4, 5], "artillery": [5, 6], "tank": [6], "rocket_launcher": [6], "fighter": [6], "scout": [6]}

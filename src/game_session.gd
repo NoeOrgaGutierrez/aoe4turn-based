@@ -296,7 +296,7 @@ func cancel_orders(unit_ids: Array[int], who: String = "") -> bool:
 
 
 ## Encola una orden: cada unidad la hará al acabar las que ya tiene (la que no tiene ninguna, ya). `kind`: `Order.TYPE_MOVE`
-## (a `target`), `TYPE_ATTACK` (a la unidad o edificio `target_id`), `TYPE_EXPLORE` o, para los aldeanos, `TYPE_GATHER` (recurso
+## (a `target`), `TYPE_ATTACK` (a la unidad o edificio `target_id`), `TYPE_HEAL` (a la unidad `target_id`), `TYPE_EXPLORE` o, para los aldeanos, `TYPE_GATHER` (recurso
 ## `target_id`), `TYPE_FARM` y `TYPE_BUILD` (granja y obra `target_id`). Valen las mismas comprobaciones que al darla sin encolar.
 ## Detrás de recoger o cultivar, que no acaban, no se encola: una obra se hace antes y luego se vuelve.
 ## `look`: hacia dónde miran al llegar, como en `order_move`.
@@ -337,6 +337,8 @@ func order_next(unit_ids: Array[int], kind: String, target: Vector2i, target_id:
 			order_explore(ids, who)
 		Order.TYPE_ATTACK:
 			result = order_attack(ids, target_id, who) if state.units.has(target_id) else order_attack_building(ids, target_id, who)
+		Order.TYPE_HEAL:
+			result = order_heal(ids, target_id, who)
 		Order.TYPE_GATHER:
 			result = order_gather(ids, target_id, who)
 		Order.TYPE_FARM:
@@ -692,6 +694,39 @@ func order_attack(unit_ids: Array[int], target_id: int, who: String = "") -> Dic
 		changed = true
 	if not changed:
 		return {"ok": false, "reason": "cannot_attack"}
+	state_changed.emit()
+	_act_now(ids, who)
+	return {"ok": true, "reason": ""}
+
+
+## Orden de curar: los curanderos van hasta la tropa `target_id`, propia o de un aliado, y la curan hasta que está sana. Los demás se ignoran.
+func order_heal(unit_ids: Array[int], target_id: int, who: String = "") -> Dictionary:
+	who = _who(who)
+	_rec("order_heal", [unit_ids, target_id], who)
+	if state == null or data == null or is_resolving or not state.units.has(target_id):
+		return {"ok": false, "reason": "not_found"}
+	var target: Unit = state.units[target_id]
+	var reason: String = "cannot_heal"
+	var ids: Array[int] = []
+	for id in _own_units(unit_ids, who):
+		var unit: Unit = state.units.get(id)
+		if unit == null or unit.dead or not Healing.is_healer(data, unit.kind):
+			continue
+		var why: String = Healing.refusal(state, data, unit, target)
+		if why != "":
+			reason = why if why != "not_found" else reason
+			continue
+		var order := Order.new()
+		order.type = Order.TYPE_HEAL
+		order.target_unit_id = target_id
+		order.target_pos = target.pos
+		unit.queue.clear()
+		unit.order = order
+		unit.path.clear()
+		unit.state = Unit.State.MOVING_TO_TARGET
+		ids.append(id)
+	if ids.is_empty():
+		return {"ok": false, "reason": reason}
 	state_changed.emit()
 	_act_now(ids, who)
 	return {"ok": true, "reason": ""}
