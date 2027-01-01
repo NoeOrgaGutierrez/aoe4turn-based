@@ -149,7 +149,7 @@ func fotograma(clave: String, _d: int, _i: int) -> Lienzo:
 			l.escala = 0.9
 			_templo(l)
 		"ui/healer":
-			l.escala = 0.88
+			l.escala = 0.8
 			_curandero(l)
 		_:
 			l.escala = 0.88
