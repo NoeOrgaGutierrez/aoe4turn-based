@@ -50,6 +50,8 @@ func take(events: Array[Dictionary]) -> void:
 				_struck(ev, now + SHOT * 0.95)
 			"built", "spawned", "came_out":
 				_dust.append({"type": "dust", "pos": to_world.call(ev["pos"]), "at": now})
+			"healed":
+				_dust.append({"type": "heal", "pos": to_world.call(ev["pos"]), "at": now})
 			"gathered":
 				var fx: String = WorldEffects.type_for_action(gather_action(String(ev["resource_type"]), int(ev["resource_id"])))
 				if fx != "":

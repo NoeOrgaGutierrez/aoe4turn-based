@@ -106,5 +106,7 @@
   "evolve_tank": { "unit": "tank", "building": "stable", "age": 6, "cost": { "food": 500, "gold": 700 }, "turns": 6, "requires": "evolve_dragoon" },
   "evolve_cannon": { "unit": "cannon", "building": "siege_workshop", "age": 4, "cost": { "wood": 175, "gold": 225 }, "turns": 4 },
   "evolve_artillery": { "unit": "artillery", "building": "siege_workshop", "age": 5, "cost": { "wood": 250, "gold": 350 }, "turns": 4, "requires": "evolve_cannon" },
-  "evolve_rocket_launcher": { "unit": "rocket_launcher", "building": "siege_workshop", "age": 6, "cost": { "wood": 350, "gold": 550 }, "turns": 5, "requires": "evolve_artillery" }
+  "evolve_rocket_launcher": { "unit": "rocket_launcher", "building": "siege_workshop", "age": 6, "cost": { "wood": 350, "gold": 550 }, "turns": 5, "requires": "evolve_artillery" },
+  "evolve_monk": { "unit": "monk", "building": "temple", "age": 3, "cost": { "food": 75, "gold": 75 }, "turns": 3 },
+  "evolve_medic": { "unit": "medic", "building": "temple", "age": 5, "cost": { "food": 200, "gold": 250 }, "turns": 4, "requires": "evolve_monk" }
 }

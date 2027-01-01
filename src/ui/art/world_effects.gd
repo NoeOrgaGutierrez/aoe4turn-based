@@ -1,17 +1,18 @@
 class_name WorldEffects
 extends RefCounted
-## Efectos breves de polvo, astillas y chispas (FR-029). Lógica pura: dado el tipo y el
+## Efectos breves de polvo, astillas, chispas y las cruces de una cura (FR-029). Lógica pura: dado el tipo y el
 ## progreso 0..1, devuelve las partículas a dibujar. En web se reducen a la mitad.
 
-const TYPES: Array[String] = ["dust", "chips", "sparks"]
+const TYPES: Array[String] = ["dust", "chips", "sparks", "heal"]
 ## Partículas por efecto en escritorio; en web (reducido) se aplica REDUCED_FACTOR.
-const COUNT := {"dust": 6, "chips": 7, "sparks": 6}
+const COUNT := {"dust": 6, "chips": 7, "sparks": 6, "heal": 5}
 const REDUCED_FACTOR := 0.5
 
 const COLORS := {
 	"dust": Color(0.82, 0.74, 0.58),
 	"chips": Color(0.66, 0.46, 0.24),
 	"sparks": Color(1.0, 0.86, 0.35),
+	"heal": Color(0.55, 1.0, 0.5),
 }
 
 
@@ -32,7 +33,7 @@ static func particle_count(type: String, reduced: bool) -> int:
 	return n
 
 
-## Partículas en el progreso `t`: [{offset: Vector2 (px, desde el punto), radius, color}].
+## Partículas en el progreso `t`: [{offset: Vector2 (px, desde el punto), radius, color}]; las de una cura son cruces (`cross`).
 ## Determinista (sin azar): el ángulo sale del índice.
 static func particles(type: String, t: float, reduced: bool = false) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -53,8 +54,13 @@ static func particles(type: String, t: float, reduced: bool = false) -> Array[Di
 			"sparks": # chispas: salen rápido y se apagan
 				off = dir * 22.0 * sqrt(t) + Vector2(0, -12.0)
 				radius = 1.5 * (1.0 - 0.5 * t)
+			"heal": # cruces que suben alrededor del curado
+				off = Vector2(dir.x * 17.0, dir.y * 12.0 - 8.0 - 26.0 * t)
+				radius = 3.6
 			_: # polvo: anillo que se expande y sube
 				off = dir * 14.0 * (0.4 + t) + Vector2(0, -3.0 - 6.0 * t)
 				radius = 2.0 + 3.0 * t
-		out.append({"offset": off, "radius": radius, "color": Color(base, 0.8 * (1.0 - t))})
+		out.append({"offset": off, "radius": radius, "color": Color(base, 0.8 * (1.0 - t) if type != "heal" else 1.0 - t * t)})
+		if type == "heal":
+			out[-1]["cross"] = true
 	return out

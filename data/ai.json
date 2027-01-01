@@ -74,6 +74,8 @@
   "age_reserve_pct": 0,
   "support_after_villagers": 10,
   "max_prelates": 2,
+  "max_healers": 3,
+  "healer_troops": 4,
   "max_lodges": 2,
   "double_min_stock": 480,
   "relic_party": 4,
@@ -160,11 +162,13 @@
   "extra_buildings": {
     "blacksmith": {"after_pop": 14, "max": 1, "toward": 13},
     "siege_workshop": {"after_pop": 0, "max": 1, "toward": 6},
+    "temple": {"after_pop": 20, "after_troops": 4, "max": 1, "toward": 5},
     "airfield": {"after_pop": 0, "max": 1, "toward": 12}
   },
   "default_difficulty": "normal",
   "difficulties": {
     "easy": {
+      "max_healers": 2,
       "army_food": 110,
       "attack_pct": 130,
       "retreat_pct": 80,
@@ -213,6 +217,7 @@
       "max_barracks": 2
     },
     "hard": {
+      "max_healers": 5,
       "heal_pct": 80,
       "hurt_pct": 35,
       "villager_per_age": 9,
@@ -251,6 +256,7 @@
       "gather_pct": 120
     },
     "devil": {
+      "max_healers": 6,
       "tactics": 1,
       "heal_pct": 80,
       "hurt_pct": 35,

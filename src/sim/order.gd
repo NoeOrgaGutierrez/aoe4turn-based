@@ -10,6 +10,8 @@ const TYPE_FARM := "farm"
 const TYPE_EXPLORE := "explore"
 ## Atacar a una unidad enemiga (#220): `target_unit_id`. Persistente hasta que el objetivo muere o se da otra orden.
 const TYPE_ATTACK := "attack"
+## Curar a una tropa amiga (`Healing`): `target_unit_id`. Sigue hasta que está sana o se da otra orden.
+const TYPE_HEAL := "heal"
 ## Ponerse a salvo dentro de `target_building_id` (`Refuge`).
 const TYPE_SHELTER := "shelter"
 ## Comerciar (`Trade`): `target_building_id` es el edificio al que va ahora (-1 = lo decide al empezar el turno).
@@ -26,7 +28,7 @@ var target_resource_id: int = -1
 var resource_type: String = ""
 ## Obra a construir (orden build); -1 si no aplica.
 var target_building_id: int = -1
-## Unidad a atacar (orden attack); -1 si no aplica.
+## Unidad a atacar o a curar (órdenes attack y heal); -1 si no aplica.
 var target_unit_id: int = -1
 var status: String = STATUS_PENDING
 ## La ha dado el reparto automático (`WorkSplit`) o una obra al acabar, no el jugador: el reparto puede cambiarla.

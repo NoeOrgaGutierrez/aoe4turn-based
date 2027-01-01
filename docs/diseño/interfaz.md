@@ -11,7 +11,9 @@ Lo que se puede decir con un **icono y un número al lado** no se escribe. Al de
   `Hud.villagers_text`, `FightLog`...) devuelve la cadena con las claves. `IconText.iconize` hace lo mismo con las descripciones de
   `data/`: «un 20 % más de madera» sale con el icono; los nombres («Hachas de piedra») no se tocan. Tests: `tests/test_icon_text.gd`.
 - Iconos: vida `life`, ataque `attack`, alcance `range`, casillas por turno `speed`, turnos `turn`, sin órdenes `alert`,
-  baja `death`, edad `age` (con número romano), equipo `rally`, construyendo `repair`.
+  baja `death`, edad `age` (con número romano), equipo `rally`, construyendo `repair`, curar `cure` (cruz verde, con el tanto por ciento por turno).
+- Curar: al pasar por un herido con un curandero elegido sale lo que recupera y cuántas figuras vuelven, o por qué no se puede. Al curar
+  suben cruces verdes sobre la tropa, en los dos modos.
 - Tropa seleccionada: vida, ataque y alcance en una fila; lo que hace, como icono junto al nombre.
 - Edificio seleccionado que dispara (tiene `defense`, está terminado y en pie), propio o ajeno: la misma fila de vida, ataque
   y alcance, y un aro en el suelo que rodea justo las casillas a las que llega (`Defensas.reach_rect`). El aro tiene

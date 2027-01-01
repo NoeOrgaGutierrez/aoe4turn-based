@@ -38,6 +38,7 @@ static func act(state: GameState, data: GameData, ids: Array[int], seer: String 
 	var fighters: Array[Unit] = []
 	var walkers: Array[int] = []
 	var workers: Array[int] = []
+	var healers: Array[int] = []
 	for id in ids:
 		var u: Unit = state.units.get(id)
 		if u == null or u.acted == Unit.ACT_STRUCK or u.is_idle():
@@ -49,10 +50,13 @@ static func act(state: GameState, data: GameData, ids: Array[int], seer: String 
 			continue
 		if u.order.type == Order.TYPE_ATTACK:
 			fighters.append(u)
+		elif u.order.type == Order.TYPE_HEAL:
+			healers.append(id)
 		else:
 			walkers.append(id)
 	_strike_all(state, data, fighters, out)
 	_walk(state, data, walkers, out)
+	Healing.act(state, data, healers, out)
 	out.append_array(TurnResolver.walk_to_work(state, data, workers))
 	_settle(state, data, out, seer)
 	return out
@@ -67,6 +71,7 @@ static func finish(state: GameState, data: GameData, who: String) -> Array[Dicti
 	var machine: bool = state.ai.has(who)
 	var fighters: Array[Unit] = []
 	var walkers: Array[int] = []
+	var healers: Array[int] = []
 	var ids: Array = state.units.keys()
 	ids.sort()
 	for id in ids:
@@ -83,10 +88,13 @@ static func finish(state: GameState, data: GameData, who: String) -> Array[Dicti
 				continue
 		if not u.is_idle() and u.order.type == Order.TYPE_ATTACK:
 			fighters.append(u)
+		elif not u.is_idle() and u.order.type == Order.TYPE_HEAL:
+			healers.append(id)
 		else:
 			walkers.append(id)
 	_strike_all(state, data, fighters, out)
 	_walk(state, data, walkers, out)
+	Healing.act(state, data, healers, out)
 	if machine:
 		for id in ids: # a quien ha acabado al lado de un enemigo sin pegar no se le escapa el golpe
 			var u: Unit = state.units.get(id)
@@ -99,8 +107,10 @@ static func finish(state: GameState, data: GameData, who: String) -> Array[Dicti
 	for u: Unit in state.units.values():
 		if u.owner == who:
 			u.defending = u.is_idle() and u.spent == 0 and u.acted == Unit.ACT_FREE
+			u.fought = false
 	var shots: Array[Dictionary] = Defensas.apply_shots(state, data, Defensas.plan_shots(state, data, who))
 	out.append_array(shots)
+	Healing.note(state, shots)
 	for ev in shots:
 		var t: Unit = state.units[ev["victim_id"]]
 		if t.hp <= 0 and not t.dead:
@@ -165,7 +175,9 @@ static func _blows(state: GameState, data: GameData, men: Array[Unit], out: Arra
 			struck.append(u)
 	if not struck.is_empty():
 		var order: int = out.size()
-		for ev in TurnResolver._combat(state, data):
+		var blows: Array[Dictionary] = TurnResolver._combat(state, data)
+		Healing.note(state, blows)
+		for ev in blows:
 			if String(ev["type"]) == "attacked":
 				ev["order"] = order
 				if halted and not ev.has("counter"):

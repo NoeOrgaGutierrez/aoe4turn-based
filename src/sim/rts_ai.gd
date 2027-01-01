@@ -63,6 +63,7 @@ func tick(now: int, phase: int, seat: int) -> void:
 			_tc = _find_tc()
 		if _tc != null:
 			war.run()
+			RivalAIApoyo.follow(self)
 	if rule("micro_ticks") > 0 and (now + seat) % rule("micro_ticks") == 0:
 		war.micro()
 
@@ -108,6 +109,7 @@ func _plan() -> void:
 			_army_savings = {},
 		func() -> void:
 			_train_soldiers()
+			RivalAIApoyo.train(self)
 			_set_rally(),
 		func() -> void: RivalAICivs.place_units(self),
 		_explore,

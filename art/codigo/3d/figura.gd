@@ -25,10 +25,13 @@ const TRAJE := {
 	"orla": Color(0, 0, 0, 0), "cinto": CUERO, "correas": Color(0, 0, 0, 0), "hombros": [], "capa": [], "mochila": Color(0, 0, 0, 0),
 	"cabeza": "pelo", "casco": ACERO, "pluma": Color(0, 0, 0, 0), "banda": true,
 	"espalda": "", # "estandarte" (banderola japonesa), "paves" o "cohetes" (los de repuesto del lanzagranadas)
+	"bolsa": Color(0, 0, 0, 0), # zurrón de remedios en la cadera izquierda, con la cruz del jugador
+	"cruz": false, # paño blanco con la cruz del jugador en el pecho y la espalda (sanitarios)
+	"remate": "cruz", # lo que corona la "vara": "cruz", "anillos" (budista), "luna" o "crin" (mongola)
 	"arma": "", "escudo": "", "metal": ACERO, "ataque": "tajo",
 }
 const FUEGO: Array[String] = ["mosquete", "fusil", "fusil_moderno", "ballesta", "repetidora", "canon_mano", "ametralladora", "carabina", "lanzagranadas"]
-const ASTAS: Array[String] = ["lanza", "pica", "alabarda", "lanza_caballeria", "guja", "berdiche", "baculo"]
+const ASTAS: Array[String] = ["lanza", "pica", "alabarda", "lanza_caballeria", "guja", "berdiche", "baculo", "vara"]
 var T: Taller
 var t: Dictionary
 var pecho: Transform3D
@@ -73,6 +76,9 @@ func construir(taller: Taller, traje: Dictionary, anim: String, i: int, n: int, 
 				inclina = [0.03, 0.02, -0.06 if t.ataque == "fusil" else 0.02, 0.0][i % 4]
 			"honda":
 				tuerce = [-0.5, -0.2, 0.5, 0.3][i % 4]
+			"cura": # se inclina sobre el herido y se yergue
+				tuerce = [-0.10, 0.10, 0.20, 0.10][i % 4]
+				inclina = [0.10, 0.26, 0.40, 0.24][i % 4]
 	elif obra:
 		tuerce = {"chop": [-0.55, -0.35, 0.40, 0.25], "mine": [-0.2, -0.1, 0.15, 0.1], "farm": [-0.1, -0.2, 0.0, 0.1], "build": [-0.35, -0.1, 0.3, 0.1], "berries": [0.1, -0.1, -0.2, 0.1]}[anim][i % 4]
 		inclina = {"chop": [0.05, 0.08, 0.28, 0.25], "mine": [-0.08, 0.02, 0.45, 0.42], "farm": [0.30, 0.25, 0.42, 0.45], "build": [0.12, 0.18, 0.32, 0.22], "berries": [0.55, 0.62, 0.66, 0.60]}[anim][i % 4]
@@ -83,6 +89,8 @@ func construir(taller: Taller, traje: Dictionary, anim: String, i: int, n: int, 
 		baja = 0.035
 	elif ata and t.ataque in ["tajo", "estocada", "dos_manos"] and i % 4 == 2:
 		baja = 0.03
+	elif ata and t.ataque == "cura":
+		baja = [0.0, 0.02, 0.035, 0.02][i % 4]
 	var cad := Transform3D(Basis(Y, giro * 0.6 if anda else -0.12), base + Vector3(0.0 if montado else gesto * 0.022, 0.435 + alza - baja - (0.0 if montado else absf(gesto) * 0.006), 0))
 	pecho = cad * Transform3D(Basis(Y, tuerce) * Basis(X, inclina), Vector3(0, 0.06 + aire * 0.016, 0.0))
 	if anim == "die":
@@ -143,7 +151,7 @@ func _piernas(cad: Transform3D, anda: bool, planta: bool) -> Array:
 				pie.y += sin(q * PI) * 0.075
 				pun = lerpf(0.55, -0.25, q)
 		elif planta:
-			pie += Vector3(s * 0.030, 0, 0.11 if s > 0 else -0.09)
+			pie += Vector3(s * 0.030, 0, 0.11 if s > 0 else -0.09) * (0.55 if _anim == "attack" and t.ataque == "cura" else 1.0)
 			if _anim == "attack" and t.ataque in ["tajo", "estocada", "dos_manos"] and _i % 4 >= 2 and s > 0:
 				pie.z += 0.05
 		elif _anim == "die":
@@ -265,6 +273,16 @@ func _tronco() -> void:
 			T.miembro("tela", pie, pie + u * 0.20, 0.018, 0.018, Color(0.30, 0.30, 0.24))
 			T.miembro("equipo", pie + u * 0.20, pie + u * 0.26, 0.018, 0.032, EQUIPO)
 			T.miembro("acero", pie + u * 0.26, pie + u * 0.35, 0.032, 0.004, Color(0.36, 0.40, 0.28))
+	if t.cruz:
+		for z: float in [1.0, -1.0]:
+			_cruz(pecho * Transform3D(Basis() if z > 0 else Basis(Y, PI), Vector3(0, 0.115, 0.084 * z)), 0.125)
+	if _hay(t.bolsa):
+		for z: float in [1.0, -1.0]:
+			T.viga(pecho * Vector3(-0.080, 0.245, 0.060 * z), pecho * Vector3(0.0, 0.115, 0.096 * z), 0.020, (t.bolsa as Color) * 0.7, "cuero", 0.010)
+			T.viga(pecho * Vector3(0.0, 0.115, 0.096 * z), pecho * Vector3(0.105, -0.005, 0.060 * z), 0.020, (t.bolsa as Color) * 0.7, "cuero", 0.010)
+		var b := pecho * Transform3D(Basis(Y, 0.9), Vector3(0.128, -0.060, 0.045))
+		T.bloque("cuero", b, Vector3(0.135, 0.120, 0.055), t.bolsa, 0.0, 0.012)
+		_cruz(b * Transform3D(Basis(), Vector3(0, 0.008, 0.030)), 0.108)
 	if t.get("cananas", false): # cintas de cartuchos cruzadas sobre el pecho
 		for s: float in [-1.0, 1.0]:
 			for z: float in [1.0, -1.0]:
@@ -275,6 +293,13 @@ func _tronco() -> void:
 	if _hay(t.mochila):
 		T.bloque("cuero", pecho * Transform3D(Basis(), Vector3(0, 0.13, -0.115)), Vector3(0.14, 0.17, 0.075), t.mochila, 0.0, 0.012)
 		T.torno("tela", pecho * Transform3D(Basis(Z, PI / 2), Vector3(0.075, 0.235, -0.110)), [[0.0, 0.032, 0.032], [0.15, 0.032, 0.032], [0.151, 0.001, 0.001]], (t.mochila as Color) * 1.3, 10)
+
+
+## Paño blanco de lado `l` con la cruz del jugador, mirando hacia +z de `b`.
+func _cruz(b: Transform3D, l: float) -> void:
+	T.bloque("tela", b, Vector3(l, l, 0.010), Color(0.92, 0.90, 0.84), 0.0, 0.004)
+	T.bloque("equipo", b * Transform3D(Basis(), Vector3(0, 0, 0.006)), Vector3(l * 0.30, l * 0.84, 0.008), EQUIPO)
+	T.bloque("equipo", b * Transform3D(Basis(), Vector3(0, 0, 0.006)), Vector3(l * 0.84, l * 0.30, 0.008), EQUIPO)
 
 
 func s_botones() -> bool:
@@ -562,6 +587,8 @@ func _manos(anda: bool, w: float) -> void:
 		_fuego(ata, i, b)
 	elif arma == "honda":
 		_honda(ata, i, b)
+	elif t.ataque == "cura":
+		_curar(ata, i, b)
 	else:
 		_blanca(ata, i, b)
 
@@ -606,6 +633,32 @@ func _blanca(ata: bool, i: int, b: float) -> void:
 		_izquierda(m - d * 0.075, Vector3(0.6, -0.6, 0.2))
 	else:
 		_izquierda(pecho * Vector3(0.165, 0.0, 0.06 - 0.08 * b) if not ata else pecho * Vector3(0.18, 0.12, 0.08))
+
+
+## Curandero, monje y médico: con la derecha llevan el remedio, la vara o el maletín; al curar tienden la mano sobre el herido.
+func _curar(ata: bool, i: int, b: float) -> void:
+	var arma: String = t.arma
+	var sobre: Vector3 = [Vector3(0.05, 0.14, 0.15), Vector3(0.04, 0.16, 0.22), Vector3(0.02, 0.10, 0.25), Vector3(0.04, 0.15, 0.22)][i] # mano tendida
+	if arma == "vara":
+		var m := pecho * (Vector3(-0.175, 0.05, 0.115 + 0.03 * b) if not ata else Vector3(-0.18, 0.13, 0.10))
+		_derecha(m)
+		_dibujar_arma(arma, m, (pecho.basis * Vector3(-0.05, 1.0, 0.10)).normalized() if not ata else (Y + pecho.basis.x * -0.06).normalized(), pecho.basis * X)
+		_izquierda(pecho * (sobre if ata else Vector3(0.165, 0.0, 0.06 - 0.08 * b)))
+	elif arma == "maletin":
+		var m := pecho * Vector3(-0.165, -0.035, 0.05 + 0.07 * b)
+		if ata: # lo ha dejado en el suelo y venda con las dos manos
+			m = pecho * (sobre + Vector3(-0.10, -0.02, 0.0))
+			_dibujar_arma(arma, _base + Vector3(-0.19, 0.155, 0.10), -Y, X)
+			T.torno("cal", Transform3D(pecho.basis.orthonormalized() * Basis(Z, PI / 2), m + pecho.basis * Vector3(0.05, 0.005, 0.02)), [[-0.022, 0.024, 0.024], [0.022, 0.024, 0.024], [0.023, 0.001, 0.001]], Color(0.93, 0.91, 0.85), 10)
+		else:
+			_dibujar_arma(arma, m, -Y, pecho.basis.orthonormalized() * X)
+		_derecha(m)
+		_izquierda(pecho * (sobre if ata else Vector3(0.155, -0.025, 0.045 - 0.085 * b)))
+	else:
+		var m := pecho * (Vector3(-0.10, 0.085 + 0.01 * b, 0.165) if not ata else sobre + Vector3(-0.09, 0.05, 0.02))
+		_derecha(m)
+		_dibujar_arma(arma, m, _dir(0.45 if not ata else [0.5, 0.8, 1.5, 1.0][i], -0.15), pecho.basis * X)
+		_izquierda(pecho * (sobre + Vector3(0.04, -0.03, -0.02) if ata else Vector3(0.155, 0.0, 0.06 - 0.08 * b)))
 
 
 func _dibujar_arma(arma: String, m: Vector3, d: Vector3, lado: Vector3) -> void:
@@ -664,10 +717,25 @@ func _dibujar_arma(arma: String, m: Vector3, d: Vector3, lado: Vector3) -> void:
 		"azada":
 			T.viga(m - d * 0.20, m + d * 0.32, 0.018, MADERA * 1.3)
 			T.bloque("acero" if k != Piezas.PIEDRA[0] else "piedra", Transform3D(b * Basis(X, 0.35), m + d * 0.32 + b * Vector3(0, -0.02, 0.035)), Vector3(0.080, 0.018, 0.085), k)
-		"lanza", "lanza_caballeria", "pica", "alabarda", "guja", "berdiche", "baculo":
+		"ramo": # manojo de hierbas con flores, atado con cinta del jugador
+			for j in 9:
+				var a := j * 2.4
+				var q := m + d * (0.115 + 0.018 * (j % 3)) + b * Vector3(cos(a), 0, sin(a)) * 0.042
+				T.viga(m - d * 0.035, q, 0.007, Color(0.28, 0.42, 0.14))
+				T.bola("tela", Transform3D(b, q), Vector3(0.021, 0.030, 0.021), [Color(0.26, 0.52, 0.14), Color(0.38, 0.62, 0.20), Color(0.92, 0.84, 0.50)][j % 3], 7)
+			T.torno("equipo", Transform3D(b, m), [[0.020, 0.018, 0.018], [0.040, 0.019, 0.019]], EQUIPO, 8)
+		"maletin": # cuelga de la mano: `d` mira hacia abajo
+			var c := Transform3D(Basis(Y, atan2(-lado.z, lado.x)) * Basis(Y, PI / 2), m - Y * 0.085)
+			T.bloque("cuero", c, Vector3(0.165, 0.115, 0.065), Color(0.90, 0.88, 0.82), 0.0, 0.012)
+			T.bloque("cuero", c * Transform3D(Basis(), Vector3(0, 0.030, 0)), Vector3(0.170, 0.010, 0.070), Color(0.45, 0.33, 0.20))
+			T.viga(c * Vector3(-0.030, 0.058, 0), c * Vector3(0, 0.080, 0), 0.010, Color(0.30, 0.20, 0.12), "cuero")
+			T.viga(c * Vector3(0.030, 0.058, 0), c * Vector3(0, 0.080, 0), 0.010, Color(0.30, 0.20, 0.12), "cuero")
+			for z: float in [1.0, -1.0]:
+				_cruz(c * Transform3D(Basis() if z > 0 else Basis(Y, PI), Vector3(0, -0.010, 0.032 * z)), 0.082)
+		"lanza", "lanza_caballeria", "pica", "alabarda", "guja", "berdiche", "baculo", "vara":
 			var l0: float = {"lanza_caballeria": 0.42, "pica": 0.46, "alabarda": 0.42}.get(arma, 0.40)
-			var l1: float = {"lanza_caballeria": 0.80, "pica": 0.95, "guja": 0.52, "berdiche": 0.50, "baculo": 0.48}.get(arma, 0.62)
-			if not (_anim == "attack") and arma != "lanza_caballeria":
+			var l1: float = {"lanza_caballeria": 0.80, "pica": 0.95, "guja": 0.52, "berdiche": 0.50, "baculo": 0.48, "vara": 0.36}.get(arma, 0.62)
+			if (_anim != "attack" or arma == "vara") and arma != "lanza_caballeria" and _anim != "die":
 				l0 = minf(l0, (m.y - 0.02) / maxf(d.y, 0.2))
 			T.viga(m - d * l0, m + d * l1, 0.018 if arma != "lanza_caballeria" else 0.022, MADERA * 1.4)
 			var punta := m + d * l1
@@ -680,6 +748,9 @@ func _dibujar_arma(arma: String, m: Vector3, d: Vector3, lado: Vector3) -> void:
 					var q := punta + d * (0.048 + sin(a) * rr) + z * (cos(a) * rr)
 					T.miembro("oro", antes, q, 0.012, 0.011, Color(0.86, 0.66, 0.22))
 					antes = q
+				return
+			if arma == "vara":
+				_remate(Transform3D(b, punta))
 				return
 			if arma == "guja": # hoja curva de un filo
 				var antes := punta - d * 0.03
@@ -721,6 +792,33 @@ func _dibujar_arma(arma: String, m: Vector3, d: Vector3, lado: Vector3) -> void:
 
 
 ## El arma cae al lado del muerto (en su propio sistema: el cuerpo ya gira entero).
+## Lo que corona la vara del monje; `b` nace en la punta y su +y sigue el palo.
+func _remate(b: Transform3D) -> void:
+	var oro := Color(0.86, 0.66, 0.22)
+	match String(t.remate):
+		"anillos": # aro grande con anillas que tintinean
+			for j in 12:
+				var a := j * TAU / 12
+				var c := (j + 1) * TAU / 12
+				T.miembro("oro", b * Vector3(0, 0.050 - cos(a) * 0.050, sin(a) * 0.040), b * Vector3(0, 0.050 - cos(c) * 0.050, sin(c) * 0.040), 0.009, 0.009, oro)
+			for s: float in [-1.0, 1.0]:
+				T.bola("oro", b * Transform3D(Basis(), Vector3(0.008, 0.022, 0.046 * s)), Vector3(0.008, 0.022, 0.016), oro * 0.85, 7)
+			T.bola("oro", b * Transform3D(Basis(), Vector3(0, 0.112, 0)), Vector3(0.010, 0.016, 0.010), oro, 7)
+		"luna":
+			T.bola("oro", b * Transform3D(Basis(), Vector3(0, 0.010, 0)), Vector3.ONE * 0.018, oro, 8)
+			for j in 9:
+				var a := -2.25 + j * 0.5
+				var c := a + 0.5
+				T.miembro("oro", b * Vector3(0, 0.066 - cos(a) * 0.040, sin(a) * 0.040), b * Vector3(0, 0.066 - cos(c) * 0.040, sin(c) * 0.040), 0.012 - absf(j - 4) * 0.002, 0.012 - absf(j - 3) * 0.002, oro)
+		"crin": # penacho de crines del color del jugador bajo una bola dorada
+			T.bola("oro", b * Transform3D(Basis(), Vector3(0, 0.030, 0)), Vector3.ONE * 0.022, oro, 8)
+			T.torno("oro", b, [[-0.006, 0.030, 0.030], [0.012, 0.024, 0.024]], oro, 10)
+			T.torno("equipo", b, [[-0.110, 0.030, 0.030], [-0.060, 0.038, 0.038], [-0.004, 0.022, 0.022]], EQUIPO, 12, 0.12)
+		_:
+			T.bloque("oro", b * Transform3D(Basis(), Vector3(0, 0.060, 0)), Vector3(0.026, 0.150, 0.026), oro)
+			T.bloque("oro", b * Transform3D(Basis(), Vector3(0, 0.080, 0)), Vector3(0.026, 0.026, 0.115), oro)
+
+
 func _soltar() -> void:
 	var a: String = t.arma
 	if a == "" or a == "honda" or (_montado and _i > 0 and a.begins_with("lanza")): # la del jinete atravesaría el caballo

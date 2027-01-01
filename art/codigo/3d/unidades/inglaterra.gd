@@ -63,6 +63,11 @@ var TROPAS := [
 	["machine_gunner", 5, R.ametrallador(F.TRAJE["piel"], CAQUI * 0.9, "salacot", CAQUI * 1.25, {"torso": ["tela", CAQUI], "bota": Color(0.38, 0.28, 0.17)}), {}],
 	["dragoon", 5, R.dragon(F.TRAJE["piel"], CREMA, "dragon", R.ORO, {"barba": false}), {"pelo": Color(0.36, 0.20, 0.10), "barda": "manta"}],
 	["anti_tank", 6, R.anticarro(OLIVA, F.TRAJE["piel"]), {}],
+	["healer", 2, R.curandero(Color(0.46, 0.50, 0.36), R.CLARA, {"cabeza": "capucha", "casco": Color(0.46, 0.50, 0.36)}), {}],
+	["monk", 3, R.monje(Color(0.36, 0.27, 0.19), R.CLARA, "cruz", {"cabeza": "tonsura", "barba": false, "pelo": Color(0.45, 0.24, 0.09)}), {}],
+	["monk", 4, R.monje(NEGRO * 1.6, R.CLARA, "cruz", {"cabeza": "tonsura", "barba": false, "sobre": ["tela", R.BLANCO], "capa": ["equipo", EQ, 0.34]}), {}],
+	["medic", 5, R.medico(R.CLARA, CAQUI, "salacot", CREMA), {}],
+	["medic", 6, R.sanitario(OLIVA, R.CLARA), {}],
 ]
 ## Máquinas: [tipo, edades].
 const MAQUINAS := {"catapult": [3], "cannon": [4, 5], "artillery": [5, 6], "tank": [6], "rocket_launcher": [6], "fighter": [6], "scout": [6]}

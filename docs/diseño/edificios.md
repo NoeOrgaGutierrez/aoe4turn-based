@@ -16,6 +16,7 @@ Los aldeanos construyen casas, campamentos y granjas con madera. El centro urban
 | Campo de tiro (`archery_range`, #221, parte 1 hecha) | 3×3 | 150 madera | 8 | 0 | Vida 420, visión 4. Produce arqueros (cola de 5) |
 | Establo (`stable`, #221, parte 4 hecha) | 3×3 | 200 madera | 8 | 0 | Vida 480, visión 4. Produce jinetes (cola de 5) |
 | Mercado (`market`) | 3×3 | 150 madera | 8 | 0 | Edad 2; vida 420, visión 4. Produce comerciantes (cola de 5); ver `comercio.md` |
+| Templo (`temple`) | 3×3 | 100 madera | 6 | 0 | Edad 2; vida 420, visión 4. Produce curanderos (cola de 5) y sus mejoras; **no cura por sí mismo** (`combate.md`) |
 | Puesto comercial (`trading_post`) | 3×3 | — | — | 0 | Neutral, sale en el mapa y no se puede atacar; ver `comercio.md` |
 | Torre (`tower`, #227) | 2×2 | 125 piedra + 50 madera | 8 | 0 | Edad 3; vida 500, visión 8; alcance 6 y ataque 6 |
 | Muralla (`wall`, #227) | 1×1 | 5 piedra | 1 | 0 | Edad 3; vida 600; bloquea a todos |
@@ -25,7 +26,7 @@ Todos tienen `hp` (ver `combate.md`): centro urbano 1000, cuartel 480. Con vida 
 dejan de funcionar. Cada edificio muestra su barra de vida al seleccionarlo o dañado.
 
 **Turnos con un grupo de 4** (revisados el 30 dic 2026; a Noe le gusta que se construya deprisa, porque ahora todo cuesta más): 1 la casa,
-los campamentos y el molino; 2 la granja, el mercado, la torre, la herrería y los edificios de tropas; 3 los que además cuestan oro para lo
+los campamentos y el molino; 2 la granja, el templo, el mercado, la torre, la herrería y los edificios de tropas; 3 los que además cuestan oro para lo
 más caro (taller de asedio y aeródromo); 4 el centro urbano. El esfuerzo va en múltiplos de 4 siempre que un resto dejaría a un grupo casi sin
 nada que hacer en su último turno.
 
@@ -47,6 +48,7 @@ tropas y atajo de teclado son los mismos, y los guardados no cambian.
 | `lumber_camp` | Campamento maderero | | Aserradero | Planta maderera |
 | `mining_camp` | Campamento minero | | Mina | Planta minera |
 | `mill` | Molino | | | Silo |
+| `temple` | Templo; Monasterio desde la de Hierro (3) | | Enfermería | Hospital |
 
 - Cambia al avanzar de edad, aunque la tropa del edificio aún no haya evolucionado (`evolucion.md`).
 - El de otro jugador se llama como en la edad de ese jugador.

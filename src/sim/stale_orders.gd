@@ -24,7 +24,7 @@ static func review(state: GameState, data: GameData, who: String) -> Array[Dicti
 		var lost: bool = _gone(state, data, u, u.order)
 		if not lost and works and not attack:
 			lost = _no_work(state, data, u)
-		elif not lost and not works and u.order.type in [Order.TYPE_ATTACK, Order.TYPE_MOVE]:
+		elif not lost and not works and u.order.type in [Order.TYPE_ATTACK, Order.TYPE_MOVE, Order.TYPE_HEAL]:
 			if plan.is_empty():
 				plan = TurnResolver.preview_side(state, data, who)
 			lost = _out_of_reach(state, u, plan) if attack else plan["stuck"].has(id)
@@ -52,6 +52,8 @@ static func _gone(state: GameState, data: GameData, u: Unit, o: Order) -> bool:
 				return true
 			var fog: Vision = state.vision_of(u.owner)
 			return o == u.order and fog != null and not fog.is_visible(foe.pos) # los encolados, cuando les toque
+		Order.TYPE_HEAL:
+			return Healing.refusal(state, data, u, state.units.get(o.target_unit_id)) != ""
 		Order.TYPE_BUILD:
 			return b == null or b.complete
 		Order.TYPE_FARM:

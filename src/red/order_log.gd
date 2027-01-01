@@ -20,6 +20,7 @@ const FUNCS := {
 	"merge_squads": ["ids"],
 	"order_gather": ["ids", "int"],
 	"order_attack": ["ids", "int"],
+	"order_heal": ["ids", "int"],
 	"order_spare": ["int", "int"],
 	"order_attack_building": ["ids", "int"],
 	"queue_unit": ["int", "str"],
@@ -176,6 +177,7 @@ static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 		"merge_squads": s.merge_squads(a[0], who)
 		"order_gather": s.order_gather(a[0], a[1], who)
 		"order_attack": s.order_attack(a[0], a[1], who)
+		"order_heal": s.order_heal(a[0], a[1], who)
 		"order_spare": s.order_spare(a[0], a[1], who)
 		"order_attack_building": s.order_attack_building(a[0], a[1], who)
 		"queue_unit": s.queue_unit(a[0], a[1], who)

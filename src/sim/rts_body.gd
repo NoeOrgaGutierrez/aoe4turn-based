@@ -25,7 +25,9 @@ var home: Vector2i = NONE
 var moved: int = 0
 ## Para qué se calculó la ruta que lleva: si cambia, no sirve.
 var key: Vector2i = NONE
-## Último golpe dado (pulso) y hacia dónde: solo para dibujarlo.
+## Último golpe recibido (pulso): a quien pelea no se le puede curar.
+var struck: int = -1000
+## Último golpe dado (pulso; en un curandero, última cura) y hacia dónde: solo para dibujarlo.
 var hit: int = -1000
 var aim: Vector2i = NONE
 ## Acaba de tirar un edificio: busca otro al lado antes de quedarse quieta.
@@ -39,7 +41,7 @@ var at: Vector2i = NONE
 
 func save(u: Unit) -> Array:
 	return [u.id, from.x, from.y, start, until, claim.x, claim.y, strike, work, think, foe, foe_building, home.x, home.y, moved,
-		key.x, key.y, hit, 1 if razing else 0, 1 if seen == u.order else 0]
+		key.x, key.y, hit, 1 if razing else 0, 1 if seen == u.order else 0, struck]
 
 
 static func load_from(d: Array, u: Unit) -> RtsBody:
@@ -62,5 +64,6 @@ static func load_from(d: Array, u: Unit) -> RtsBody:
 	b.hit = n[17]
 	b.razing = n[18] == 1
 	b.seen = u.order if n[19] == 1 else null
+	b.struck = n[20] if n.size() > FIELDS else -1000 # los guardados de antes no lo llevan
 	b.at = u.pos
 	return b

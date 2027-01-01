@@ -107,7 +107,7 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 		var tr: Dictionary = _entry("trade", "trade", "", {}, state, resolving, "", data)
 		tr["active"] = trading == traders
 		out.append(tr)
-	if state.rts != null and men.any(func(u: Unit) -> bool: return data.is_military(u.kind) and u.attack > 0):
+	if state.rts != null and men.any(func(u: Unit) -> bool: return (data.is_military(u.kind) and u.attack > 0) or Healing.is_healer(data, u.kind)):
 		out.append(_entry("advance", "advance", "", {}, state, resolving, "", data))
 	if idle:
 		var de: Dictionary = _entry("defend", "defend", "", {}, state, resolving, "", data)

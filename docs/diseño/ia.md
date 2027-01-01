@@ -137,8 +137,12 @@ base de un enemigo (`EnemyBase`, ver `economia.md`).
 - **Defensa**: si un enemigo **visible** está a `defend_radius` (12) o menos de un edificio suyo, los de casa van a por él repartiéndose
   los golpes (ver Ataque). Un explorador no le hace moverse. Si no hay amenaza, van a los suyos en este orden: ayudar a un aliado al que ve
   atacado y puede salvar (`help_allies`), mandar al más rápido a por tesoros a `loot_distance`, y volver a la reunión.
-- **Curarse**: solo salen los que tienen el `heal_pct` de su vida; los demás esperan si tienen al lado quien los cure (prelado).
+- **Curarse**: solo salen los que tienen el `heal_pct` de su vida; los demás esperan si tienen al lado quien los cure (prelado o curandero).
   De una oleada, los que bajan del `hurt_pct` y no tienen a nadie encima vuelven a casa si allí hay uno.
+- **Templo y curanderos** (`rival_ai_apoyo.gd`): con 20 de población y 4 escuadras pone un templo (`extra_buildings`) y mantiene un curandero por
+  cada `healer_troops` (4) escuadras, hasta `max_healers`: 2 la fácil, 3 la normal, 5 la difícil y 6 la diablo. Paga sus mejoras como las demás.
+  Por turnos, cada uno va al herido que más vida recupera de los que no han peleado, sin meterse donde le alcanza un enemigo que ve; si no hay
+  ninguno, sigue al grueso de la tropa. En tiempo real los lleva con el ejército, y curan solos.
 - **Puesto** (`Unit.post`): los de casa guardan el sitio donde están y no salen detrás del primero que pase; los que atacan no tienen. Atacar o quedarse a defenderse lo decide `brave_pct` (`turnos_por_orden.md`).
 - **En apuros** (`rival_ai_apuros.gd`): cancela las obras sin empezar que tienen enemigos a `site_danger` (6) si no puede echarlos, y no pone otras
   ahí. Si va perdiendo y no puede pagar ni una tropa, cancela una mejora en cola para recuperar lo pagado.

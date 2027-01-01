@@ -64,6 +64,11 @@ var TROPAS := [
 	["machine_gunner", 5, R.ametrallador(PIEL, ANIL, "cono", Color(0.72, 0.60, 0.35), {"paja": true, "pelo": PELO, "cana": 0.35}), {}],
 	["dragoon", 5, R.dragon(PIEL, ANIL, "piel", CARMIN, {"pelo_gorro": R.NEGRO * 1.4, "pelo": PELO, "barba": false, "falda": ["equipo", R.EQ, 0.16], "correas": F.CUERO}), {"pelo": Color(0.40, 0.25, 0.14), "barda": "manta"}],
 	["anti_tank", 6, R.anticarro(Color(0.35, 0.39, 0.20), PIEL), {}],
+	["healer", 2, R.curandero(CANAMO, PIEL, {"cabeza": "cono", "casco": Color(0.72, 0.60, 0.35), "paja": true, "pelo": PELO}), {}],
+	["monk", 3, R.monje(Color(0.78, 0.50, 0.14), PIEL, "anillos", {"cabeza": "calvo", "barba": false}), {}],
+	["monk", 4, R.monje(Color(0.78, 0.50, 0.14), PIEL, "anillos", {"cabeza": "calvo", "barba": false, "sobre": ["tela", CARMIN], "orla": R.ORO, "capa": ["equipo", R.EQ, 0.34]}), {}],
+	["medic", 5, R.medico(PIEL, ANIL, "piel", CARMIN, {"pelo_gorro": R.NEGRO * 1.4, "pelo": PELO, "cana": 0.0}), {}],
+	["medic", 6, R.sanitario(Color(0.35, 0.39, 0.20), PIEL), {}],
 ]
 ## Máquinas: [tipo, edades].
 const MAQUINAS := {"catapult": [3], "nest_of_bees": [4], "cannon": [4, 5], "artillery": [5, 6], "tank": [6], "rocket_launcher": [6], "fighter": [6], "scout": [6]}

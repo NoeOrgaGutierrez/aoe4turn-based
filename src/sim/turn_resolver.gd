@@ -1120,6 +1120,8 @@ static func _process_unit(state: GameState, data: GameData, u: Unit, occupied: D
 		return _explore_unit(state, data, u, occupied, steps)
 	if o.type == Order.TYPE_TRADE:
 		return Trade.step(state, data, u, occupied, steps)
+	if o.type == Order.TYPE_HEAL:
+		return Healing.walk(state, data, u, occupied, steps)
 	if o.type == Order.TYPE_ATTACK:
 		return out # la persecución se resuelve por pasos (`_move_phase`)
 	var ev: Dictionary = _move_unit(state, u, occupied, steps)

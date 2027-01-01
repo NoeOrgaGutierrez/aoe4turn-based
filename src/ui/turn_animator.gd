@@ -193,6 +193,15 @@ static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable
 			if bool(ev.get("ranged", false)):
 				# Disparo (#221): una flecha de la casilla del tirador a la del objetivo.
 				st["shot"] = {"from": cell_to_world.call(ev["from"]), "to": cell_to_world.call(ev["to"]), "men": int(ev.get("men", 1))}
+		"healed": # el mismo gesto que un golpe, hacia quien cura
+			st["_work"] = true
+			st["action"] = "attack"
+			st["face"] = (ev["pos"] as Vector2i) - (ev["from"] as Vector2i)
+			st["strike_step"] = -1
+			st["strike_from"] = ev["from"]
+			st["strike_to"] = ev["pos"]
+			st["victim"] = int(ev["patient_id"])
+			st["effects"].append({"type": "heal", "pos": cell_to_world.call(ev["pos"])})
 		"died":
 			st["_work"] = true
 			st["action"] = "die"

@@ -58,14 +58,17 @@ func _process(delta: float) -> void:
 	var building_id: int = -1
 	var find_id: int = -1
 	var mate_id: int = -1 # aldeano propio
+	var patient_id: int = -1 # a quién curarían los curanderos elegidos
 	if not session.is_resolving and not view._animating \
 			and selection.build_kind == "" and selection.over_map and get_viewport().gui_get_hovered_control() == null:
 		unit_id = selection._enemy_at(world, true)
 		building_id = selection._enemy_building_at(world, true) if unit_id < 0 else -1
-		if unit_id < 0 and building_id < 0 and selection._building_at(world) < 0:
+		if unit_id < 0 or session.state.allied((session.state.units[unit_id] as Unit).owner, session.me):
+			patient_id = selection.patient_at(world)
+		if unit_id < 0 and building_id < 0 and patient_id < 0 and selection._building_at(world) < 0:
 			mate_id = selection.villager_at(world)
 			find_id = selection._resource_at(world) if mate_id < 0 else -1
-	var over: Array = [unit_id, building_id, find_id, mate_id]
+	var over: Array = [unit_id, building_id, find_id, mate_id, patient_id]
 	_rested = _rested + delta if over == _over else 0.0
 	_over = over
 	if over.max() < 0:
@@ -76,18 +79,28 @@ func _process(delta: float) -> void:
 	if _stale or key != _shown:
 		_stale = false
 		_shown = key
-		_fill(unit_id, building_id, find_id, mate_id, _rested >= DELAY)
+		_fill(unit_id, building_id, find_id, mate_id, _rested >= DELAY, patient_id)
 	var at: Vector2 = get_viewport().get_mouse_position() + Vector2(22, 18)
 	var room: Vector2 = get_viewport_rect().size - size
 	position = Vector2(minf(at.x, room.x), at.y if at.y <= room.y else maxf(at.y - size.y - 36, 0.0))
 
 
 ## `rested`: el ratón lleva ahí un rato, así que se enseña también qué es.
-func _fill(unit_id: int, building_id: int, find_id: int, mate_id: int, rested: bool) -> void:
+func _fill(unit_id: int, building_id: int, find_id: int, mate_id: int, rested: bool, patient_id: int = -1) -> void:
 	for c in _box.get_children():
 		_box.remove_child(c)
 		c.queue_free()
 	var state: GameState = session.state
+	if patient_id >= 0:
+		visible = true
+		var healers: Array[Unit] = []
+		for id in selection.selected:
+			healers.append(state.units[id])
+		var told: Array[Array] = cure_lines(state, session.data, healers, state.units[patient_id])
+		for l in told:
+			_line(l[0], l[1])
+		size = Vector2.ZERO
+		return
 	var info: Array[String] = []
 	var f: Dictionary = {}
 	if mate_id >= 0:
@@ -142,7 +155,7 @@ static func enemy_lines(state: GameState, data: GameData, unit_id: int, building
 	var owner: String = u.owner if u != null else b.owner
 	var out: Array[String] = [title + state.of_whom(owner, data) + (" (aliado)" if state.allied(owner, who) else "")]
 	if u != null:
-		out.append(SelectionSummary.stats_text(u, data) if u.attack > 0 else "{life} %d/%d" % [u.hp, u.max_hp])
+		out.append(SelectionSummary.stats_text(u, data) if u.attack > 0 else SelectionSummary.life_text(u, data))
 		if u.defending:
 			out.append("{stance_defensive} Se defiende: −%d %% de daño, responde +%d %%" % [100 - int(data.defend_rules()["taken_pct"]),
 				int(data.defend_rules()["answer_pct"]) - 100])
@@ -170,6 +183,26 @@ static func mate_lines(state: GameState, data: GameData, u: Unit) -> Array[Strin
 	elif not u.is_idle() and state.buildings.has(u.order.target_building_id):
 		doing = "{repair} %s" % state.building_name(state.buildings[u.order.target_building_id], data).to_lower()
 	return [data.display_name(u.kind), doing, "{life} %d/%d" % [u.hp, u.max_hp]]
+
+
+## Lo que le harían `healers` a la tropa `t`: la vida que tendrá tras una cura de cada uno, y los soldados que se levantan.
+static func cure_lines(state: GameState, data: GameData, healers: Array[Unit], t: Unit) -> Array[Array]:
+	var out: Array[Array] = [[data.display_name(t.kind), TITLE]]
+	if Healing.MACHINES.has(data.unit_class(t.kind)):
+		out.append(["Las máquinas no se pueden curar", WARN])
+		return out
+	var life: int = 0
+	for h in healers:
+		if Healing.refusal(state, data, h, t) == "":
+			life += Healing.amount(data, h, t)
+	var after: int = mini(t.hp + life, t.max_hp)
+	out.append(["{life} %d/%d → %d" % [t.hp, t.max_hp, after], GOOD])
+	var back: int = t.figures(after) - t.figures()
+	if back > 0:
+		out.append(["Se levanta 1 soldado" if back == 1 else "Se levantan %d soldados" % back, GOOD])
+	if Healing.in_fight(state, t):
+		out.append(["Está peleando: %s" % ("lo curará cuando pare" if state.rts != null else "lo curará cuando lleve un turno sin pelear"), WARN])
+	return out
 
 
 ## Para qué sirve un animal u otro hallazgo del mapa: nombre, lo que le queda y cómo se aprovecha.

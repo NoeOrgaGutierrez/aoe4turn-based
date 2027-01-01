@@ -25,6 +25,8 @@ estrategia remasterizado, al tamaño actual (casilla de 64×32). Orden: una civi
 | Todos los edificios de los otomanos: casas cúbicas de adobe · casa hitita · casa selyúcida de cúpula · casa de voladizos · mansión de madera junto al agua · bloque de viviendas | Todas |
 | Edificios únicos: cabaña de caza de los rus, ovoo de los mongoles y escuela militar de los otomanos | Todas |
 | Mercado de las ocho civilizaciones: lonja con toldo, tres puestos y un carro (furgoneta en la edad 6) | 2 a 6 |
+| Templo: ermita · iglesia · colegiata gótica (ingleses, franceses y alemanes), iglesia de troncos y de cúpulas (rus), pagoda, santuario con torii, templo de yurtas y mezquita; enfermería de ladrillo con tienda blanca; hospital con helipuerto y ambulancia. Todos con huerto de hierbas y una cruz del color del jugador | 2 a 6 |
+| Curandero con zurrón y manojo de hierbas, monje con hábito y vara (cruz, aro de anillas, media luna o crines), médico de bata blanca y sanitario de casco blanco, con maletín | 2 · 3 y 4 · 5 · 6 |
 | Puesto comercial neutral: gran tienda de lona a rayas con puestos y pozo | Un solo dibujo |
 | Comerciante: a pie con una mula cargada y la ropa de los aldeanos de su civilización; camión en la edad 6 | 2 a 6 |
 | Mapa: suelos, agua, árboles, bayas, minas, hierro, alijo, ruinas, ciervo, bisonte y montañas | Todas |

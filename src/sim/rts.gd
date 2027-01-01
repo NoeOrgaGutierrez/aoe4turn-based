@@ -98,6 +98,15 @@ func position_of(u: Unit, part: float = 0.0) -> Vector2:
 	return Vector2(b.from).lerp(Vector2(u.pos), clampf((tick + part - b.start) / float(b.until - b.start), 0.0, 1.0))
 
 
+## ¿Está peleando `u`? Si va a por alguien, o si ha dado o recibido un golpe en los últimos `rest_ticks` pulsos.
+func in_fight(u: Unit) -> bool:
+	var b: RtsBody = bodies.get(u.id)
+	if b == null:
+		return false
+	var soldier: bool = u.attack > 0 and data.is_military(u.kind)
+	return (soldier and b.foe >= 0) or tick - (maxi(b.struck, b.hit) if soldier else b.struck) < rule("rest_ticks")
+
+
 func is_walking(u: Unit) -> bool:
 	var b: RtsBody = bodies.get(u.id)
 	return b != null and (tick < b.until or not u.path.is_empty())
@@ -340,10 +349,12 @@ func _act(u: Unit, b: RtsBody) -> void:
 		Order.TYPE_MOVE:
 			if o.auto and combat.fights(u):
 				combat.advance(u, b)
-			else:
+			elif not o.auto or not Healing.is_healer(data, u.kind) or not RtsHealing.tend(self, u, b):
 				move(u, b)
 		Order.TYPE_ATTACK:
 			combat.attack(u, b)
+		Order.TYPE_HEAL:
+			RtsHealing.order(self, u, b)
 		Order.TYPE_GATHER:
 			_gather(u, b)
 		Order.TYPE_FARM:
@@ -364,6 +375,8 @@ func _idle(u: Unit, b: RtsBody) -> void:
 		return
 	if combat.fights(u):
 		combat.idle(u, b)
+	elif Healing.is_healer(data, u.kind):
+		RtsHealing.idle(self, u, b)
 	else:
 		settle(u, b)
 
