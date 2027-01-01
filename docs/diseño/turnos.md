@@ -153,6 +153,22 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
   encargar aldeanos. Con «Crear sin parar» no hace falta.
 - Para que una unidad quieta a propósito deje de salir: «Defenderse» (`Unit.guard`, `GameSession.defend`), hasta que reciba otra orden.
 
+## Avanzar hasta que pase algo
+
+(Aprobado por Noe, 1 ene 2027: al principio hay turnos en los que no hay nada que decidir.) Cuando no queda nada por ordenar, un botón debajo de
+«Terminar turno» (o `Ctrl+Intro`) acaba los turnos solo, uno tras otro y con su animación, y al parar dice el motivo (`SkipAhead`). Se para al empezar un turno si:
+
+- alguien pide órdenes o hay un centro urbano parado: lleva hasta ello, como el «!»;
+- te atacan, pierdes algo, hay aldeanos en peligro o a salvo sin trabajar, o se ha anulado una orden;
+- se ve a un enemigo o un edificio enemigo que no se había visto desde que se empezó a avanzar: lleva la cámara;
+- acaba una obra, una mejora o la cola de un edificio, o cae un enemigo;
+- alguien avanza de era o queda fuera, toca elegir gobierno, llega un envío o se recoge una reliquia;
+- ya se puede pagar el avance de era, o la población llega al máximo;
+- han pasado 10 turnos (`SkipAhead.MOST`), para no dejar recursos sin gastar.
+
+Un aldeano nuevo que va solo a su trabajo no lo para. `Esc`, `Intro`, el mismo botón o un clic en el mapa lo dejan en el turno en curso. También vale en red: solo
+acaba los turnos de quien lo pulsa. En tiempo real no existe. Tests: `tests/test_skip_ahead.gd`.
+
 ## La cámara enseña el turno
 
 - Tras resolver, `TurnScenes` (`src/ui/turn_scenes.gd`) elige las escenas (hasta 12) entre lo que ve el jugador, la más

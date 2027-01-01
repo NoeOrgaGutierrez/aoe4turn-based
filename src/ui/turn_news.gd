@@ -6,6 +6,7 @@ extends VBoxContainer
 signal place_requested(cell: Vector2i)
 
 const MAX_LINES := 7
+const SPAWNED := "Unidades nuevas"
 const NEWS_COLOR := Color(0.9, 0.87, 0.78)
 
 
@@ -68,7 +69,7 @@ static func rows(events: Array[Dictionary], state: GameState, data: GameData, me
 	for name: String in hit["built"]:
 		out.append(_row("{repair} %s" % _times(name, hit["built"][name]), false, "Obra terminada", hit["built"][name]))
 	for name: String in hit["spawned"]:
-		out.append(_row("{population} +%d %s" % [hit["spawned"][name].size(), name], false, "Unidades nuevas", hit["spawned"][name]))
+		out.append(_row("{population} +%d %s" % [hit["spawned"][name].size(), name], false, SPAWNED, hit["spawned"][name]))
 	return out
 
 

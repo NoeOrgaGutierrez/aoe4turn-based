@@ -215,6 +215,10 @@ func _wire() -> void:
 	hud.end_turn_pressed.connect(_on_end_turn_pressed)
 	hud.force_end_turn_pressed.connect(_on_force_end_turn_pressed)
 	session.turn_started.connect(func(_turn: int) -> void: hud.pending.new_turn())
+	hud.skip_ahead_pressed.connect(_on_skip_ahead_pressed)
+	hud.undo_pressed.connect(_undo_move)
+	if _juego_red == null:
+		session.turn_started.connect(func(_turn: int) -> void: _ahead.turn_began())
 	hud.build_requested.connect(selection.start_build)
 	hud.relocate_requested.connect(selection.start_relocate)
 	hud.demolish_requested.connect(_on_demolish_requested)
@@ -329,6 +333,7 @@ func _process(delta: float) -> void:
 		return
 	if _started:
 		_end_if_arrived()
+		_go_ahead(delta)
 	if not _started or not session.watching:
 		return
 	var menu: bool = _menu_open()
@@ -382,6 +387,7 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	_set_busy(true)
 	if not session.watching:
 		hud.take_news(events)
+	_ahead.take(events)
 	_situacion.apuntar(events, session.state, _music_player())
 	_set_music()
 	hud.set_can_replay(false)
@@ -612,6 +618,18 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 ## Las demás teclas, iguales en los dos modos.
 func _order_key(k: InputEventKey) -> void:
+	if _ahead.active and k.keycode in [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER]:
+		_stop_ahead()
+		get_viewport().set_input_as_handled()
+		return
+	if k.is_command_or_control_pressed() and _live() == null and not session.watching and not view.animator is TurnShow \
+			and k.keycode in [KEY_Z, KEY_ENTER, KEY_KP_ENTER]:
+		if k.keycode == KEY_Z:
+			_undo_move()
+		else:
+			_on_skip_ahead_pressed()
+		get_viewport().set_input_as_handled()
+		return
 	if view.animator is TurnShow and not (session.watching and k.keycode == KEY_ESCAPE):
 		if k.keycode == KEY_SPACE: # las demás teclas no hacen nada: así no se salta el turno sin querer
 			view.skip_animation()
@@ -643,7 +661,7 @@ func _order_key(k: InputEventKey) -> void:
 		KEY_F2 when not session.watching:
 			_open_techs()
 		KEY_F1:
-			hud.show_shortcuts("Intro: parar o seguir\nEspacio: saltar al final del turno\nInicio: centrar en un centro urbano (otra vez: en el siguiente)\nEsc: menú" if session.watching else "Intro: ir a lo que falta por ordenar o, si no falta nada, terminar turno\nMayús+Intro: terminar turno de todas formas\nInicio: centrar en el centro urbano (otra vez: en el siguiente)\nF2: ver todas las mejoras\nClic derecho mantenido y arrastrar: poner a las tropas en formación mirando hacia allí\nMayús y clic en una tropa: añadirla a la selección o quitarla\nMayús al dar una orden o colocar un edificio: encolarlo detrás de lo que ya tiene\nSupr: cancelar orden, cola u obra, o eliminar el edificio\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
+			hud.show_shortcuts("Intro: parar o seguir\nEspacio: saltar al final del turno\nInicio: centrar en un centro urbano (otra vez: en el siguiente)\nEsc: menú" if session.watching else "Intro: ir a lo que falta por ordenar o, si no falta nada, terminar turno\nMayús+Intro: terminar turno de todas formas\nCtrl+Intro: avanzar hasta que pase algo\nCtrl+Z: deshacer el último movimiento\nInicio: centrar en el centro urbano (otra vez: en el siguiente)\nF2: ver todas las mejoras\nClic derecho mantenido y arrastrar: poner a las tropas en formación mirando hacia allí\nMayús y clic en una tropa: añadirla a la selección o quitarla\nMayús al dar una orden o colocar un edificio: encolarlo detrás de lo que ya tiene\nSupr: cancelar orden, cola u obra, o eliminar el edificio\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -832,6 +850,79 @@ func _end_if_arrived() -> void:
 		_end_when_arrived()
 
 
+# --- Avanzar hasta que pase algo y deshacer ---
+
+var _ahead := SkipAhead.new()
+
+
+## Empieza a pasar turnos solos o, si ya pasan, lo deja. Con algo por ordenar lleva hasta ello.
+func _on_skip_ahead_pressed() -> void:
+	if _ahead.active:
+		_stop_ahead()
+		return
+	if not session.my_turn() or session.is_over() or session.watching or _live() != null:
+		return
+	if hud.pending.text(session.state, session.data, session.me) != "":
+		_on_end_turn_pressed()
+		return
+	_ahead.start(session)
+	hud.skipping = true
+	_end_when_arrived()
+
+
+## Al empezar cada turno: sigue, o para y dice por qué.
+func _go_ahead(delta: float) -> void:
+	if not _ahead.due:
+		return
+	if session.is_over() or _menu_open():
+		_stop_ahead()
+		return
+	_ahead.wait -= delta
+	if _ahead.wait > 0.0 or not session.my_turn():
+		return
+	_ahead.due = false
+	var why: Dictionary = _ahead.reason(session, hud.pending)
+	if why.is_empty():
+		_end_when_arrived()
+		return
+	_stop_ahead()
+	if why.has("asks"):
+		_on_end_turn_pressed() # lleva hasta quien las pide, como el «!»
+	hud.show_message("Turno %d. %s." % [session.state.turn, why["text"]])
+	if session.state.map.in_bounds(why["cell"]):
+		camera.center_on(view.cell_to_world(why["cell"]))
+
+
+func _stop_ahead() -> void:
+	_ahead.stop()
+	hud.skipping = false
+
+
+## Un clic en el mapa deja de avanzar.
+func _unhandled_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if _ahead.active and click != null and click.pressed and click.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		_stop_ahead()
+
+
+## Deshace el último movimiento y deja elegida a la tropa, para darle otra orden; si no se puede, dice por qué.
+func _undo_move() -> void:
+	if session.is_resolving or _ahead.active:
+		return
+	var no: String = session.undo_refusal()
+	if no != "":
+		hud.show_message(UndoMove.REASONS[no] + ".")
+		return
+	_ending = -1 # si el turno esperaba a que llegara, ya no se acaba
+	view.skip_animation()
+	var back: Array[int] = session.undo_last()
+	selection.select_units(back)
+	var at: Vector2 = view.unit_world_pos(session.state.units[back[0]])
+	if not get_viewport_rect().has_point(get_viewport().get_canvas_transform() * at):
+		camera.center_on(at)
+	hud.show_message("Movimiento deshecho.")
+
+
 func _on_building_selected(id: int) -> void:
 	view.set_selected_building(id)
 	hud.set_building(id)
@@ -877,6 +968,7 @@ func _on_red_turn_changed() -> void:
 		hud.show_news(true)
 		hud.show_message("")
 		hud.pending.new_turn()
+		_ahead.turn_began()
 		AudioHub.reproducir(Sonidos.AVISO_UNIDAD_LISTA)
 	_was_my_turn = mine
 	hud.refresh()
@@ -885,6 +977,7 @@ func _on_red_turn_changed() -> void:
 ## En red: las tropas de otro han hecho algo mientras no me tocaba. Se cuenta ya en las novedades.
 func _on_others_acted(events: Array[Dictionary]) -> void:
 	if not session.my_turn():
+		_ahead.take(events)
 		hud.take_news(events)
 		hud.show_news(false)
 

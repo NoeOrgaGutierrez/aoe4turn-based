@@ -4,6 +4,9 @@ extends CanvasLayer
 
 signal end_turn_pressed
 signal force_end_turn_pressed
+## Avanzar hasta que pase algo, o dejar de avanzar.
+signal skip_ahead_pressed
+signal undo_pressed
 ## El jugador pulsó un recurso del panel: quiere el siguiente grupo que trabaja en él.
 signal workers_requested(type: String)
 signal skip_scenes_pressed
@@ -273,6 +276,7 @@ func _ready() -> void:
 	force_end_turn_button.pressed.connect(func() -> void: force_end_turn_pressed.emit())
 	force_end_turn_button.focus_mode = Control.FOCUS_NONE
 	UiAnim.hook_press(force_end_turn_button)
+	_build_turn_buttons()
 	_build_resource_column()
 	_build_pending_plate()
 	_build_scene_plate()
@@ -796,6 +800,7 @@ func bind(game_session: GameSession) -> void:
 		_build_watch()
 	fallen_banner.start(session.state)
 	session.state_changed.connect(refresh)
+	session.undo_changed.connect(_refresh_undo)
 	session.turn_started.connect(func(_turn: int) -> void:
 		_announce_fallen()
 		if session.watching:
@@ -1102,7 +1107,10 @@ func _refresh_pending() -> void:
 			and not _turn_sent and session.my_turn():
 		text = pending.text(session.state, session.data, session.me)
 	pending_plate.visible = text != ""
-	force_end_turn_button.visible = text != "" and rts_bar == null
+	force_end_turn_button.visible = text != "" and rts_bar == null and not skipping
+	skip_ahead_button.visible = rts_bar == null and not session.watching and not session.is_over() \
+		and (skipping or (text == "" and not session.is_resolving and not _turn_sent))
+	_refresh_undo()
 	if rts_bar != null: # no hay turno que terminar: el botón solo lleva a quien está parado
 		end_turn_button.visible = text != "" and not session.watching
 	pending_label.show_text("{alert} " + text.replace(" sin órdenes", ""), ACCENT_COLOR)
@@ -1118,6 +1126,46 @@ func _refresh_pending() -> void:
 		return
 	end_turn_button.tooltip_text = "Terminar turno" if text == "" else \
 		"%s: pulsa para ir. El botón de debajo (o Mayús+Intro) termina el turno de todas formas." % text
+
+
+## «Avanzar hasta que pase algo» va donde «Terminar turno de todas formas», que solo sale cuando queda algo por ordenar.
+var skip_ahead_button: Button
+var undo_button: Button
+## Los turnos se están acabando solos.
+var skipping: bool = false:
+	set(value):
+		skipping = value
+		(skip_ahead_button.get_node("Icon") as EndTurnIcon).shape = "stop" if value else "ahead"
+		skip_ahead_button.tooltip_text = "Dejar de avanzar (Esc, Intro o un clic en el mapa)" if value \
+			else "Avanzar hasta que pase algo: los turnos pasan solos y se paran en cuanto haya algo que ver o decidir (Ctrl+Intro)"
+		if session != null:
+			_refresh_pending()
+
+
+func _build_turn_buttons() -> void:
+	skip_ahead_button = force_end_turn_button.duplicate(DUPLICATE_SCRIPTS)
+	skip_ahead_button.name = "SkipAheadButton"
+	skip_ahead_button.visible = false
+	add_child(skip_ahead_button)
+	skipping = false # su dibujo y su ayuda
+	skip_ahead_button.pressed.connect(func() -> void: skip_ahead_pressed.emit())
+	UiAnim.hook_press(skip_ahead_button)
+	undo_button = force_end_turn_button.duplicate(DUPLICATE_SCRIPTS)
+	undo_button.name = "UndoButton"
+	undo_button.tooltip_text = "Deshacer el último movimiento (Ctrl+Z)"
+	undo_button.visible = false
+	undo_button.offset_left = -392.0
+	undo_button.offset_right = -352.0
+	undo_button.offset_top = -242.0
+	undo_button.offset_bottom = -210.0
+	add_child(undo_button)
+	(undo_button.get_node("Icon") as EndTurnIcon).shape = "undo"
+	undo_button.pressed.connect(func() -> void: undo_pressed.emit())
+	UiAnim.hook_press(undo_button)
+
+
+func _refresh_undo() -> void:
+	undo_button.visible = rts_bar == null and not session.watching and not session.is_over() and session.undo_refusal() == ""
 
 
 func _build_pending_plate() -> void:
